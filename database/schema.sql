@@ -1,3 +1,7 @@
+-- FRESH INSTALL ONLY. This file drops and recreates every table — never
+-- run it against a database holding real data. Once a database has been
+-- created from this file, every further schema change is a new, additive
+-- file under database/migrations/ (see database/migrations/README.md).
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
@@ -111,14 +115,14 @@ CREATE TABLE cart_items (
 CREATE TABLE orders (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id INT UNSIGNED NULL,
-    cart_id INT UNSIGNED NOT NULL,
+    cart_id INT UNSIGNED NULL,
     email VARCHAR(190) NULL,
     status ENUM('pending','paid','failed','refunded') NOT NULL DEFAULT 'pending',
     stripe_session_id VARCHAR(190) NULL UNIQUE,
     total_cents INT UNSIGNED NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
-    FOREIGN KEY (cart_id) REFERENCES carts(id) ON DELETE RESTRICT
+    FOREIGN KEY (cart_id) REFERENCES carts(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
 CREATE TABLE order_items (

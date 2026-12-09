@@ -26,8 +26,9 @@ abstract class TestCase extends BaseTestCase
         $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
     }
 
-    protected function seedCategory(string $name = 'Kitchen', string $slug = 'kitchen'): int
+    protected function seedCategory(string $name = 'Kitchen', ?string $slug = null): int
     {
+        $slug ??= 'kitchen-' . uniqid();
         $pdo = Database::connection();
         $pdo->prepare('INSERT INTO categories (name, slug) VALUES (:name, :slug)')
             ->execute(['name' => $name, 'slug' => $slug]);

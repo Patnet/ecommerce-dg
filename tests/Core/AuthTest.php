@@ -21,6 +21,23 @@ class AuthTest extends TestCase
         User::create('grace2@example.test', 'correct-password', 'Grace', 'D');
         $this->assertFalse(Auth::attempt('grace2@example.test', 'wrong'));
         $this->assertFalse(Auth::check());
+
+        $count = \App\Core\Database::connection()
+            ->query("SELECT COUNT(*) FROM login_attempts WHERE email = 'grace2@example.test'")
+            ->fetchColumn();
+        $this->assertSame(1, $count);
+    }
+
+    public function test_attempt_is_blocked_after_too_many_failures_even_with_correct_password(): void
+    {
+        User::create('grace4@example.test', 'correct-password', 'Grace', 'D');
+
+        for ($i = 0; $i < 5; $i++) {
+            Auth::attempt('grace4@example.test', 'wrong');
+        }
+
+        $this->assertFalse(Auth::attempt('grace4@example.test', 'correct-password'));
+        $this->assertFalse(Auth::check());
     }
 
     public function test_registration_also_regenerates_session_id(): void

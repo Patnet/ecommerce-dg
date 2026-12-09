@@ -9,6 +9,12 @@ class Auth
 {
     public static function attempt(string $email, string $password): bool
     {
+        $ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+
+        if (self::tooManyAttempts($email, $ip)) {
+            return false;
+        }
+
         $user = User::findByEmail($email);
 
         if ($user === null || !password_verify($password, $user['password_hash'])) {

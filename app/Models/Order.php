@@ -36,6 +36,20 @@ class Order
         return (int) $pdo->lastInsertId();
     }
 
+    public static function setStripeSessionId(int $id, string $stripeSessionId): void
+    {
+        $pdo = Database::connection();
+        $pdo->prepare('UPDATE orders SET stripe_session_id = :stripe_session_id WHERE id = :id')
+            ->execute(['stripe_session_id' => $stripeSessionId, 'id' => $id]);
+    }
+
+    public static function updateEmail(int $id, string $email): void
+    {
+        $pdo = Database::connection();
+        $pdo->prepare('UPDATE orders SET email = :email WHERE id = :id')
+            ->execute(['email' => $email, 'id' => $id]);
+    }
+
     public static function updateStatus(PDO $pdo, int $id, string $status): void
     {
         $pdo->prepare('UPDATE orders SET status = :status WHERE id = :id')

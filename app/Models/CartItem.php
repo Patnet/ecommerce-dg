@@ -59,6 +59,18 @@ class CartItem
         $pdo->prepare('DELETE FROM cart_items WHERE id = :id')->execute(['id' => $cartItemId]);
     }
 
+    public static function removeIfOwnedByCart(int $cartItemId, int $cartId): void
+    {
+        $pdo = Database::connection();
+        $pdo->prepare('DELETE FROM cart_items WHERE id = :id AND cart_id = :cart_id')
+            ->execute(['id' => $cartItemId, 'cart_id' => $cartId]);
+    }
+
+    public static function clearCart(\PDO $pdo, int $cartId): void
+    {
+        $pdo->prepare('DELETE FROM cart_items WHERE cart_id = :cart_id')->execute(['cart_id' => $cartId]);
+    }
+
     public static function reassignCart(int $fromCartId, int $toCartId): void
     {
         $pdo = Database::connection();

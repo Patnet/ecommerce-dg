@@ -63,4 +63,52 @@ class OrderServiceTest extends TestCase
         OrderService::markPaidAndDecrementStock($orderId, $mailService);
         OrderService::markPaidAndDecrementStock($orderId, $mailService); // replay: must not send again
     }
+
+    public function test_failed_multiline_order_does_not_leak_stock_from_earlier_lines(): void
+    {
+        $productId = $this->seedProduct();
+        $okVariantId = $this->seedVariant($productId, stockQty: 5);
+        $raceVariantId = $this->seedVariant($productId, stockQty: 1);
+
+        $cartId = Cart::createForSession('sess-multiline');
+        CartItem::create($cartId, $productId, $okVariantId, 2);
+        CartItem::create($cartId, $productId, $raceVariantId, 1);
+
+        $orderId = OrderService::createPendingOrder(Cart::findById($cartId));
+
+        // Simulate a concurrent sale depleting the second variant's stock
+        // between order creation and payment confirmation.
+        \App\Core\Database::connection()
+            ->exec("UPDATE product_variants SET stock_qty = 0 WHERE id = {$raceVariantId}");
+
+        $this->assertFalse(OrderService::markPaidAndDecrementStock($orderId));
+        $this->assertSame('failed', Order::find($orderId)['status']);
+
+        $okVariant = ProductVariant::find($okVariantId);
+        $this->assertSame(5, $okVariant['stock_qty'], 'stock already decremented on an earlier line must be rolled back');
+    }
+
+    public function test_create_pending_order_rejects_insufficient_stock(): void
+    {
+        $productId = $this->seedProduct();
+        $variantId = $this->seedVariant($productId, stockQty: 1);
+        $cartId = Cart::createForSession('sess-insufficient');
+        CartItem::create($cartId, $productId, $variantId, 5);
+
+        $this->expectException(\App\Services\InsufficientStockException::class);
+        OrderService::createPendingOrder(Cart::findById($cartId));
+    }
+
+    public function test_mark_paid_clears_the_cart(): void
+    {
+        $productId = $this->seedProduct();
+        $variantId = $this->seedVariant($productId, stockQty: 5);
+        $cartId = Cart::createForSession('sess-clear');
+        CartItem::create($cartId, $productId, $variantId, 1);
+        $orderId = OrderService::createPendingOrder(Cart::findById($cartId));
+
+        OrderService::markPaidAndDecrementStock($orderId);
+
+        $this->assertSame([], CartItem::forCart($cartId));
+    }
 }

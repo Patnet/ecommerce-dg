@@ -1,0 +1,12 @@
+# Defense in depth: this project's web server DocumentRoot must point at
+# the public/ directory, never at the repository root (.env, config/,
+# database/schema.sql and vendor/ must never be reachable by URL). This
+# file denies all access at the root in case a host is ever misconfigured
+# to serve from here instead.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order deny,allow
+    Deny from all
+</IfModule>

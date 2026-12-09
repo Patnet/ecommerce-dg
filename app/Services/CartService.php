@@ -6,6 +6,8 @@ use App\Core\Auth;
 use App\Core\Session;
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Models\ProductVariant;
+use InvalidArgumentException;
 
 class CartService
 {
@@ -38,6 +40,19 @@ class CartService
 
     public static function addItem(int $productId, ?int $variantId, int $qty): void
     {
+        if ($qty < 1) {
+            throw new InvalidArgumentException('Quantity must be at least 1.');
+        }
+
+        if ($variantId !== null) {
+            $variant = ProductVariant::find($variantId);
+            if ($variant === null || (int) $variant['product_id'] !== $productId) {
+                throw new InvalidArgumentException('Variant does not belong to this product.');
+            }
+        } elseif (ProductVariant::forProduct($productId) !== []) {
+            throw new InvalidArgumentException('This product requires a variant to be selected.');
+        }
+
         $cart = self::current();
         $existing = CartItem::findMatching((int) $cart['id'], $productId, $variantId);
 
@@ -57,7 +72,8 @@ class CartService
 
     public static function removeItem(int $cartItemId): void
     {
-        CartItem::remove($cartItemId);
+        $cart = self::current();
+        CartItem::removeIfOwnedByCart($cartItemId, (int) $cart['id']);
     }
 
     public static function clear(): void

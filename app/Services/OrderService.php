@@ -24,6 +24,11 @@ class OrderService
 
             if ($item['variant_id'] !== null) {
                 $variant = ProductVariant::find((int) $item['variant_id']);
+                if ($variant === null || (int) $variant['stock_qty'] < (int) $item['quantity']) {
+                    throw new InsufficientStockException(
+                        "Insufficient stock for variant {$item['variant_id']}"
+                    );
+                }
                 $unitPrice += (int) $variant['price_delta_cents'];
             }
 
@@ -66,6 +71,10 @@ class OrderService
             }
 
             if (!ProductVariant::decrementStock($pdo, (int) $item['variant_id'], (int) $item['quantity'])) {
+                // Roll back any stock already decremented by earlier lines
+                // in this same order before recording the failure.
+                $pdo->rollBack();
+                $pdo->beginTransaction();
                 Order::updateStatus($pdo, $orderId, 'failed');
                 $pdo->commit();
                 return false;
@@ -73,6 +82,7 @@ class OrderService
         }
 
         Order::updateStatus($pdo, $orderId, 'paid');
+        CartItem::clearCart($pdo, (int) $order['cart_id']);
         $pdo->commit();
 
         if (!empty($order['email'])) {
