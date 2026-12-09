@@ -1,6 +1,27 @@
 <?php
 
+use App\Core\Request;
+use App\Core\Response;
+use App\Models\Order;
+use App\Services\StripeService;
+
 /** @var App\Core\Router $router */
 
-// Routes are registered here as each page/feature is built.
-// Example: $router->get('/produit/{slug}', [ProductController::class, 'show']);
+$router->post('/webhooks/stripe', function (Request $request) {
+    return StripeService::handleWebhook($request::rawBody(), $request->header('STRIPE-SIGNATURE') ?? '');
+});
+
+$router->get('/commande/confirmation', function (Request $request) {
+    $orderId = $_SESSION['last_order_id'] ?? null;
+    $order = $orderId !== null ? Order::find((int) $orderId) : null;
+
+    if ($order === null) {
+        return Response::notFound();
+    }
+
+    return Response::html('Commande #' . $order['id'] . ' - statut: ' . $order['status']);
+});
+
+// Remaining page routes (home, catalog, product, cart, checkout, account,
+// blog, static pages) are registered incrementally as each Handix page's
+// HTML is supplied, pixel-for-pixel, in follow-up iterations.
