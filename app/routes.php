@@ -26,6 +26,15 @@ $router->get('/boutique', function (Request $request) {
     ]));
 });
 
+$router->get('/produit', function (Request $request) {
+    $content = View::render('pages/product');
+
+    return Response::html(View::render('layouts/base', [
+        'title' => 'Traditional Handmade Trays - The Grace Collections by D&G',
+        'content' => $content,
+    ]));
+});
+
 $router->post('/webhooks/stripe', function (Request $request) {
     return StripeService::handleWebhook($request::rawBody(), $request->header('STRIPE-SIGNATURE') ?? '');
 });
