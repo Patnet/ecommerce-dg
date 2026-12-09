@@ -143,6 +143,15 @@ $router->get('/blog', function (Request $request) {
     ]));
 });
 
+$router->get('/blog/article', function (Request $request) {
+    $content = View::render('pages/blog-single');
+
+    return Response::html(View::render('layouts/base', [
+        'title' => 'Transform Your Home with Timeless Handmade Decor - The Grace Collections by D&G',
+        'content' => $content,
+    ]));
+});
+
 $router->post('/webhooks/stripe', function (Request $request) {
     return StripeService::handleWebhook($request::rawBody(), $request->header('STRIPE-SIGNATURE') ?? '');
 });
