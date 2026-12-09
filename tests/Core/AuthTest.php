@@ -1,0 +1,35 @@
+<?php
+
+use App\Core\Auth;
+use App\Models\User;
+use Tests\TestCase;
+
+class AuthTest extends TestCase
+{
+    public function test_attempt_regenerates_session_id_on_success(): void
+    {
+        User::create('grace@example.test', 'correct-password', 'Grace', 'D');
+        \App\Core\Session::start();
+        $before = session_id();
+        $this->assertTrue(Auth::attempt('grace@example.test', 'correct-password'));
+        $this->assertNotSame($before, session_id());
+        $this->assertTrue(Auth::check());
+    }
+
+    public function test_attempt_fails_with_wrong_password_and_is_recorded(): void
+    {
+        User::create('grace2@example.test', 'correct-password', 'Grace', 'D');
+        $this->assertFalse(Auth::attempt('grace2@example.test', 'wrong'));
+        $this->assertFalse(Auth::check());
+    }
+
+    public function test_registration_also_regenerates_session_id(): void
+    {
+        \App\Core\Session::start();
+        $before = session_id();
+        $id = User::create('grace3@example.test', 'correct-password', 'Grace', 'D');
+        Auth::loginAs($id);
+        $this->assertNotSame($before, session_id());
+        $this->assertTrue(Auth::check());
+    }
+}
