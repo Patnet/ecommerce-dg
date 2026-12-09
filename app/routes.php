@@ -2,10 +2,20 @@
 
 use App\Core\Request;
 use App\Core\Response;
+use App\Core\View;
 use App\Models\Order;
 use App\Services\StripeService;
 
 /** @var App\Core\Router $router */
+
+$router->get('/', function (Request $request) {
+    $content = View::render('pages/home');
+
+    return Response::html(View::render('layouts/base', [
+        'title' => 'The Grace Collections by D&G - Créations artisanales',
+        'content' => $content,
+    ]));
+});
 
 $router->post('/webhooks/stripe', function (Request $request) {
     return StripeService::handleWebhook($request::rawBody(), $request->header('STRIPE-SIGNATURE') ?? '');
