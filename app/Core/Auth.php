@@ -3,6 +3,7 @@
 namespace App\Core;
 
 use App\Models\User;
+use App\Services\CartService;
 
 class Auth
 {
@@ -23,6 +24,7 @@ class Auth
     public static function loginAs(int $userId): void
     {
         Session::start();
+        CartService::mergeGuestCartIntoUser($userId);
         session_regenerate_id(true);
         $_SESSION['user_id'] = $userId;
     }

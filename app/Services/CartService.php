@@ -1,0 +1,99 @@
+<?php
+
+namespace App\Services;
+
+use App\Core\Auth;
+use App\Core\Session;
+use App\Models\Cart;
+use App\Models\CartItem;
+
+class CartService
+{
+    public static function current(): array
+    {
+        Session::start();
+
+        if (Auth::check()) {
+            $userId = (int) $_SESSION['user_id'];
+            $cart = Cart::findByUserId($userId);
+            if ($cart !== null) {
+                return $cart;
+            }
+            $cartId = Cart::createForUser($userId);
+            return Cart::findById($cartId);
+        }
+
+        if (!empty($_SESSION['cart_id'])) {
+            $cart = Cart::findById((int) $_SESSION['cart_id']);
+            if ($cart !== null) {
+                return $cart;
+            }
+        }
+
+        $cartId = Cart::createForSession(session_id());
+        $_SESSION['cart_id'] = $cartId;
+
+        return Cart::findById($cartId);
+    }
+
+    public static function addItem(int $productId, ?int $variantId, int $qty): void
+    {
+        $cart = self::current();
+        $existing = CartItem::findMatching((int) $cart['id'], $productId, $variantId);
+
+        if ($existing !== null) {
+            CartItem::incrementQuantity((int) $existing['id'], $qty);
+            return;
+        }
+
+        CartItem::create((int) $cart['id'], $productId, $variantId, $qty);
+    }
+
+    public static function items(): array
+    {
+        $cart = self::current();
+        return CartItem::forCart((int) $cart['id']);
+    }
+
+    public static function removeItem(int $cartItemId): void
+    {
+        CartItem::remove($cartItemId);
+    }
+
+    public static function clear(): void
+    {
+        $cart = self::current();
+        foreach (CartItem::forCart((int) $cart['id']) as $item) {
+            CartItem::remove((int) $item['id']);
+        }
+    }
+
+    public static function mergeGuestCartIntoUser(int $userId): void
+    {
+        Session::start();
+
+        if (empty($_SESSION['cart_id'])) {
+            return;
+        }
+
+        $guestCartId = (int) $_SESSION['cart_id'];
+        $userCart = Cart::findByUserId($userId);
+
+        if ($userCart === null) {
+            Cart::attachToUser($guestCartId, $userId);
+            unset($_SESSION['cart_id']);
+            return;
+        }
+
+        if ((int) $userCart['id'] === $guestCartId) {
+            // Already merged (e.g. called again from Auth::loginAs after an
+            // explicit merge) — nothing left to do.
+            unset($_SESSION['cart_id']);
+            return;
+        }
+
+        CartItem::reassignCart($guestCartId, (int) $userCart['id']);
+        Cart::delete($guestCartId);
+        unset($_SESSION['cart_id']);
+    }
+}
