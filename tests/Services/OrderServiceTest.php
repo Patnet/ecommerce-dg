@@ -4,6 +4,8 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\ProductVariant;
+use App\Models\User;
+use App\Services\MailService;
 use App\Services\OrderService;
 use Tests\TestCase;
 
@@ -42,5 +44,23 @@ class OrderServiceTest extends TestCase
         $this->assertTrue(OrderService::markPaidAndDecrementStock($orderA));
         $this->assertFalse(OrderService::markPaidAndDecrementStock($orderB));
         $this->assertSame('failed', Order::find($orderB)['status']);
+    }
+
+    public function test_mark_paid_sends_confirmation_email_once_not_on_replay(): void
+    {
+        $userId = User::create('grace@example.test', 'pw', 'Grace', 'D');
+        $productId = $this->seedProduct();
+        $variantId = $this->seedVariant($productId, stockQty: 5);
+        $cartId = \App\Models\Cart::createForUser($userId);
+        \App\Models\CartItem::create($cartId, $productId, $variantId, 1);
+        $orderId = OrderService::createPendingOrder(\App\Models\Cart::findById($cartId));
+
+        $mailService = $this->createMock(MailService::class);
+        $mailService->expects($this->once())
+            ->method('sendOrderConfirmation')
+            ->with($orderId, 'grace@example.test');
+
+        OrderService::markPaidAndDecrementStock($orderId, $mailService);
+        OrderService::markPaidAndDecrementStock($orderId, $mailService); // replay: must not send again
     }
 }

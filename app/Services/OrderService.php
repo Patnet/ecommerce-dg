@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\User;
 
 class OrderService
 {
@@ -36,7 +37,8 @@ class OrderService
         }
 
         $userId = $cart['user_id'] !== null ? (int) $cart['user_id'] : null;
-        $orderId = Order::create($userId, (int) $cart['id'], $total);
+        $email = $userId !== null ? (User::find($userId)['email'] ?? null) : null;
+        $orderId = Order::create($userId, (int) $cart['id'], $total, $email);
 
         foreach ($lines as $line) {
             OrderItem::create($orderId, $line['product_id'], $line['variant_id'], $line['quantity'], $line['unit_price_cents']);
@@ -45,8 +47,9 @@ class OrderService
         return $orderId;
     }
 
-    public static function markPaidAndDecrementStock(int $orderId): bool
+    public static function markPaidAndDecrementStock(int $orderId, ?MailService $mailService = null): bool
     {
+        $mailService ??= new MailService();
         $pdo = Database::connection();
         $pdo->beginTransaction();
 
@@ -71,6 +74,10 @@ class OrderService
 
         Order::updateStatus($pdo, $orderId, 'paid');
         $pdo->commit();
+
+        if (!empty($order['email'])) {
+            $mailService->sendOrderConfirmation($orderId, $order['email']);
+        }
 
         return true;
     }

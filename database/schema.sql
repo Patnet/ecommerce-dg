@@ -112,6 +112,7 @@ CREATE TABLE orders (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id INT UNSIGNED NULL,
     cart_id INT UNSIGNED NOT NULL,
+    email VARCHAR(190) NULL,
     status ENUM('pending','paid','failed','refunded') NOT NULL DEFAULT 'pending',
     stripe_session_id VARCHAR(190) NULL UNIQUE,
     total_cents INT UNSIGNED NOT NULL,

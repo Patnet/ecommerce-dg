@@ -26,12 +26,12 @@ class Order
         return $order === false ? null : $order;
     }
 
-    public static function create(?int $userId, int $cartId, int $totalCents): int
+    public static function create(?int $userId, int $cartId, int $totalCents, ?string $email = null): int
     {
         $pdo = Database::connection();
         $pdo->prepare(
-            'INSERT INTO orders (user_id, cart_id, status, total_cents) VALUES (:user_id, :cart_id, \'pending\', :total_cents)'
-        )->execute(['user_id' => $userId, 'cart_id' => $cartId, 'total_cents' => $totalCents]);
+            'INSERT INTO orders (user_id, cart_id, email, status, total_cents) VALUES (:user_id, :cart_id, :email, \'pending\', :total_cents)'
+        )->execute(['user_id' => $userId, 'cart_id' => $cartId, 'email' => $email, 'total_cents' => $totalCents]);
 
         return (int) $pdo->lastInsertId();
     }
