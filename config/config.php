@@ -9,26 +9,32 @@ if (!function_exists('config')) {
      */
     function config(string $key, $default = null)
     {
-        static $items = null;
+        static $dotenvLoaded = false;
 
-        if ($items === null) {
+        if (!$dotenvLoaded) {
             $rootDir = __DIR__ . '/..';
             if (file_exists($rootDir . '/.env')) {
                 Dotenv::createImmutable($rootDir)->safeLoad();
             }
+            $dotenvLoaded = true;
+        }
 
-            $env = static function (string $name, $default = null) {
-                $value = getenv($name);
-                return $value !== false ? $value : ($_ENV[$name] ?? $default);
-            };
+        // Rebuilt on every call (not cached) so that tests which change
+        // environment variables mid-process (putenv) see the new value
+        // immediately, regardless of call order against other tests.
+        $env = static function (string $name, $default = null) {
+            $value = getenv($name);
+            return $value !== false ? $value : ($_ENV[$name] ?? $default);
+        };
 
-            $items = [
+        $items = [
                 'app' => [
                     'name' => $env('APP_NAME', 'Grace Collections'),
                     'env' => $env('APP_ENV', 'local'),
                 ],
                 'database' => [
                     'host' => $env('DB_HOST', '127.0.0.1'),
+                    'port' => $env('DB_PORT', '3306'),
                     'name' => $env('DB_NAME', 'grace_db'),
                     'user' => $env('DB_USER', 'root'),
                     'pass' => $env('DB_PASS', ''),
@@ -42,7 +48,6 @@ if (!function_exists('config')) {
                     'from_address' => $env('MAIL_FROM_ADDRESS'),
                 ],
             ];
-        }
 
         $value = $items;
         foreach (explode('.', $key) as $segment) {
