@@ -53,6 +53,24 @@ $router->get('/commande', function (Request $request) {
     ]));
 });
 
+$router->get('/compte/connexion', function (Request $request) {
+    $content = View::render('pages/login');
+
+    return Response::html(View::render('layouts/base', [
+        'title' => 'Connexion / Inscription - The Grace Collections by D&G',
+        'content' => $content,
+    ]));
+});
+
+$router->get('/compte/inscription', function (Request $request) {
+    $content = View::render('pages/login');
+
+    return Response::html(View::render('layouts/base', [
+        'title' => 'Connexion / Inscription - The Grace Collections by D&G',
+        'content' => $content,
+    ]));
+});
+
 $router->post('/webhooks/stripe', function (Request $request) {
     return StripeService::handleWebhook($request::rawBody(), $request->header('STRIPE-SIGNATURE') ?? '');
 });
