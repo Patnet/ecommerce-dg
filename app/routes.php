@@ -89,6 +89,15 @@ $router->get('/compte', function (Request $request) {
     ]));
 });
 
+$router->get('/compte/commandes', function (Request $request) {
+    $content = View::render('pages/account-orders');
+
+    return Response::html(View::render('layouts/base', [
+        'title' => 'Mes commandes - The Grace Collections by D&G',
+        'content' => $content,
+    ]));
+});
+
 $router->post('/webhooks/stripe', function (Request $request) {
     return StripeService::handleWebhook($request::rawBody(), $request->header('STRIPE-SIGNATURE') ?? '');
 });
