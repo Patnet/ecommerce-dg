@@ -1,0 +1,57 @@
+<?php
+
+use Dotenv\Dotenv;
+
+if (!function_exists('config')) {
+    /**
+     * @param mixed $default
+     * @return mixed
+     */
+    function config(string $key, $default = null)
+    {
+        static $items = null;
+
+        if ($items === null) {
+            $rootDir = __DIR__ . '/..';
+            if (file_exists($rootDir . '/.env')) {
+                Dotenv::createImmutable($rootDir)->safeLoad();
+            }
+
+            $env = static function (string $name, $default = null) {
+                $value = getenv($name);
+                return $value !== false ? $value : ($_ENV[$name] ?? $default);
+            };
+
+            $items = [
+                'app' => [
+                    'name' => $env('APP_NAME', 'Grace Collections'),
+                    'env' => $env('APP_ENV', 'local'),
+                ],
+                'database' => [
+                    'host' => $env('DB_HOST', '127.0.0.1'),
+                    'name' => $env('DB_NAME', 'grace_db'),
+                    'user' => $env('DB_USER', 'root'),
+                    'pass' => $env('DB_PASS', ''),
+                ],
+                'stripe' => [
+                    'secret_key' => $env('STRIPE_SECRET_KEY'),
+                    'webhook_secret' => $env('STRIPE_WEBHOOK_SECRET'),
+                ],
+                'brevo' => [
+                    'api_key' => $env('BREVO_API_KEY'),
+                    'from_address' => $env('MAIL_FROM_ADDRESS'),
+                ],
+            ];
+        }
+
+        $value = $items;
+        foreach (explode('.', $key) as $segment) {
+            if (!is_array($value) || !array_key_exists($segment, $value)) {
+                return $default;
+            }
+            $value = $value[$segment];
+        }
+
+        return $value;
+    }
+}
