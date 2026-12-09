@@ -71,6 +71,15 @@ $router->get('/compte/inscription', function (Request $request) {
     ]));
 });
 
+$router->get('/compte/mot-de-passe-oublie', function (Request $request) {
+    $content = View::render('pages/forgot-password');
+
+    return Response::html(View::render('layouts/base', [
+        'title' => 'Mot de passe oublié - The Grace Collections by D&G',
+        'content' => $content,
+    ]));
+});
+
 $router->post('/webhooks/stripe', function (Request $request) {
     return StripeService::handleWebhook($request::rawBody(), $request->header('STRIPE-SIGNATURE') ?? '');
 });
