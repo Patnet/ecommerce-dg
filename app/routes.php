@@ -116,6 +116,15 @@ $router->get('/compte/liste-envies', function (Request $request) {
     ]));
 });
 
+$router->get('/compte/details', function (Request $request) {
+    $content = View::render('pages/account-details');
+
+    return Response::html(View::render('layouts/base', [
+        'title' => 'Détails du compte - The Grace Collections by D&G',
+        'content' => $content,
+    ]));
+});
+
 $router->post('/webhooks/stripe', function (Request $request) {
     return StripeService::handleWebhook($request::rawBody(), $request->header('STRIPE-SIGNATURE') ?? '');
 });
