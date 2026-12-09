@@ -170,6 +170,15 @@ $router->get('/temoignages', function (Request $request) {
     ]));
 });
 
+$router->get('/faq', function (Request $request) {
+    $content = View::render('pages/faqs');
+
+    return Response::html(View::render('layouts/base', [
+        'title' => 'FAQ - The Grace Collections by D&G',
+        'content' => $content,
+    ]));
+});
+
 $router->post('/webhooks/stripe', function (Request $request) {
     return StripeService::handleWebhook($request::rawBody(), $request->header('STRIPE-SIGNATURE') ?? '');
 });
