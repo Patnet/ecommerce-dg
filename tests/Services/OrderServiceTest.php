@@ -1,0 +1,46 @@
+<?php
+
+use App\Models\Cart;
+use App\Models\CartItem;
+use App\Models\Order;
+use App\Models\ProductVariant;
+use App\Services\OrderService;
+use Tests\TestCase;
+
+class OrderServiceTest extends TestCase
+{
+    public function test_mark_paid_is_idempotent_on_replayed_call(): void
+    {
+        $productId = $this->seedProduct();
+        $variantId = $this->seedVariant($productId, stockQty: 5);
+        $cartId = Cart::createForSession('sess-1');
+        CartItem::create($cartId, $productId, $variantId, 1);
+
+        $orderId = OrderService::createPendingOrder(Cart::findById($cartId));
+
+        $this->assertTrue(OrderService::markPaidAndDecrementStock($orderId));
+        // simulate a replayed webhook delivery for the same order
+        $this->assertFalse(OrderService::markPaidAndDecrementStock($orderId));
+
+        $variant = ProductVariant::forProduct($productId)[0];
+        $this->assertSame(4, $variant['stock_qty']);
+    }
+
+    public function test_concurrent_last_unit_purchase_only_one_succeeds(): void
+    {
+        $productId = $this->seedProduct();
+        $variantId = $this->seedVariant($productId, stockQty: 1);
+
+        $cartAId = Cart::createForSession('sess-a');
+        CartItem::create($cartAId, $productId, $variantId, 1);
+        $orderA = OrderService::createPendingOrder(Cart::findById($cartAId));
+
+        $cartBId = Cart::createForSession('sess-b');
+        CartItem::create($cartBId, $productId, $variantId, 1);
+        $orderB = OrderService::createPendingOrder(Cart::findById($cartBId));
+
+        $this->assertTrue(OrderService::markPaidAndDecrementStock($orderA));
+        $this->assertFalse(OrderService::markPaidAndDecrementStock($orderB));
+        $this->assertSame('failed', Order::find($orderB)['status']);
+    }
+}

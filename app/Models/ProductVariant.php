@@ -6,6 +6,16 @@ use PDO;
 
 class ProductVariant
 {
+    public static function find(int $id): ?array
+    {
+        $pdo = \App\Core\Database::connection();
+        $stmt = $pdo->prepare('SELECT * FROM product_variants WHERE id = :id');
+        $stmt->execute(['id' => $id]);
+        $variant = $stmt->fetch();
+
+        return $variant === false ? null : $variant;
+    }
+
     public static function forProduct(int $productId): array
     {
         $pdo = \App\Core\Database::connection();

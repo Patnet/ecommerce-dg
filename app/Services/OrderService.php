@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Services;
+
+use App\Core\Database;
+use App\Models\CartItem;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Product;
+use App\Models\ProductVariant;
+
+class OrderService
+{
+    public static function createPendingOrder(array $cart): int
+    {
+        $items = CartItem::forCart((int) $cart['id']);
+
+        $lines = [];
+        $total = 0;
+        foreach ($items as $item) {
+            $product = Product::find((int) $item['product_id']);
+            $unitPrice = (int) ($product['sale_price_cents'] ?? $product['price_cents']);
+
+            if ($item['variant_id'] !== null) {
+                $variant = ProductVariant::find((int) $item['variant_id']);
+                $unitPrice += (int) $variant['price_delta_cents'];
+            }
+
+            $lines[] = [
+                'product_id' => (int) $item['product_id'],
+                'variant_id' => $item['variant_id'] !== null ? (int) $item['variant_id'] : null,
+                'quantity' => (int) $item['quantity'],
+                'unit_price_cents' => $unitPrice,
+            ];
+            $total += $unitPrice * (int) $item['quantity'];
+        }
+
+        $userId = $cart['user_id'] !== null ? (int) $cart['user_id'] : null;
+        $orderId = Order::create($userId, (int) $cart['id'], $total);
+
+        foreach ($lines as $line) {
+            OrderItem::create($orderId, $line['product_id'], $line['variant_id'], $line['quantity'], $line['unit_price_cents']);
+        }
+
+        return $orderId;
+    }
+
+    public static function markPaidAndDecrementStock(int $orderId): bool
+    {
+        $pdo = Database::connection();
+        $pdo->beginTransaction();
+
+        $order = Order::lockForUpdate($pdo, $orderId);
+
+        if ($order === null || $order['status'] !== 'pending') {
+            $pdo->rollBack();
+            return false;
+        }
+
+        foreach (OrderItem::forOrder($orderId) as $item) {
+            if ($item['variant_id'] === null) {
+                continue;
+            }
+
+            if (!ProductVariant::decrementStock($pdo, (int) $item['variant_id'], (int) $item['quantity'])) {
+                Order::updateStatus($pdo, $orderId, 'failed');
+                $pdo->commit();
+                return false;
+            }
+        }
+
+        Order::updateStatus($pdo, $orderId, 'paid');
+        $pdo->commit();
+
+        return true;
+    }
+}
