@@ -5,6 +5,12 @@ namespace App\Core;
 class Router
 {
     private array $routes = [];
+    private ?\Closure $notFoundHandler = null;
+
+    public function setNotFoundHandler(\Closure $handler): void
+    {
+        $this->notFoundHandler = $handler;
+    }
 
     public function get(string $pattern, callable $handler): void
     {
@@ -28,7 +34,7 @@ class Router
             }
         }
 
-        return Response::notFound();
+        return $this->notFoundHandler !== null ? ($this->notFoundHandler)($request) : Response::notFound();
     }
 
     private function match(string $pattern, string $path): ?array

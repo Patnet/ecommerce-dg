@@ -8,6 +8,15 @@ use App\Services\StripeService;
 
 /** @var App\Core\Router $router */
 
+$router->setNotFoundHandler(function (Request $request) {
+    $content = View::render('pages/404');
+
+    return Response::html(View::render('layouts/base', [
+        'title' => 'Page non trouvée - The Grace Collections by D&G',
+        'content' => $content,
+    ]), 404);
+});
+
 $router->get('/', function (Request $request) {
     $content = View::render('pages/home');
 
