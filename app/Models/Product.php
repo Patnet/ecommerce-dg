@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Models;
+
+use App\Core\Database;
+
+class Product
+{
+    public static function findBySlug(string $slug): ?array
+    {
+        $pdo = Database::connection();
+        $stmt = $pdo->prepare('SELECT * FROM products WHERE slug = :slug');
+        $stmt->execute(['slug' => $slug]);
+        $product = $stmt->fetch();
+
+        return $product === false ? null : $product;
+    }
+
+    public static function find(int $id): ?array
+    {
+        $pdo = Database::connection();
+        $stmt = $pdo->prepare('SELECT * FROM products WHERE id = :id');
+        $stmt->execute(['id' => $id]);
+        $product = $stmt->fetch();
+
+        return $product === false ? null : $product;
+    }
+
+    /**
+     * @param array{category_id?:int} $filters
+     */
+    public static function paginate(array $filters = [], string $sort = 'default', int $page = 1, int $perPage = 12): array
+    {
+        $pdo = Database::connection();
+        $where = [];
+        $params = [];
+
+        if (!empty($filters['category_id'])) {
+            $where[] = 'category_id = :category_id';
+            $params['category_id'] = $filters['category_id'];
+        }
+
+        $orderBy = match ($sort) {
+            'price_asc' => 'price_cents ASC',
+            'price_desc' => 'price_cents DESC',
+            default => 'created_at DESC',
+        };
+
+        $sql = 'SELECT * FROM products';
+        if ($where !== []) {
+            $sql .= ' WHERE ' . implode(' AND ', $where);
+        }
+        $sql .= " ORDER BY {$orderBy} LIMIT :limit OFFSET :offset";
+
+        $stmt = $pdo->prepare($sql);
+        foreach ($params as $key => $value) {
+            $stmt->bindValue($key, $value);
+        }
+        $stmt->bindValue('limit', $perPage, \PDO::PARAM_INT);
+        $stmt->bindValue('offset', ($page - 1) * $perPage, \PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll();
+    }
+
+    public static function approvedReviews(int $productId): array
+    {
+        return Review::approvedForProduct($productId);
+    }
+}
