@@ -30,8 +30,8 @@
                         <!-- Section Title Start -->
                         <div class="section-title">
                             <span class="section-sub-title wow fadeInUp">Contact Us</span>
-                            <h2 class="text-anime-style-3" data-cursor="-opaque">Contact Our Friendly Craft Experts Today</h2>
-                            <p class="wow fadeInUp" data-wow-delay="0.2s">Whether you have questions about our handcrafted collections, need help with an order, or are looking for the perfect artisan gift.</p>
+                            <h2 class="text-anime-style-3" data-cursor="-opaque">We'd Love to Hear From You</h2>
+                            <p class="wow fadeInUp" data-wow-delay="0.2s">Whether you have a question about an order, need help choosing between our home, kitchen, beauty or fashion essentials, or just want to say hello, our team is here for you.</p>
                         </div>
                         <!-- Section Title End -->
 
@@ -40,7 +40,7 @@
                             <!-- Contact Us Image Start -->
                             <div class="contact-us-image">
                                 <figure class="image-anime">
-                                    <img src="/assets/images/contact-us-image.jpg" alt="">
+                                    <img src="/assets/images/banner.avif" alt="The Grace Collections by D&amp;G">
                                 </figure>
                             </div>
                             <!-- Contact Us Image End -->
@@ -67,6 +67,18 @@
                                     <div class="contact-info-content">
                                         <h3>Email Us On</h3>
                                         <p><a href="mailto:thegracecollectionsbydg@gmail.com">thegracecollectionsbydg@gmail.com</a></p>
+                                    </div>
+                                </div>
+                                <!-- Conatct Info Item End -->
+
+                                <!-- Conatct Info Item Start -->
+                                <div class="contact-info-item">
+                                    <div class="icon-box">
+                                        <i class="fa-solid fa-location-dot"></i>
+                                    </div>
+                                    <div class="contact-info-content">
+                                        <h3>Find Us At</h3>
+                                        <p>7 Dove Road, SG1 3YJ, United Kingdom</p>
                                     </div>
                                 </div>
                                 <!-- Conatct Info Item End -->
@@ -140,7 +152,7 @@
                     <!-- Section Title Start -->
                     <div class="section-title section-title-center">
                         <span class="section-sub-title wow fadeInUp">Visit Our Location</span>
-                        <h2 class="text-anime-style-3" data-cursor="-opaque">Visit Our Handycraft Store</h2>
+                        <h2 class="text-anime-style-3" data-cursor="-opaque">Find Us Here</h2>
                     </div>
                     <!-- Section Title End -->
                 </div>
