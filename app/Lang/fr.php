@@ -84,4 +84,6 @@ return [
     'contact.form_submit' => 'Envoyer le message',
     'contact.visit_location' => 'Nous Rendre Visite',
     'contact.find_us_here' => 'Retrouvez-nous Ici',
+
+    'form.required_message' => 'Veuillez renseigner ce champ.',
 ];

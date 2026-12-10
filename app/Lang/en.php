@@ -84,4 +84,6 @@ return [
     'contact.form_submit' => 'Submit Message',
     'contact.visit_location' => 'Visit Our Location',
     'contact.find_us_here' => 'Find Us Here',
+
+    'form.required_message' => 'Please fill out this field.',
 ];

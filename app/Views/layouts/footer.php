@@ -213,3 +213,21 @@
     <script src="/assets/js/wow.min.js"></script>
     <!-- Main Custom js file -->
     <script src="/assets/js/function.js"></script>
+
+    <!-- Bilingual native form validation messages -->
+    <script>
+    (function(){
+        var requiredMessage = <?= json_encode(\App\Core\Lang::t('form.required_message')) ?>;
+        document.addEventListener('invalid', function(e){
+            var field = e.target;
+            if (field.validity && field.validity.valueMissing) {
+                field.setCustomValidity(requiredMessage);
+            }
+        }, true);
+        document.addEventListener('input', function(e){
+            if (e.target.setCustomValidity) {
+                e.target.setCustomValidity('');
+            }
+        }, true);
+    })();
+    </script>
