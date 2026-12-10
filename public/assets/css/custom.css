@@ -819,6 +819,29 @@ header.main-header .header-sticky.active{
 	justify-content: end;
 }
 
+/* True-center the main nav regardless of logo width: the header's own
+   .container becomes a 3-column grid (logo | nav | empty spacer), so the
+   middle column sits at the actual visual center of the row instead of
+   just being pushed right of the logo. Desktop only — mobile keeps the
+   existing collapsed/hamburger layout below. */
+@media only screen and (min-width: 1025px){
+	header.main-header .navbar > .container{
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		align-items: center;
+	}
+
+	header.main-header .navbar-brand{
+		grid-column: 1;
+		justify-self: start;
+	}
+
+	header.main-header .main-menu{
+		grid-column: 2;
+		justify-self: center;
+	}
+}
+
 .main-menu .nav-menu-wrapper{
 	flex: 1;
 	text-align: center;
