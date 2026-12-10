@@ -58,4 +58,46 @@ class MailServiceTest extends TestCase
             'shop@example.test'
         ));
     }
+
+    public function test_send_welcome_email_greets_the_new_customer_by_first_name(): void
+    {
+        $http = $this->createMock(HttpClientInterface::class);
+        $http->expects($this->once())
+            ->method('post')
+            ->with(
+                'https://api.brevo.com/v3/smtp/email',
+                $this->callback(function (array $body) {
+                    return $body['to'][0]['email'] === 'newcustomer@example.test'
+                        && str_contains($body['htmlContent'], 'Jane')
+                        && str_contains($body['htmlContent'], 'logo-dg.png');
+                })
+            )
+            ->willReturn(new HttpResponse(201));
+
+        $mail = new MailService($http);
+
+        $this->assertTrue($mail->sendWelcomeEmail('newcustomer@example.test', 'Jane'));
+    }
+
+    public function test_order_confirmation_uses_the_branded_layout(): void
+    {
+        $productId = $this->seedProduct();
+        $variantId = $this->seedVariant($productId, stockQty: 5);
+        $cartId = Cart::createForSession('sess-mail-branding');
+        CartItem::create($cartId, $productId, $variantId, 1);
+        $orderId = OrderService::createPendingOrder(Cart::findById($cartId));
+
+        $http = $this->createMock(HttpClientInterface::class);
+        $http->expects($this->once())
+            ->method('post')
+            ->with(
+                'https://api.brevo.com/v3/smtp/email',
+                $this->callback(fn (array $body) => str_contains($body['htmlContent'], 'logo-dg.png'))
+            )
+            ->willReturn(new HttpResponse(201));
+
+        $mail = new MailService($http);
+
+        $this->assertTrue($mail->sendOrderConfirmation($orderId, 'grace@example.test'));
+    }
 }

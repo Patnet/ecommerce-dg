@@ -127,6 +127,37 @@ class RoutesTest extends TestCase
         $this->assertSame(['type' => 'success', 'message' => 'Account created — welcome!'], Flash::consume());
     }
 
+    public function test_post_register_sends_a_welcome_email(): void
+    {
+        $token = Csrf::token();
+        $sentTo = [];
+
+        MailService::setFactoryForTests(function () use (&$sentTo) {
+            $http = $this->createMock(HttpClientInterface::class);
+            $http->method('post')->willReturnCallback(function ($url, $body) use (&$sentTo) {
+                $sentTo[] = $body;
+                return new HttpResponse(201);
+            });
+            return new MailService($http);
+        });
+
+        try {
+            $this->router()->dispatch(Request::fromArray('POST', '/compte/inscription', [], [
+                'email' => 'welcome-user@example.test',
+                'password' => 'new-password',
+                'first_name' => 'Nouvelle',
+                'last_name' => 'Cliente',
+                'csrf_token' => $token,
+            ]));
+        } finally {
+            MailService::setFactoryForTests(null);
+        }
+
+        $this->assertCount(1, $sentTo);
+        $this->assertSame('welcome-user@example.test', $sentTo[0]['to'][0]['email']);
+        $this->assertStringContainsString('Nouvelle', $sentTo[0]['htmlContent']);
+    }
+
     public function test_product_detail_page_renders_real_product(): void
     {
         $productId = $this->seedProduct(null, 'traditional-handmade-trays');

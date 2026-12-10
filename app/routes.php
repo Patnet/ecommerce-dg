@@ -457,13 +457,16 @@ $registerRegisterPost = function (string $fullPath, string $lang) use ($router) 
             ]));
         }
 
+        $firstName = (string) $request->input('first_name', '');
+
         $userId = User::create(
             $email,
             (string) $request->input('password', ''),
-            (string) $request->input('first_name', ''),
+            $firstName,
             (string) $request->input('last_name', '')
         );
         Auth::loginAs($userId);
+        MailService::make()->sendWelcomeEmail($email, $firstName);
         Flash::success(Lang::t('auth.account_created'));
 
         return Response::redirect(Auth::safeRedirectTarget($returnTo, Lang::url('/compte')));
