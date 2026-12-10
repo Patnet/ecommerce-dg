@@ -67,4 +67,23 @@ class Product
     {
         return Review::approvedForProduct($productId);
     }
+
+    public static function related(?int $categoryId, int $excludeId, int $limit = 4): array
+    {
+        $pdo = Database::connection();
+
+        if ($categoryId === null) {
+            return [];
+        }
+
+        $stmt = $pdo->prepare(
+            'SELECT * FROM products WHERE category_id = :category_id AND id != :exclude_id ORDER BY created_at DESC LIMIT :limit'
+        );
+        $stmt->bindValue('category_id', $categoryId, \PDO::PARAM_INT);
+        $stmt->bindValue('exclude_id', $excludeId, \PDO::PARAM_INT);
+        $stmt->bindValue('limit', $limit, \PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll();
+    }
 }

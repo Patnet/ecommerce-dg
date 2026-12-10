@@ -115,4 +115,41 @@ class RoutesTest extends TestCase
         $this->assertSame('/commande', $response->header('Location'));
         $this->assertNotNull(User::findByEmail('new-user@example.test'));
     }
+
+    public function test_product_detail_page_renders_real_product(): void
+    {
+        $productId = $this->seedProduct(null, 'traditional-handmade-trays');
+
+        $response = $this->router()->dispatch(Request::fromArray('GET', '/produit/traditional-handmade-trays'));
+
+        $this->assertSame(200, $response->status());
+        $this->assertStringContainsString('Traditional Handmade Trays', $response->body());
+    }
+
+    public function test_product_detail_page_returns_404_for_unknown_slug(): void
+    {
+        $response = $this->router()->dispatch(Request::fromArray('GET', '/produit/does-not-exist'));
+
+        $this->assertSame(404, $response->status());
+    }
+
+    public function test_product_detail_page_respects_language_prefix(): void
+    {
+        $this->seedProduct(null, 'traditional-handmade-trays');
+
+        $response = $this->router()->dispatch(Request::fromArray('GET', '/fr/produit/traditional-handmade-trays'));
+
+        $this->assertSame(200, $response->status());
+        $this->assertStringContainsString('lang="fr"', $response->body());
+    }
+
+    public function test_bare_product_route_redirects_to_a_real_product(): void
+    {
+        $this->seedProduct(null, 'traditional-handmade-trays');
+
+        $response = $this->router()->dispatch(Request::fromArray('GET', '/produit'));
+
+        $this->assertSame(302, $response->status());
+        $this->assertSame('/produit/traditional-handmade-trays', $response->header('Location'));
+    }
 }

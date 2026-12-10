@@ -9,13 +9,14 @@ use App\Core\View;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\ProductImage;
+use App\Models\ProductVariant;
 use App\Models\User;
 use App\Services\StripeService;
 
 /** @var App\Core\Router $router */
 
-$router->setNotFoundHandler(function (Request $request) {
-    $lang = Lang::languageFromPath($request->path()) ?? 'en';
+$renderNotFound = function (string $lang) {
     Lang::set($lang);
     $content = View::render('pages/404');
 
@@ -23,20 +24,38 @@ $router->setNotFoundHandler(function (Request $request) {
         'title' => Lang::t('error404.title') . ' - The Grace Collections by D&G',
         'content' => $content,
     ]), 404);
+};
+
+$router->setNotFoundHandler(function (Request $request) use ($renderNotFound) {
+    $lang = Lang::languageFromPath($request->path()) ?? 'en';
+
+    return $renderNotFound($lang);
 });
 
 // Registers a static page under its bare (English, legacy/default) path,
 // plus explicit /en and /fr prefixed variants, so every page is reachable
 // in both languages while older unprefixed links keep working.
-$registerPage = function (string $path, string $view, array $titles, ?callable $extraData = null) use ($router) {
-    $register = function (string $fullPath, string $lang, string $title) use ($router, $view, $extraData) {
-        $router->get($fullPath, function (Request $request) use ($view, $lang, $title, $extraData) {
+//
+// $extraData, when given, receives (Request, route params) and returns the
+// view's data array. It may add a '_pageTitle' key to override the page's
+// default title (used for per-record pages like a product's name), or
+// return null to render the themed 404 page instead (unknown slug, etc.).
+$registerPage = function (string $path, string $view, array $titles, ?callable $extraData = null) use ($router, $renderNotFound) {
+    $register = function (string $fullPath, string $lang, string $title) use ($router, $view, $extraData, $renderNotFound) {
+        $router->get($fullPath, function (Request $request, array $params = []) use ($view, $lang, $title, $extraData, $renderNotFound) {
             Lang::set($lang);
-            $data = $extraData !== null ? $extraData($request) : [];
+            $data = $extraData !== null ? $extraData($request, $params) : [];
+
+            if ($data === null) {
+                return $renderNotFound($lang);
+            }
+
+            $pageTitle = $data['_pageTitle'] ?? $title;
+            unset($data['_pageTitle']);
             $content = View::render($view, $data);
 
             return Response::html(View::render('layouts/base', [
-                'title' => $title . ' - The Grace Collections by D&G',
+                'title' => $pageTitle . ' - The Grace Collections by D&G',
                 'content' => $content,
             ]));
         });
@@ -58,10 +77,45 @@ $registerPage('/boutique', 'pages/shop', [
     'fr' => 'Boutique',
 ]);
 
-$registerPage('/produit', 'pages/product', [
-    'en' => 'Traditional Handmade Trays',
-    'fr' => 'Traditional Handmade Trays',
-]);
+$productPageData = function (Request $request, array $params) {
+    $product = Product::findBySlug($params['slug'] ?? '');
+    if ($product === null) {
+        return null;
+    }
+
+    return [
+        '_pageTitle' => $product['name'],
+        'product' => $product,
+        'images' => ProductImage::forProduct($product['id']),
+        'variants' => ProductVariant::forProduct($product['id']),
+        'reviews' => Product::approvedReviews($product['id']),
+        'relatedProducts' => Product::related($product['category_id'], $product['id']),
+    ];
+};
+
+$registerPage('/produit/{slug}', 'pages/product', [
+    'en' => 'Product',
+    'fr' => 'Produit',
+], $productPageData);
+
+// Transitional redirect: keeps every still-static "/produit" link on the
+// site (shop grid, cart teasers, home sections not yet wired to the real
+// catalogue) from 404ing by sending it to a real product's own page.
+$makeRedirectToAProduct = function (string $prefix) {
+    return function (Request $request) use ($prefix) {
+        $pdo = \App\Core\Database::connection();
+        $slug = $pdo->query('SELECT slug FROM products ORDER BY created_at DESC LIMIT 1')->fetchColumn();
+
+        if ($slug === false) {
+            return Response::notFound();
+        }
+
+        return Response::redirect($prefix . '/produit/' . $slug);
+    };
+};
+$router->get('/produit', $makeRedirectToAProduct(''));
+$router->get('/en/produit', $makeRedirectToAProduct('/en'));
+$router->get('/fr/produit', $makeRedirectToAProduct('/fr'));
 
 $registerPage('/panier', 'pages/cart', [
     'en' => 'Cart',

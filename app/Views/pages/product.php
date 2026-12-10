@@ -1,3 +1,20 @@
+<?php
+/**
+ * @var array $product
+ * @var array $images
+ * @var array $variants
+ * @var array $reviews
+ * @var array $relatedProducts
+ */
+
+$displayPriceCents = $product['sale_price_cents'] ?? $product['price_cents'];
+$averageRating = $reviews === [] ? 5 : round(array_sum(array_column($reviews, 'rating')) / count($reviews));
+
+$variantGroups = [];
+foreach ($variants as $variant) {
+    $variantGroups[$variant['name']][] = $variant;
+}
+?>
     <!-- Page Product Single Start -->
     <div class="page-product-single">
         <div class="container">
@@ -9,9 +26,9 @@
                         <div class="product-single-breadcrumb-list">
                             <nav class="wow fadeInUp">
                                 <ol class="breadcrumb">
-                                    <li class="breadcrumb-item"><a href="/">Home</a></li>
-                                    <li class="breadcrumb-item"><a href="/boutique">Product</a></li>
-                                    <li class="breadcrumb-item active" aria-current="page">Product Detail</li>
+                                    <li class="breadcrumb-item"><a href="<?= \App\Core\Lang::url('/') ?>">Home</a></li>
+                                    <li class="breadcrumb-item"><a href="<?= \App\Core\Lang::url('/boutique') ?>">Shop</a></li>
+                                    <li class="breadcrumb-item active" aria-current="page"><?= htmlspecialchars($product['name']) ?></li>
                                 </ol>
                             </nav>
                         </div>
@@ -24,53 +41,43 @@
                                 <!-- Product Single Image Item Start -->
                                 <div class="swiper product-single-image-item">
                                     <div class="swiper-wrapper">
+                                        <?php if ($images === []): ?>
                                         <div class="swiper-slide">
                                             <figure class="imgae-anime">
-                                                <img src="/assets/images/product-image-1.jpg" alt="">
+                                                <img src="/assets/images/product-image-1.jpg" alt="<?= htmlspecialchars($product['name']) ?>">
                                             </figure>
                                         </div>
+                                        <?php else: ?>
+                                        <?php foreach ($images as $image): ?>
                                         <div class="swiper-slide">
                                             <figure class="imgae-anime">
-                                                <img src="/assets/images/product-thumbnail-image-1.jpg" alt="">
+                                                <img src="<?= htmlspecialchars($image['url']) ?>" alt="<?= htmlspecialchars($product['name']) ?>">
                                             </figure>
                                         </div>
-                                        <div class="swiper-slide">
-                                            <figure class="imgae-anime">
-                                                <img src="/assets/images/product-thumbnail-image-2.jpg" alt="">
-                                            </figure>
-                                        </div>
-                                        <div class="swiper-slide">
-                                            <figure class="imgae-anime">
-                                                <img src="/assets/images/product-thumbnail-image-3.jpg" alt="">
-                                            </figure>
-                                        </div>
+                                        <?php endforeach; ?>
+                                        <?php endif; ?>
                                     </div>
                                 </div>
                                 <!-- Product Single Image Item End -->
-                                
+
                                 <!-- Product Single Image Slider Start -->
                                 <div class="swiper product-single-image-slider">
                                     <div class="swiper-wrapper">
+                                        <?php if ($images === []): ?>
                                         <div class="swiper-slide">
                                             <figure>
-                                                <img src="/assets/images/product-image-1.jpg" alt="">
+                                                <img src="/assets/images/product-image-1.jpg" alt="<?= htmlspecialchars($product['name']) ?>">
                                             </figure>
                                         </div>
+                                        <?php else: ?>
+                                        <?php foreach ($images as $image): ?>
                                         <div class="swiper-slide">
                                             <figure>
-                                                <img src="/assets/images/product-thumbnail-image-1.jpg" alt="">
+                                                <img src="<?= htmlspecialchars($image['url']) ?>" alt="<?= htmlspecialchars($product['name']) ?>">
                                             </figure>
                                         </div>
-                                        <div class="swiper-slide">
-                                            <figure>
-                                                <img src="/assets/images/product-thumbnail-image-2.jpg" alt="">
-                                            </figure>
-                                        </div>
-                                        <div class="swiper-slide">
-                                            <figure>
-                                                <img src="/assets/images/product-thumbnail-image-3.jpg" alt="">
-                                            </figure>
-                                        </div>
+                                        <?php endforeach; ?>
+                                        <?php endif; ?>
                                     </div>
                                 </div>
                                 <!-- Product Single Image Slider End -->
@@ -81,52 +88,48 @@
                             <div class="product-single-info-content">
                                 <!-- Product Single title Start -->
                                 <div class="product-single-title wow fadeInUp">
-                                    <h1>Traditional Handmade Trays</h1>
+                                    <h1><?= htmlspecialchars($product['name']) ?></h1>
                                     <p><span class="product-single-rating">
-                                        <i class="fa-solid fa-star"></i>
-                                        <i class="fa-solid fa-star"></i>
-                                        <i class="fa-solid fa-star"></i>
-                                        <i class="fa-solid fa-star"></i>
-                                        <i class="fa-solid fa-star"></i>
-                                    </span>(70 Reviews)</p>
+                                        <?php for ($i = 1; $i <= 5; $i++): ?>
+                                        <i class="fa-solid fa-star<?= $i > $averageRating ? '-o' : '' ?>"></i>
+                                        <?php endfor; ?>
+                                    </span>(<?= count($reviews) ?> Reviews)</p>
                                 </div>
                                 <!-- Product Single title End -->
-                                
+
                                 <!-- Product Single Description Start -->
                                 <div class="product-single-description wow fadeInUp" data-wow-delay="0.2s">
-                                    <p>Elevate your home with our Traditional Handmade Trays, thoughtfully crafted by skilled artisans using premium mango wood and finished with intricate hand-painted designs inspired by traditional craftsmanship.</p>
+                                    <p><?= htmlspecialchars(mb_strimwidth((string) $product['description'], 0, 280, '...')) ?></p>
                                 </div>
                                 <!-- Product Single Description End -->
 
                                 <!-- Product Single Price Start -->
                                 <div class="product-single-price wow fadeInUp" data-wow-delay="0.2s">
-                                    <h2>$20.99 <sub>$25.99</sub></h2>
+                                    <h2>
+                                        £<?= number_format($displayPriceCents / 100, 2) ?>
+                                        <?php if ($product['sale_price_cents'] !== null): ?>
+                                        <sub>£<?= number_format($product['price_cents'] / 100, 2) ?></sub>
+                                        <?php endif; ?>
+                                    </h2>
                                     <span>Inclusive of all taxes*</span>
                                 </div>
                                 <!-- Product Single Price End -->
 
-                                <!-- Product Single Finishing Types Start -->
+                                <?php foreach ($variantGroups as $groupName => $options): ?>
+                                <!-- Product Single Variant Group Start -->
                                 <div class="product-single-finishing-types wow fadeInUp" data-wow-delay="0.4s">
-                                    <h3>Finish :</h3>
+                                    <h3><?= htmlspecialchars($groupName) ?> :</h3>
                                     <ul>
-                                        <li><input type="radio" id="Natural" name="Finishing" value="Natural" checked><label for="Natural">Natural Finish</label></li>
-                                        <li><input type="radio" id="Glossy" name="Finishing" value="Glossy"><label for="Glossy">Glossy Finish</label></li>
-                                        <li><input type="radio" id="Rustic" name="Finishing" value="Rustic"><label for="Rustic">Rustic Finish</label></li>
+                                        <?php foreach ($options as $index => $option): ?>
+                                        <li>
+                                            <input type="radio" id="variant-<?= (int) $option['id'] ?>" name="variant-<?= htmlspecialchars($groupName) ?>" value="<?= (int) $option['id'] ?>" <?= $index === 0 ? 'checked' : '' ?> <?= $option['stock_qty'] <= 0 ? 'disabled' : '' ?>>
+                                            <label for="variant-<?= (int) $option['id'] ?>"><?= htmlspecialchars($option['value']) ?><?= $option['stock_qty'] <= 0 ? ' (Out of stock)' : '' ?></label>
+                                        </li>
+                                        <?php endforeach; ?>
                                     </ul>
                                 </div>
-                                <!-- Product Single Finishing Types End -->
-                                
-                                <!-- Product Single Item Size Start -->
-                                <div class="product-single-item-size wow fadeInUp" data-wow-delay="0.4s">
-                                    <h3>Size :</h3>
-                                    <ul>
-                                        <li><input type="radio" id="1.5" name="Size" value="1.5" checked><label for="1.5">1.5 in</label></li>
-                                        <li><input type="radio" id="2" name="Size" value="2"><label for="2">2 in</label></li>
-                                        <li><input type="radio" id="2.5" name="Size" value="2.5"><label for="2.5">2.5 in</label></li>
-                                        <li><input type="radio" id="3" name="Size" value="3"><label for="3">3 in</label></li>
-                                    </ul>
-                                </div>
-                                <!-- Product Single Item Size End -->
+                                <!-- Product Single Variant Group End -->
+                                <?php endforeach; ?>
 
                                 <!-- Product Single Content Body Start -->
                                 <div class="product-single-content-body wow fadeInUp" data-wow-delay="0.4s">
@@ -136,17 +139,17 @@
                                         <button class="qty-btn plus"><i class="fa-solid fa-plus"></i></button>
                                     </div>
                                     <div class="product-single-content-btn">
-                                        <a href="/panier" class="btn-default btn-accent">Add To Cart</a>
+                                        <a href="<?= \App\Core\Lang::url('/panier') ?>" class="btn-default btn-accent">Add To Cart</a>
                                     </div>
                                     <div class="product-single-action">
                                         <ul>
-                                            <li><a href="/compte/liste-envies"><img src="/assets/images/icon-wishlist-primary.svg" alt=""></a></li>
+                                            <li><a href="<?= \App\Core\Lang::url('/compte/liste-envies') ?>"><img src="/assets/images/icon-wishlist-primary.svg" alt=""></a></li>
                                             <li><a href="#"><img src="/assets/images/icon-compare-primary.svg" alt=""></a></li>
                                         </ul>
                                     </div>
                                 </div>
                                 <!-- Product Single Content Body End -->
-                                    
+
                                 <!-- Product Single Payment Method Start -->
                                 <div class="product-single-payment-method wow fadeInUp" data-wow-delay="0.6s">
                                     <h3>Payment Methods:</h3>
@@ -179,22 +182,20 @@
                                             <button class="nav-link" id="second-tab" data-bs-toggle="tab" data-bs-target="#second" type="button" role="tab" aria-controls="second" aria-selected="false">Additional Information</button>
                                         </li>
                                         <li class="nav-item" role="presentation">
-                                            <button class="nav-link" id="third-tab" data-bs-toggle="tab" data-bs-target="#third" type="button" role="tab" aria-controls="third" aria-selected="false">Reviews (50)</button>
+                                            <button class="nav-link" id="third-tab" data-bs-toggle="tab" data-bs-target="#third" type="button" role="tab" aria-controls="third" aria-selected="false">Reviews (<?= count($reviews) ?>)</button>
                                         </li>
                                     </ul>
                                 </div>
                                 <!-- Product Step Nav End -->
-                                
+
                                 <!-- Product Tab Item Box Start -->
                                 <div class="product-tab-item-box tab-pane fade show active" id="first" role="tabpanel">
                                     <div class="product-tab-item-content">
-                                        <p>Bring timeless artistry to your home with our Traditional Handmade Trays, expertly crafted by skilled artisans using premium mango wood. Each tray features intricate hand-painted details inspired by traditional Indian craftsmanship, making every piece unique.</p>
-                                        <p>Beyond their decorative appeal, these trays are built for lasting use. The sturdy mango wood construction offers durability, while the handcrafted finish adds warmth and character to any room. Whether used for entertaining guests or organizing essentials, they combine beauty, durability, and functionality in one elegant design. Designed to bring both charm and practicality to your space, these trays are ideal for serving beverages, presenting snacks, or styling coffee tables and consoles.</p>
-                                        <ul>
-                                            <li>Handcrafted by skilled artisans using time-honored techniques passed down through generations</li>
-                                            <li>Perfect for gifting on special occasions, offering a thoughtful blend of craftsmanship and elegance</li>
-                                            <li>Premium mango wood construction for natural beauty, lasting strength, and everyday reliability</li>
-                                        </ul>
+                                        <?php foreach (explode("\n", wordwrap((string) $product['description'], 600, "\n", false)) as $paragraph): ?>
+                                        <?php if (trim($paragraph) !== ''): ?>
+                                        <p><?= htmlspecialchars($paragraph) ?></p>
+                                        <?php endif; ?>
+                                        <?php endforeach; ?>
                                     </div>
                                 </div>
                                 <!-- Product Tab Item End -->
@@ -212,33 +213,31 @@
                                         <div class="product-additional-info-table">
                                             <table>
                                                 <tr>
-                                                    <td><b>Material</b></td>
-                                                    <td>Premium Glazed Ceramic</td>
+                                                    <td><b>Price</b></td>
+                                                    <td>£<?= number_format($product['price_cents'] / 100, 2) ?></td>
                                                 </tr>
+                                                <?php foreach ($variantGroups as $groupName => $options): ?>
                                                 <tr>
-                                                    <td><b>Weight</b></td>
-                                                    <td>680-720 g</td>
+                                                    <td><b><?= htmlspecialchars($groupName) ?></b></td>
+                                                    <td><?= htmlspecialchars(implode(', ', array_column($options, 'value'))) ?></td>
                                                 </tr>
-                                                <tr>
-                                                    <td><b>Thickness</b></td>
-                                                    <td>8 mm</td>
-                                                </tr>
-                                                <tr>
-                                                    <td><b>Microwave Safe</b></td>
-                                                    <td>No</td>
-                                                </tr>
+                                                <?php endforeach; ?>
                                             </table>
                                         </div>
                                         <!-- Product Additional Info Table End -->
-                                    </div>                            
+                                    </div>
                                 </div>
                                 <!-- Product Tab Item Box End -->
-                                
+
                                 <!-- Product Tab Item Box Start -->
                                 <div class="product-tab-item-box tab-pane fade" id="third" role="tabpanel">
                                     <div class="product-review-form-content">
                                         <!-- Customer Review List Start -->
                                         <div class="customer-review-list">
+                                            <?php if ($reviews === []): ?>
+                                            <p>No reviews yet &mdash; be the first to share yours.</p>
+                                            <?php endif; ?>
+                                            <?php foreach ($reviews as $review): ?>
                                             <!-- Customer Review Item Start -->
                                             <div class="customer-review-item">
                                                 <div class="icon-box">
@@ -246,40 +245,18 @@
                                                 </div>
                                                 <div class="customer-review-item-body">
                                                     <div class="customer-review-item-content">
-                                                        <p><span>Author</span> - Mar 15, 2026</p>
-                                                        <p>Lovely tray with a premium finish.</p>
+                                                        <p><span><?= htmlspecialchars($review['author_name']) ?></span> - <?= date('M j, Y', strtotime($review['created_at'])) ?></p>
+                                                        <p><?= htmlspecialchars($review['body']) ?></p>
                                                     </div>
                                                     <div class="customer-review-item-rating">
-                                                        <i class="fa-solid fa-star"></i>
-                                                        <i class="fa-solid fa-star"></i>
-                                                        <i class="fa-solid fa-star"></i>
-                                                        <i class="fa-solid fa-star"></i>
-                                                        <i class="fa-solid fa-star"></i>
+                                                        <?php for ($i = 1; $i <= 5; $i++): ?>
+                                                        <i class="fa-solid fa-star<?= $i > $review['rating'] ? '-o' : '' ?>"></i>
+                                                        <?php endfor; ?>
                                                     </div>
                                                 </div>
                                             </div>
                                             <!-- Customer Review Item End -->
-
-                                            <!-- Customer Review Item Start -->
-                                            <div class="customer-review-item">
-                                                <div class="icon-box">
-                                                    <img src="/assets/images/author-2.jpg" alt="">
-                                                </div>
-                                                <div class="customer-review-item-body">
-                                                    <div class="customer-review-item-content">
-                                                        <p><span>Author</span> - Jan 12, 2026</p>
-                                                        <p>Awesome crafts-art! Highly recommended.</p>
-                                                    </div>
-                                                    <div class="customer-review-item-rating">
-                                                        <i class="fa-solid fa-star"></i>
-                                                        <i class="fa-solid fa-star"></i>
-                                                        <i class="fa-solid fa-star"></i>
-                                                        <i class="fa-solid fa-star"></i>
-                                                        <i class="fa-solid fa-star"></i>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <!-- Customer Review Item End -->
+                                            <?php endforeach; ?>
                                         </div>
                                         <!-- Customer Review List End -->
 
@@ -290,7 +267,7 @@
                                                 <p>Your email address will not be published. Required fields are marked Your rating</p>
                                             </div>
                                             <form id="reviewForm" action="#" method="POST" data-toggle="validator">
-                                                <div class="row">                                
+                                                <div class="row">
                                                     <div class="form-group col-md-12 mb-4">
                                                         <input type="text" name="review" class="form-control" id="review" placeholder="Your review" required>
                                                         <div class="help-block with-errors"></div>
@@ -319,12 +296,12 @@
                                             </form>
                                         </div>
                                         <!-- Contact Form End -->
-                                    </div>                                    
+                                    </div>
                                 </div>
                                 <!-- Product Tab Item Box End -->
                             </div>
                             <!-- Product Single Box End -->
-                        </div> 
+                        </div>
                         <!-- Product Single Info End -->
                     </div>
                     <!-- Page Product Single Content End -->
@@ -334,6 +311,7 @@
     </div>
     <!-- Page Products Single End -->
 
+    <?php if ($relatedProducts !== []): ?>
     <!-- Related Product Section Start -->
     <div class="related-products">
         <div class="container">
@@ -341,8 +319,8 @@
                 <div class="col-lg-12">
                     <!-- Section Title Start -->
                     <div class="section-title section-title-center">
-                        <span class="section-sub-title wow fadeInUp">Featured Products</span>
-                        <h2 class="text-anime-style-3" data-cursor="-opaque">Trending Beauty Products</h2>
+                        <span class="section-sub-title wow fadeInUp">You may also like</span>
+                        <h2 class="text-anime-style-3" data-cursor="-opaque">Related Products</h2>
                     </div>
                     <!-- Section Title End -->
                 </div>
@@ -352,25 +330,31 @@
                 <div class="col-lg-12">
                     <!-- Products Item List Start -->
                     <div class="product-item-list">
+                        <?php foreach ($relatedProducts as $related): ?>
+                        <?php
+                            $relatedImages = \App\Models\ProductImage::forProduct($related['id']);
+                            $relatedImage = $relatedImages[0]['url'] ?? '/assets/images/product-image-1.jpg';
+                            $relatedPrice = $related['sale_price_cents'] ?? $related['price_cents'];
+                        ?>
                         <!-- Product Item Start -->
                         <div class="product-item wow fadeInUp">
                             <div class="product-item-header">
                                 <div class="product-item-image">
-                                    <a href="/produit">
+                                    <a href="<?= \App\Core\Lang::url('/produit/' . $related['slug']) ?>">
                                         <figure>
-                                            <img src="/assets/images/product-image-1.jpg" alt="">
+                                            <img src="<?= htmlspecialchars($relatedImage) ?>" alt="<?= htmlspecialchars($related['name']) ?>">
                                         </figure>
                                     </a>
                                 </div>
                                 <div class="product-item-action">
                                     <ul>
-                                        <li><a href="/compte/liste-envies"><img src="/assets/images/icon-wishlist-primary.svg" alt=""></a></li>
-                                        <li><a href="#"><img src="/assets/images/icon-preview-primary.svg" alt=""></a></li>
-                                        <li><a href="/panier"><img src="/assets/images/icon-cart-primary.svg" alt=""></a></li>
+                                        <li><a href="<?= \App\Core\Lang::url('/compte/liste-envies') ?>"><img src="/assets/images/icon-wishlist-primary.svg" alt=""></a></li>
+                                        <li><a href="<?= \App\Core\Lang::url('/produit/' . $related['slug']) ?>"><img src="/assets/images/icon-preview-primary.svg" alt=""></a></li>
+                                        <li><a href="<?= \App\Core\Lang::url('/panier') ?>"><img src="/assets/images/icon-cart-primary.svg" alt=""></a></li>
                                     </ul>
                                 </div>
                             </div>
-                            <div class="product-item-content">                                
+                            <div class="product-item-content">
                                 <span class="product-item-rating">
                                     <i class="fa-solid fa-star"></i>
                                     <i class="fa-solid fa-star"></i>
@@ -378,107 +362,17 @@
                                     <i class="fa-solid fa-star"></i>
                                     <i class="fa-solid fa-star"></i>
                                 </span>
-                                <h2 class="product-item-title"><a href="/produit">Traditional Handmade Trays</a></h2>
-                                <h3>$20.99 <span>$25.99</span></h3>
+                                <h2 class="product-item-title"><a href="<?= \App\Core\Lang::url('/produit/' . $related['slug']) ?>"><?= htmlspecialchars($related['name']) ?></a></h2>
+                                <h3>
+                                    £<?= number_format($relatedPrice / 100, 2) ?>
+                                    <?php if ($related['sale_price_cents'] !== null): ?>
+                                    <span>£<?= number_format($related['price_cents'] / 100, 2) ?></span>
+                                    <?php endif; ?>
+                                </h3>
                             </div>
                         </div>
                         <!-- Product Item End -->
-
-                        <!-- Product Item Start -->
-                        <div class="product-item wow fadeInUp" data-wow-delay="0.2s">
-                            <div class="product-item-header">
-                                <div class="product-item-image">
-                                    <a href="/produit">
-                                        <figure>
-                                            <img src="/assets/images/product-image-2.jpg" alt="">
-                                        </figure>
-                                    </a>
-                                </div>
-                                <div class="product-item-action">
-                                    <ul>
-                                        <li><a href="/compte/liste-envies"><img src="/assets/images/icon-wishlist-primary.svg" alt=""></a></li>
-                                        <li><a href="#"><img src="/assets/images/icon-preview-primary.svg" alt=""></a></li>
-                                        <li><a href="/panier"><img src="/assets/images/icon-cart-primary.svg" alt=""></a></li>
-                                    </ul>
-                                </div>
-                            </div>
-                            <div class="product-item-content">                                
-                                <span class="product-item-rating">
-                                    <i class="fa-solid fa-star"></i>
-                                    <i class="fa-solid fa-star"></i>
-                                    <i class="fa-solid fa-star"></i>
-                                    <i class="fa-solid fa-star"></i>
-                                    <i class="fa-solid fa-star"></i>
-                                </span>
-                                <h2 class="product-item-title"><a href="/produit">Artisan Brass Singing Bowls</a></h2>
-                                <h3>$25.99 <span>$30.99</span></h3>
-                            </div>
-                        </div>
-                        <!-- Product Item End -->
-
-                        <!-- Product Item Start -->
-                        <div class="product-item wow fadeInUp" data-wow-delay="0.4s">
-                            <div class="product-item-header">
-                                <div class="product-item-image">
-                                    <a href="/produit">
-                                        <figure>
-                                            <img src="/assets/images/product-image-3.jpg" alt="">
-                                        </figure>
-                                    </a>
-                                </div>
-                                <div class="product-item-action">
-                                    <ul>
-                                        <li><a href="/compte/liste-envies"><img src="/assets/images/icon-wishlist-primary.svg" alt=""></a></li>
-                                        <li><a href="#"><img src="/assets/images/icon-preview-primary.svg" alt=""></a></li>
-                                        <li><a href="/panier"><img src="/assets/images/icon-cart-primary.svg" alt=""></a></li>
-                                    </ul>
-                                </div>
-                            </div>
-                            <div class="product-item-content">                                
-                                <span class="product-item-rating">
-                                    <i class="fa-solid fa-star"></i>
-                                    <i class="fa-solid fa-star"></i>
-                                    <i class="fa-solid fa-star"></i>
-                                    <i class="fa-solid fa-star"></i>
-                                    <i class="fa-solid fa-star"></i>
-                                </span>
-                                <h2 class="product-item-title"><a href="/produit">Rustic Handmade Clay Vases</a></h2>
-                                <h3>$15.99 <span>$18.99</span></h3>
-                            </div>
-                        </div>
-                        <!-- Product Item End -->
-
-                        <!-- Product Item Start -->
-                        <div class="product-item wow fadeInUp" data-wow-delay="0.6s">
-                            <div class="product-item-header">
-                                <div class="product-item-image">
-                                    <a href="/produit">
-                                        <figure>
-                                            <img src="/assets/images/product-image-4.jpg" alt="">
-                                        </figure>
-                                    </a>
-                                </div>
-                                <div class="product-item-action">
-                                    <ul>
-                                        <li><a href="/compte/liste-envies"><img src="/assets/images/icon-wishlist-primary.svg" alt=""></a></li>
-                                        <li><a href="#"><img src="/assets/images/icon-preview-primary.svg" alt=""></a></li>
-                                        <li><a href="/panier"><img src="/assets/images/icon-cart-primary.svg" alt=""></a></li>
-                                    </ul>
-                                </div>
-                            </div>
-                            <div class="product-item-content">                                
-                                <span class="product-item-rating">
-                                    <i class="fa-solid fa-star"></i>
-                                    <i class="fa-solid fa-star"></i>
-                                    <i class="fa-solid fa-star"></i>
-                                    <i class="fa-solid fa-star"></i>
-                                    <i class="fa-solid fa-star"></i>
-                                </span>
-                                <h2 class="product-item-title"><a href="/produit">Premium Handmade Wax Candle</a></h2>
-                                <h3>$18.99 <span>$22.99</span></h3>
-                            </div>
-                        </div>
-                        <!-- Product Item End -->
+                        <?php endforeach; ?>
                     </div>
                     <!-- Products Item List End -->
                 </div>
@@ -486,3 +380,4 @@
         </div>
     </div>
     <!-- Related Product Section End -->
+    <?php endif; ?>
