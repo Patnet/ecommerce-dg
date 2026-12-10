@@ -652,8 +652,8 @@ a:focus{
 
 .lang-flag img{
 	display: block;
-	width: 22px;
-	height: auto;
+	width: auto;
+	height: 20px;
 	border-radius: 2px;
 }
 
