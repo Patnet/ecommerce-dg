@@ -3874,6 +3874,15 @@ h2.product-item-title a{
 	margin-top: 40px;
 }
 
+/* The add-to-cart <form> wraps the qty box and button for a real POST,
+   but the template's flex layout expects them as direct flex items of
+   .product-single-content-body (siblings of .product-single-action) —
+   display:contents keeps the form submitting while letting its children
+   lay out exactly as if the wrapper weren't there. */
+.product-single-content-body > form{
+	display: contents;
+}
+
 .qty-box{
 	display: inline-flex;
 	align-items: center;
@@ -8985,10 +8994,15 @@ ul.view-order-product-info-list li span{
 	}
 }
 
-/* Site-wide tooltips */
+/* Site-wide tooltips.
+   Bootstrap's own .tooltip component (loaded earlier) ships opacity:0,
+   shown only via its JS .show class, which we never add. Our rule above
+   never set opacity, so that property kept cascading through from
+   Bootstrap, making every wishlist/compare icon invisible. */
 .tooltip{
 	position: relative;
 	display: inline-flex;
+	opacity: 1;
 }
 
 .tooltip [role="tooltip"]{
