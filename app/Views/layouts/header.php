@@ -71,7 +71,7 @@
                 <div class="container">
                     <!-- Logo Start -->
                     <a class="navbar-brand" href="/">
-                        <img src="/assets/images/logo.svg" alt="Logo">
+                        <img src="/assets/images/logo-dg.png" alt="The Grace Collections by D&amp;G">
                     </a>
                     <!-- Logo End -->
 

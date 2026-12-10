@@ -65,7 +65,7 @@
 		            <div class="about-footer">
                         <!-- Footer Logo Start -->
                         <div class="footer-logo">
-                            <img src="/assets/images/logo-white.svg" alt="">
+                            <img src="/assets/images/logo-dg.png" alt="The Grace Collections by D&amp;G">
                         </div>
                         <!-- Footer Logo End -->
 

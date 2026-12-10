@@ -58,11 +58,11 @@
 /*****************************************/
 
 :root{
-	--primary-color				: #1C1C1C;
+	--primary-color				: #624c3f;
 	--secondary-color			: #F9F5ED;
 	--bg-color					: #FFFFFF;
 	--text-color				: #525252;
-	--accent-color				: #C64B34;
+	--accent-color				: #009e5b;
 	--white-color				: #FFFFFF;
 	--divider-color				: #1C1C1C1A;
 	--dark-divider-color		: #FFFFFF1A;
@@ -781,6 +781,9 @@ header.main-header .header-sticky.active{
 
 .navbar-brand img{
 	max-width: 161px;
+	max-height: 64px;
+	width: auto;
+	object-fit: contain;
 }
 
 .main-menu{
@@ -2507,8 +2510,10 @@ h2.product-item-title a{
 }
 
 .footer-logo img{
-	width: 100%;
+	width: auto;
 	max-width: 161px;
+	max-height: 110px;
+	object-fit: contain;
 }
 
 .about-footer-content{
