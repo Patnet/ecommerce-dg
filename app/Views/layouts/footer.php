@@ -109,39 +109,33 @@
 
                         <!-- Footer Links Start -->
                         <div class="footer-links">
-                            <h2>Customer Support</h2>
+                            <h2><?= htmlspecialchars(\App\Core\Lang::t('footer.customer_support')) ?></h2>
                             <ul>
-                                <li><a href="<?= \App\Core\Lang::url('/compte/adresses') ?>">Shipping Information</a></li>
-                                <li><a href="<?= \App\Core\Lang::url('/retours') ?>">Return Policy</a></li>
-                                <li><a href="<?= \App\Core\Lang::url('/commande/confirmation') ?>">Order Tracking</a></li>
-                                <li><a href="<?= \App\Core\Lang::url('/livraison') ?>">Delivery Policy</a></li>
-                                <li><a href="<?= \App\Core\Lang::url('/retours') ?>">Cancellation Policy</a></li>
+                                <li><a href="<?= \App\Core\Lang::url('/compte/commandes') ?>"><?= htmlspecialchars(\App\Core\Lang::t('footer.track_order')) ?></a></li>
+                                <li><a href="<?= \App\Core\Lang::url('/compte') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.my_account')) ?></a></li>
+                                <li><a href="<?= \App\Core\Lang::url('/livraison') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.delivery')) ?></a></li>
+                                <li><a href="<?= \App\Core\Lang::url('/retours') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.refund')) ?></a></li>
                             </ul>
                         </div>
                         <!-- Footer Links End -->
 
                         <!-- Footer Links Start -->
                         <div class="footer-links">
-                            <h2>Governance</h2>
+                            <h2><?= htmlspecialchars(\App\Core\Lang::t('footer.legal')) ?></h2>
                             <ul>
                                 <li><a href="<?= \App\Core\Lang::url('/confidentialite') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.privacy')) ?></a></li>
                                 <li><a href="<?= \App\Core\Lang::url('/cgv') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.terms')) ?></a></li>
-                                <li><a href="<?= \App\Core\Lang::url('/livraison') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.delivery')) ?></a></li>
-                                <li><a href="<?= \App\Core\Lang::url('/boutique') ?>">Secure Payments</a></li>
-                                <li><a href="<?= \App\Core\Lang::url('/boutique') ?>">Accessibility</a></li>
                             </ul>
                         </div>
                         <!-- Footer Links End -->
 
                         <!-- Footer Links Start -->
                         <div class="footer-links">
-                            <h2>Collections</h2>
+                            <h2><?= htmlspecialchars(\App\Core\Lang::t('nav.shop_by_category')) ?></h2>
                             <ul>
-                                <li><a href="<?= \App\Core\Lang::url('/boutique') ?>">New Arrivals</a></li>
-                                <li><a href="<?= \App\Core\Lang::url('/boutique') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.best_sellers')) ?></a></li>
-                                <li><a href="<?= \App\Core\Lang::url('/boutique') ?>">Home Decor</a></li>
-                                <li><a href="<?= \App\Core\Lang::url('/boutique') ?>">Handmade Gifts</a></li>
-                                <li><a href="<?= \App\Core\Lang::url('/boutique') ?>">Wall Art</a></li>
+                                <?php foreach (\App\Models\Category::tree() as $category): ?>
+                                <li><a href="<?= \App\Core\Lang::url('/boutique') ?>?categorie=<?= urlencode($category['slug']) ?>"><?= htmlspecialchars(\App\Core\Lang::t('category.' . $category['slug'])) ?></a></li>
+                                <?php endforeach; ?>
                             </ul>
                         </div>
                         <!-- Footer Links End -->
@@ -188,7 +182,7 @@
                     <div class="col-lg-12">
                         <!-- Footer Copyright Text Start -->
                         <div class="footer-copyright-text">
-                            <p>Copyright © 2026 All Rights Reserved.</p>
+                            <p><?= htmlspecialchars(sprintf(\App\Core\Lang::t('footer.copyright'), (int) date('Y'))) ?></p>
                         </div>
                         <!-- Footer Copyright Text End -->
                     </div>

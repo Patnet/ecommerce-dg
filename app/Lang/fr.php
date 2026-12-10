@@ -44,6 +44,10 @@ return [
     'footer.benefit_3' => 'Retours faciles sous 7 jours',
     'footer.benefit_4' => 'Livraison rapide et fiable',
     'footer.about_text' => 'Une sélection pensée avec soin d\'essentiels pour la maison, de mode, d\'ustensiles de cuisine et de produits alimentaires — pour une vie quotidienne plus élégante.',
+    'footer.customer_support' => 'Service client',
+    'footer.legal' => 'Mentions légales',
+    'footer.track_order' => 'Suivre ma commande',
+    'footer.copyright' => 'Copyright © %d The Grace Collections by D&G. Tous droits réservés.',
 
     'home.hero_tagline_1' => 'Des essentiels pour une vie élégante',
     'home.hero_tagline_2' => 'Sélectionné avec soin, pensé pour vous',

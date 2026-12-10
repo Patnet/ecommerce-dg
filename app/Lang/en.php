@@ -44,6 +44,10 @@ return [
     'footer.benefit_3' => 'Easy 7 days return policy',
     'footer.benefit_4' => 'Enjoy fast & reliable delivery',
     'footer.about_text' => 'Thoughtfully curated home essentials, fashion, kitchenware and food — bringing grace to everyday living.',
+    'footer.customer_support' => 'Customer Support',
+    'footer.legal' => 'Legal',
+    'footer.track_order' => 'Track My Order',
+    'footer.copyright' => 'Copyright © %d The Grace Collections by D&G. All Rights Reserved.',
 
     'home.hero_tagline_1' => 'Essentials for Every Graceful Life',
     'home.hero_tagline_2' => 'Curated with Care, Chosen for You',
