@@ -1,9 +1,12 @@
 <?php
 
+use App\Core\Auth;
+use App\Core\Csrf;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\View;
 use App\Models\Order;
+use App\Models\User;
 use App\Services\StripeService;
 
 /** @var App\Core\Router $router */
@@ -63,7 +66,11 @@ $router->get('/commande', function (Request $request) {
 });
 
 $router->get('/compte/connexion', function (Request $request) {
-    $content = View::render('pages/login');
+    $content = View::render('pages/login', [
+        'returnTo' => $request->query('return_to', '/compte'),
+        'loginError' => null,
+        'registerError' => null,
+    ]);
 
     return Response::html(View::render('layouts/base', [
         'title' => 'Connexion / Inscription - The Grace Collections by D&G',
@@ -72,12 +79,71 @@ $router->get('/compte/connexion', function (Request $request) {
 });
 
 $router->get('/compte/inscription', function (Request $request) {
-    $content = View::render('pages/login');
+    $content = View::render('pages/login', [
+        'returnTo' => $request->query('return_to', '/compte'),
+        'loginError' => null,
+        'registerError' => null,
+    ]);
 
     return Response::html(View::render('layouts/base', [
         'title' => 'Connexion / Inscription - The Grace Collections by D&G',
         'content' => $content,
     ]));
+});
+
+$router->post('/compte/connexion', function (Request $request) {
+    if (!Csrf::verify((string) $request->input('csrf_token', ''))) {
+        return Response::html('', 419);
+    }
+
+    $returnTo = $request->input('return_to');
+
+    if (Auth::attempt((string) $request->input('email', ''), (string) $request->input('password', ''))) {
+        return Response::redirect(Auth::safeRedirectTarget($returnTo));
+    }
+
+    $content = View::render('pages/login', [
+        'returnTo' => $returnTo ?? '/compte',
+        'loginError' => 'Email ou mot de passe incorrect.',
+        'registerError' => null,
+    ]);
+
+    return Response::html(View::render('layouts/base', [
+        'title' => 'Connexion / Inscription - The Grace Collections by D&G',
+        'content' => $content,
+    ]));
+});
+
+$router->post('/compte/inscription', function (Request $request) {
+    if (!Csrf::verify((string) $request->input('csrf_token', ''))) {
+        return Response::html('', 419);
+    }
+
+    $returnTo = $request->input('return_to');
+    $email = (string) $request->input('email', '');
+
+    if (User::findByEmail($email) !== null) {
+        $content = View::render('pages/login', [
+            'returnTo' => $returnTo ?? '/compte',
+            'loginError' => null,
+            'registerError' => 'Un compte existe déjà avec cet email.',
+        ]);
+
+        return Response::html(View::render('layouts/base', [
+            'title' => 'Connexion / Inscription - The Grace Collections by D&G',
+            'content' => $content,
+        ]));
+    }
+
+    $userId = User::create(
+        $email,
+        (string) $request->input('password', ''),
+        (string) $request->input('first_name', ''),
+        (string) $request->input('last_name', '')
+    );
+    Auth::loginAs($userId);
+
+    return Response::redirect(Auth::safeRedirectTarget($returnTo));
 });
 
 $router->get('/compte/mot-de-passe-oublie', function (Request $request) {

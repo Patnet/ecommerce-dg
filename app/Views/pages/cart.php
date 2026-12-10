@@ -353,6 +353,7 @@
                                 <!-- Order Checkout Button Start -->
                                 <div class="order-checkout-button">
                                     <a href="/commande" class="btn-default btn-accent">Proceed to Checkout</a>
+                                    <a href="/compte/connexion?return_to=/commande" class="btn-default">Se connecter</a>
                                 </div>
                                 <!-- Order Checkout Button End -->
                             </form>

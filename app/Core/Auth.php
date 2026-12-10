@@ -70,6 +70,19 @@ class Auth
         unset($_SESSION['user_id']);
     }
 
+    public static function safeRedirectTarget(?string $returnTo, string $default = '/compte'): string
+    {
+        if ($returnTo === null) {
+            return $default;
+        }
+
+        if ($returnTo === '' || $returnTo[0] !== '/' || str_starts_with($returnTo, '//')) {
+            return $default;
+        }
+
+        return $returnTo;
+    }
+
     private static function recordFailedAttempt(string $email): void
     {
         $pdo = Database::connection();

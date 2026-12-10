@@ -21,6 +21,11 @@ class Response
         return self::html('', 404);
     }
 
+    public static function redirect(string $location, int $status = 302): self
+    {
+        return new self('', $status, ['Location' => $location]);
+    }
+
     public function body(): string
     {
         return $this->body;
@@ -29,6 +34,11 @@ class Response
     public function status(): int
     {
         return $this->status;
+    }
+
+    public function header(string $name): ?string
+    {
+        return $this->headers[$name] ?? null;
     }
 
     public function send(): void

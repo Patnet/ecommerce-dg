@@ -49,4 +49,29 @@ class AuthTest extends TestCase
         $this->assertNotSame($before, session_id());
         $this->assertTrue(Auth::check());
     }
+
+    public function test_safe_redirect_target_accepts_local_path(): void
+    {
+        $this->assertSame('/commande', Auth::safeRedirectTarget('/commande'));
+    }
+
+    public function test_safe_redirect_target_rejects_protocol_relative_url(): void
+    {
+        $this->assertSame('/compte', Auth::safeRedirectTarget('//evil.test'));
+    }
+
+    public function test_safe_redirect_target_rejects_absolute_url(): void
+    {
+        $this->assertSame('/compte', Auth::safeRedirectTarget('https://evil.test'));
+    }
+
+    public function test_safe_redirect_target_rejects_path_without_leading_slash(): void
+    {
+        $this->assertSame('/compte', Auth::safeRedirectTarget('evil.test'));
+    }
+
+    public function test_safe_redirect_target_returns_custom_default_when_null(): void
+    {
+        $this->assertSame('/boutique', Auth::safeRedirectTarget(null, '/boutique'));
+    }
 }

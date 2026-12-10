@@ -1,0 +1,97 @@
+<?php
+
+use App\Core\Csrf;
+use App\Core\Request;
+use App\Core\Router;
+use App\Models\User;
+use Tests\TestCase;
+
+class RoutesTest extends TestCase
+{
+    private function router(): Router
+    {
+        $router = new Router();
+        require __DIR__ . '/../app/routes.php';
+
+        return $router;
+    }
+
+    public function test_post_login_redirects_to_return_to_on_success(): void
+    {
+        User::create('grace@example.test', 'correct-password', 'Grace', 'D');
+        $token = Csrf::token();
+
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/compte/connexion', [], [
+            'email' => 'grace@example.test',
+            'password' => 'correct-password',
+            'return_to' => '/commande',
+            'csrf_token' => $token,
+        ]));
+
+        $this->assertSame(302, $response->status());
+        $this->assertSame('/commande', $response->header('Location'));
+    }
+
+    public function test_post_login_redirects_to_account_by_default(): void
+    {
+        User::create('grace2@example.test', 'correct-password', 'Grace', 'D');
+        $token = Csrf::token();
+
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/compte/connexion', [], [
+            'email' => 'grace2@example.test',
+            'password' => 'correct-password',
+            'csrf_token' => $token,
+        ]));
+
+        $this->assertSame(302, $response->status());
+        $this->assertSame('/compte', $response->header('Location'));
+    }
+
+    public function test_post_login_rejects_open_redirect_return_to(): void
+    {
+        User::create('grace3@example.test', 'correct-password', 'Grace', 'D');
+        $token = Csrf::token();
+
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/compte/connexion', [], [
+            'email' => 'grace3@example.test',
+            'password' => 'correct-password',
+            'return_to' => '//evil.test',
+            'csrf_token' => $token,
+        ]));
+
+        $this->assertSame(302, $response->status());
+        $this->assertSame('/compte', $response->header('Location'));
+    }
+
+    public function test_post_login_fails_without_valid_csrf_token(): void
+    {
+        User::create('grace4@example.test', 'correct-password', 'Grace', 'D');
+        Csrf::token();
+
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/compte/connexion', [], [
+            'email' => 'grace4@example.test',
+            'password' => 'correct-password',
+            'csrf_token' => 'wrong-token',
+        ]));
+
+        $this->assertSame(419, $response->status());
+    }
+
+    public function test_post_register_logs_in_and_redirects_to_return_to(): void
+    {
+        $token = Csrf::token();
+
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/compte/inscription', [], [
+            'email' => 'new-user@example.test',
+            'password' => 'new-password',
+            'first_name' => 'Nouvelle',
+            'last_name' => 'Cliente',
+            'return_to' => '/commande',
+            'csrf_token' => $token,
+        ]));
+
+        $this->assertSame(302, $response->status());
+        $this->assertSame('/commande', $response->header('Location'));
+        $this->assertNotNull(User::findByEmail('new-user@example.test'));
+    }
+}
