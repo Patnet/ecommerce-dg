@@ -176,25 +176,24 @@ if ($defaultCheckedVariantId === null && $variants !== []) {
                                                     <button type="submit" class="' . ($isWishlisted ? 'active' : '') . '"><img src="/assets/images/icon-wishlist-primary.svg" alt=""></button>
                                                 </form>') ?>
                                             </li>
-                                            <li><a href="#"><img src="/assets/images/icon-compare-primary.svg" alt=""></a></li>
+                                            <li><?= tooltip(\App\Core\Lang::t('product.compare_tooltip'), '<a href="#"><i class="fa-solid fa-code-compare"></i></a>') ?></li>
                                         </ul>
                                     </div>
                                 </div>
                                 <!-- Product Single Content Body End -->
 
+                                <?php if (false): // Payment icons hidden for now, pending final decision (matches footer) ?>
                                 <!-- Product Single Payment Method Start -->
                                 <div class="product-single-payment-method wow fadeInUp" data-wow-delay="0.6s">
                                     <h3><?= htmlspecialchars(\App\Core\Lang::t('product.payment_methods')) ?></h3>
                                     <ul>
-                                        <li><a href="#"><img src="/assets/images/icon-payment-option-1.svg" alt=""></a></li>
-                                        <li><a href="#"><img src="/assets/images/icon-payment-option-2.svg" alt=""></a></li>
-                                        <li><a href="#"><img src="/assets/images/icon-payment-option-3.svg" alt=""></a></li>
-                                        <li><a href="#"><img src="/assets/images/icon-payment-option-4.svg" alt=""></a></li>
-                                        <li><a href="#"><img src="/assets/images/icon-payment-option-5.svg" alt=""></a></li>
-                                        <li><a href="#"><img src="/assets/images/icon-payment-option-6.svg" alt=""></a></li>
+                                        <li><a href="#"><img src="/assets/images/icon-payment-option-4.svg" alt="PayPal"></a></li>
+                                        <li><a href="#"><img src="/assets/images/icon-payment-option-5.svg" alt="Visa"></a></li>
+                                        <li><a href="#"><img src="/assets/images/icon-payment-option-6.svg" alt="Mastercard"></a></li>
                                     </ul>
                                 </div>
                                 <!-- Product Single Payment Method End -->
+                                <?php endif; ?>
                             </div>
                             <!-- Product Single Info Content End -->
                         </div>

@@ -3946,10 +3946,20 @@ h2.product-item-title a{
 	transition: all 0.4s ease-in-out;
 }
 
+.product-single-action ul li a i{
+	display: block;
+	font-size: 22px;
+	line-height: 1;
+	color: var(--primary-color);
+	transition: all 0.4s ease-in-out;
+}
+
 .product-single-action ul li a:hover img,
 .product-single-action ul li form button:hover img,
-.product-single-action ul li form button.active img{
+.product-single-action ul li form button.active img,
+.product-single-action ul li a:hover i{
 	filter: brightness(0) invert(1);
+	color: #fff;
 }
 
 .product-single-action ul li form{

@@ -162,5 +162,6 @@ return [
     'product.added_to_cart_toast' => 'Ajouté à votre panier.',
     'product.review_submitted_toast' => 'Merci — votre avis a été envoyé et est en attente de validation.',
     'product.quick_view_tooltip' => 'Aperçu rapide',
+    'product.compare_tooltip' => 'Comparer',
     'product.view_product_tooltip' => 'Voir le produit',
 ];

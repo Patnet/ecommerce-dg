@@ -162,5 +162,6 @@ return [
     'product.added_to_cart_toast' => 'Added to your cart.',
     'product.review_submitted_toast' => 'Thank you — your review has been submitted and is awaiting approval.',
     'product.quick_view_tooltip' => 'Quick view',
+    'product.compare_tooltip' => 'Compare',
     'product.view_product_tooltip' => 'View product',
 ];
