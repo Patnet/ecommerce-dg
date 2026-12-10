@@ -5,11 +5,11 @@
                 <div class="col-xl-9">
                     <!-- Page Header Box Start -->
                     <div class="page-header-box">
-                        <h1 class="text-anime-style-3" data-cursor="-opaque">Page Not Found</h1>
+                        <h1 class="text-anime-style-3" data-cursor="-opaque"><?= htmlspecialchars(\App\Core\Lang::t('error404.title')) ?></h1>
                         <nav class="wow fadeInUp">
                             <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="/">Home</a></li>
-                                <li class="breadcrumb-item active" aria-current="page">404 error page</li>
+                                <li class="breadcrumb-item"><a href="<?= \App\Core\Lang::url('/') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.home')) ?></a></li>
+                                <li class="breadcrumb-item active" aria-current="page">404</li>
                             </ol>
                         </nav>
                     </div>
@@ -36,11 +36,11 @@
                         <!-- Error Page Content Start -->
                         <div class="error-page-content">
                             <div class="section-title">
-                                <h2 class="text-anime-style-3" data-cursor="-opaque">Oops! Page Not Found</h2>
-                                <p class="wow fadeInUp" data-wow-delay="0.2s">The page you are looking for does not exist.</p>
+                                <h2 class="text-anime-style-3" data-cursor="-opaque"><?= htmlspecialchars(\App\Core\Lang::t('error404.heading')) ?></h2>
+                                <p class="wow fadeInUp" data-wow-delay="0.2s"><?= htmlspecialchars(\App\Core\Lang::t('error404.text')) ?></p>
                             </div>
                             <div class="error-page-content-body">
-                                <a class="btn-default wow fadeInUp" data-wow-delay="0.4s" href="/">Back To Homepage</a>
+                                <a class="btn-default wow fadeInUp" data-wow-delay="0.4s" href="<?= \App\Core\Lang::url('/') ?>"><?= htmlspecialchars(\App\Core\Lang::t('error404.back_home')) ?></a>
                             </div>
                         </div>
                         <!-- Error Page Content End -->

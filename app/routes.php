@@ -2,6 +2,7 @@
 
 use App\Core\Auth;
 use App\Core\Csrf;
+use App\Core\Lang;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\View;
@@ -14,323 +15,272 @@ use App\Services\StripeService;
 /** @var App\Core\Router $router */
 
 $router->setNotFoundHandler(function (Request $request) {
+    $lang = Lang::languageFromPath($request->path()) ?? 'en';
+    Lang::set($lang);
     $content = View::render('pages/404');
 
     return Response::html(View::render('layouts/base', [
-        'title' => 'Page non trouvée - The Grace Collections by D&G',
+        'title' => Lang::t('error404.title') . ' - The Grace Collections by D&G',
         'content' => $content,
     ]), 404);
 });
 
-$router->get('/', function (Request $request) {
-    $content = View::render('pages/home');
+// Registers a static page under its bare (English, legacy/default) path,
+// plus explicit /en and /fr prefixed variants, so every page is reachable
+// in both languages while older unprefixed links keep working.
+$registerPage = function (string $path, string $view, array $titles, ?callable $extraData = null) use ($router) {
+    $register = function (string $fullPath, string $lang, string $title) use ($router, $view, $extraData) {
+        $router->get($fullPath, function (Request $request) use ($view, $lang, $title, $extraData) {
+            Lang::set($lang);
+            $data = $extraData !== null ? $extraData($request) : [];
+            $content = View::render($view, $data);
 
-    return Response::html(View::render('layouts/base', [
-        'title' => 'The Grace Collections by D&G - Créations artisanales',
-        'content' => $content,
-    ]));
-});
+            return Response::html(View::render('layouts/base', [
+                'title' => $title . ' - The Grace Collections by D&G',
+                'content' => $content,
+            ]));
+        });
+    };
 
-$router->get('/boutique', function (Request $request) {
-    $content = View::render('pages/shop');
+    $bare = $path === '' ? '/' : $path;
+    $register($bare, 'en', $titles['en']);
+    $register('/en' . $path, 'en', $titles['en']);
+    $register('/fr' . $path, 'fr', $titles['fr']);
+};
 
-    return Response::html(View::render('layouts/base', [
-        'title' => 'Boutique - The Grace Collections by D&G',
-        'content' => $content,
-    ]));
-});
+$registerPage('', 'pages/home', [
+    'en' => 'Handcrafted Lifestyle Essentials',
+    'fr' => 'Essentiels artisanaux pour une vie élégante',
+]);
 
-$router->get('/produit', function (Request $request) {
-    $content = View::render('pages/product');
+$registerPage('/boutique', 'pages/shop', [
+    'en' => 'Shop',
+    'fr' => 'Boutique',
+]);
 
-    return Response::html(View::render('layouts/base', [
-        'title' => 'Traditional Handmade Trays - The Grace Collections by D&G',
-        'content' => $content,
-    ]));
-});
+$registerPage('/produit', 'pages/product', [
+    'en' => 'Traditional Handmade Trays',
+    'fr' => 'Traditional Handmade Trays',
+]);
 
-$router->get('/panier', function (Request $request) {
-    $content = View::render('pages/cart');
+$registerPage('/panier', 'pages/cart', [
+    'en' => 'Cart',
+    'fr' => 'Panier',
+]);
 
-    return Response::html(View::render('layouts/base', [
-        'title' => 'Panier - The Grace Collections by D&G',
-        'content' => $content,
-    ]));
-});
+$registerPage('/commande', 'pages/checkout', [
+    'en' => 'Checkout',
+    'fr' => 'Commande',
+]);
 
-$router->get('/commande', function (Request $request) {
-    $content = View::render('pages/checkout');
-
-    return Response::html(View::render('layouts/base', [
-        'title' => 'Commande - The Grace Collections by D&G',
-        'content' => $content,
-    ]));
-});
-
-$router->get('/compte/connexion', function (Request $request) {
-    $content = View::render('pages/login', [
-        'returnTo' => $request->query('return_to', '/compte'),
+$loginPageData = function (Request $request) {
+    return [
+        'returnTo' => $request->query('return_to', Lang::url('/compte')),
         'loginError' => null,
         'registerError' => null,
-    ]);
+    ];
+};
 
-    return Response::html(View::render('layouts/base', [
-        'title' => 'Connexion / Inscription - The Grace Collections by D&G',
-        'content' => $content,
-    ]));
-});
+$registerPage('/compte/connexion', 'pages/login', [
+    'en' => 'Login / Register',
+    'fr' => 'Connexion / Inscription',
+], $loginPageData);
 
-$router->get('/compte/inscription', function (Request $request) {
-    $content = View::render('pages/login', [
-        'returnTo' => $request->query('return_to', '/compte'),
-        'loginError' => null,
-        'registerError' => null,
-    ]);
+$registerPage('/compte/inscription', 'pages/login', [
+    'en' => 'Login / Register',
+    'fr' => 'Connexion / Inscription',
+], $loginPageData);
 
-    return Response::html(View::render('layouts/base', [
-        'title' => 'Connexion / Inscription - The Grace Collections by D&G',
-        'content' => $content,
-    ]));
-});
+$registerLoginPost = function (string $fullPath, string $lang) use ($router) {
+    $router->post($fullPath, function (Request $request) use ($lang) {
+        Lang::set($lang);
 
-$router->post('/compte/connexion', function (Request $request) {
-    if (!Csrf::verify((string) $request->input('csrf_token', ''))) {
-        return Response::html('', 419);
-    }
+        if (!Csrf::verify((string) $request->input('csrf_token', ''))) {
+            return Response::html('', 419);
+        }
 
-    $returnTo = $request->input('return_to');
+        $returnTo = $request->input('return_to');
 
-    if (Auth::attempt((string) $request->input('email', ''), (string) $request->input('password', ''))) {
-        return Response::redirect(Auth::safeRedirectTarget($returnTo));
-    }
+        if (Auth::attempt((string) $request->input('email', ''), (string) $request->input('password', ''))) {
+            return Response::redirect(Auth::safeRedirectTarget($returnTo, Lang::url('/compte')));
+        }
 
-    $content = View::render('pages/login', [
-        'returnTo' => $returnTo ?? '/compte',
-        'loginError' => 'Email ou mot de passe incorrect.',
-        'registerError' => null,
-    ]);
-
-    return Response::html(View::render('layouts/base', [
-        'title' => 'Connexion / Inscription - The Grace Collections by D&G',
-        'content' => $content,
-    ]));
-});
-
-$router->post('/compte/inscription', function (Request $request) {
-    if (!Csrf::verify((string) $request->input('csrf_token', ''))) {
-        return Response::html('', 419);
-    }
-
-    $returnTo = $request->input('return_to');
-    $email = (string) $request->input('email', '');
-
-    if (User::findByEmail($email) !== null) {
         $content = View::render('pages/login', [
-            'returnTo' => $returnTo ?? '/compte',
-            'loginError' => null,
-            'registerError' => 'Un compte existe déjà avec cet email.',
+            'returnTo' => $returnTo ?? Lang::url('/compte'),
+            'loginError' => Lang::t('auth.invalid_credentials'),
+            'registerError' => null,
         ]);
 
         return Response::html(View::render('layouts/base', [
-            'title' => 'Connexion / Inscription - The Grace Collections by D&G',
+            'title' => 'Login / Register - The Grace Collections by D&G',
             'content' => $content,
         ]));
-    }
+    });
+};
 
-    $userId = User::create(
-        $email,
-        (string) $request->input('password', ''),
-        (string) $request->input('first_name', ''),
-        (string) $request->input('last_name', '')
-    );
-    Auth::loginAs($userId);
+$registerLoginPost('/compte/connexion', 'en');
+$registerLoginPost('/en/compte/connexion', 'en');
+$registerLoginPost('/fr/compte/connexion', 'fr');
 
-    return Response::redirect(Auth::safeRedirectTarget($returnTo));
-});
+$registerRegisterPost = function (string $fullPath, string $lang) use ($router) {
+    $router->post($fullPath, function (Request $request) use ($lang) {
+        Lang::set($lang);
 
-$router->get('/compte/mot-de-passe-oublie', function (Request $request) {
-    $content = View::render('pages/forgot-password');
+        if (!Csrf::verify((string) $request->input('csrf_token', ''))) {
+            return Response::html('', 419);
+        }
 
-    return Response::html(View::render('layouts/base', [
-        'title' => 'Mot de passe oublié - The Grace Collections by D&G',
-        'content' => $content,
-    ]));
-});
+        $returnTo = $request->input('return_to');
+        $email = (string) $request->input('email', '');
 
-$router->get('/compte', function (Request $request) {
-    $content = View::render('pages/account-dashboard');
+        if (User::findByEmail($email) !== null) {
+            $content = View::render('pages/login', [
+                'returnTo' => $returnTo ?? Lang::url('/compte'),
+                'loginError' => null,
+                'registerError' => Lang::t('auth.email_already_used'),
+            ]);
 
-    return Response::html(View::render('layouts/base', [
-        'title' => 'Mon compte - The Grace Collections by D&G',
-        'content' => $content,
-    ]));
-});
+            return Response::html(View::render('layouts/base', [
+                'title' => 'Login / Register - The Grace Collections by D&G',
+                'content' => $content,
+            ]));
+        }
 
-$router->get('/compte/commandes', function (Request $request) {
-    $content = View::render('pages/account-orders');
+        $userId = User::create(
+            $email,
+            (string) $request->input('password', ''),
+            (string) $request->input('first_name', ''),
+            (string) $request->input('last_name', '')
+        );
+        Auth::loginAs($userId);
 
-    return Response::html(View::render('layouts/base', [
-        'title' => 'Mes commandes - The Grace Collections by D&G',
-        'content' => $content,
-    ]));
-});
+        return Response::redirect(Auth::safeRedirectTarget($returnTo, Lang::url('/compte')));
+    });
+};
 
-$router->get('/compte/adresses', function (Request $request) {
-    $content = View::render('pages/account-addresses');
+$registerRegisterPost('/compte/inscription', 'en');
+$registerRegisterPost('/en/compte/inscription', 'en');
+$registerRegisterPost('/fr/compte/inscription', 'fr');
 
-    return Response::html(View::render('layouts/base', [
-        'title' => 'Mes adresses - The Grace Collections by D&G',
-        'content' => $content,
-    ]));
-});
+$registerPage('/compte/mot-de-passe-oublie', 'pages/forgot-password', [
+    'en' => 'Forgot Password',
+    'fr' => 'Mot de passe oublié',
+]);
 
-$router->get('/compte/liste-envies', function (Request $request) {
-    $content = View::render('pages/account-wishlist');
+$registerPage('/compte', 'pages/account-dashboard', [
+    'en' => 'My Account',
+    'fr' => 'Mon compte',
+]);
 
-    return Response::html(View::render('layouts/base', [
-        'title' => 'Ma liste d\'envies - The Grace Collections by D&G',
-        'content' => $content,
-    ]));
-});
+$registerPage('/compte/commandes', 'pages/account-orders', [
+    'en' => 'My Orders',
+    'fr' => 'Mes commandes',
+]);
 
-$router->get('/compte/details', function (Request $request) {
-    $content = View::render('pages/account-details');
+$registerPage('/compte/adresses', 'pages/account-addresses', [
+    'en' => 'My Addresses',
+    'fr' => 'Mes adresses',
+]);
 
-    return Response::html(View::render('layouts/base', [
-        'title' => 'Détails du compte - The Grace Collections by D&G',
-        'content' => $content,
-    ]));
-});
+$registerPage('/compte/liste-envies', 'pages/account-wishlist', [
+    'en' => 'My Wishlist',
+    'fr' => 'Ma liste d\'envies',
+]);
 
-$router->get('/compte/telechargements', function (Request $request) {
-    $content = View::render('pages/account-downloads');
+$registerPage('/compte/details', 'pages/account-details', [
+    'en' => 'Account Details',
+    'fr' => 'Détails du compte',
+]);
 
-    return Response::html(View::render('layouts/base', [
-        'title' => 'Mes téléchargements - The Grace Collections by D&G',
-        'content' => $content,
-    ]));
-});
+$registerPage('/compte/telechargements', 'pages/account-downloads', [
+    'en' => 'My Downloads',
+    'fr' => 'Mes téléchargements',
+]);
 
-$router->get('/blog', function (Request $request) {
-    $content = View::render('pages/blog');
+$registerPage('/blog', 'pages/blog', [
+    'en' => 'Blog',
+    'fr' => 'Blog',
+]);
 
-    return Response::html(View::render('layouts/base', [
-        'title' => 'Blog - The Grace Collections by D&G',
-        'content' => $content,
-    ]));
-});
+$registerPage('/blog/article', 'pages/blog-single', [
+    'en' => 'Transform Your Home with Timeless Handmade Decor',
+    'fr' => 'Transform Your Home with Timeless Handmade Decor',
+]);
 
-$router->get('/blog/article', function (Request $request) {
-    $content = View::render('pages/blog-single');
+$registerPage('/a-propos', 'pages/about', [
+    'en' => 'About Us',
+    'fr' => 'À propos',
+]);
 
-    return Response::html(View::render('layouts/base', [
-        'title' => 'Transform Your Home with Timeless Handmade Decor - The Grace Collections by D&G',
-        'content' => $content,
-    ]));
-});
+$registerPage('/temoignages', 'pages/testimonials', [
+    'en' => 'Testimonials',
+    'fr' => 'Témoignages',
+]);
 
-$router->get('/a-propos', function (Request $request) {
-    $content = View::render('pages/about');
+$registerPage('/faq', 'pages/faqs', [
+    'en' => 'FAQ',
+    'fr' => 'FAQ',
+]);
 
-    return Response::html(View::render('layouts/base', [
-        'title' => 'À propos - The Grace Collections by D&G',
-        'content' => $content,
-    ]));
-});
+$registerPage('/contact', 'pages/contact', [
+    'en' => 'Contact Us',
+    'fr' => 'Contact',
+]);
 
-$router->get('/temoignages', function (Request $request) {
-    $content = View::render('pages/testimonials');
+$registerPage('/cgv', 'pages/terms-conditions', [
+    'en' => 'Terms & Conditions',
+    'fr' => 'Conditions générales de vente',
+]);
 
-    return Response::html(View::render('layouts/base', [
-        'title' => 'Témoignages - The Grace Collections by D&G',
-        'content' => $content,
-    ]));
-});
+$registerPage('/confidentialite', 'pages/privacy-policy', [
+    'en' => 'Privacy Policy',
+    'fr' => 'Politique de confidentialité',
+]);
 
-$router->get('/faq', function (Request $request) {
-    $content = View::render('pages/faqs');
+$registerPage('/livraison', 'pages/delivery-policy', [
+    'en' => 'Delivery Policy',
+    'fr' => 'Politique de livraison',
+]);
 
-    return Response::html(View::render('layouts/base', [
-        'title' => 'FAQ - The Grace Collections by D&G',
-        'content' => $content,
-    ]));
-});
-
-$router->get('/contact', function (Request $request) {
-    $content = View::render('pages/contact');
-
-    return Response::html(View::render('layouts/base', [
-        'title' => 'Contact - The Grace Collections by D&G',
-        'content' => $content,
-    ]));
-});
-
-$router->get('/cgv', function (Request $request) {
-    $content = View::render('pages/terms-conditions');
-
-    return Response::html(View::render('layouts/base', [
-        'title' => 'Conditions générales de vente - The Grace Collections by D&G',
-        'content' => $content,
-    ]));
-});
-
-$router->get('/confidentialite', function (Request $request) {
-    $content = View::render('pages/privacy-policy');
-
-    return Response::html(View::render('layouts/base', [
-        'title' => 'Politique de confidentialité - The Grace Collections by D&G',
-        'content' => $content,
-    ]));
-});
-
-$router->get('/livraison', function (Request $request) {
-    $content = View::render('pages/delivery-policy');
-
-    return Response::html(View::render('layouts/base', [
-        'title' => 'Politique de livraison - The Grace Collections by D&G',
-        'content' => $content,
-    ]));
-});
-
-$router->get('/retours', function (Request $request) {
-    $content = View::render('pages/refund-return');
-
-    return Response::html(View::render('layouts/base', [
-        'title' => 'Politique de retours - The Grace Collections by D&G',
-        'content' => $content,
-    ]));
-});
+$registerPage('/retours', 'pages/refund-return', [
+    'en' => 'Refund & Return Policy',
+    'fr' => 'Politique de retours',
+]);
 
 $router->post('/webhooks/stripe', function (Request $request) {
     return StripeService::handleWebhook($request::rawBody(), $request->header('STRIPE-SIGNATURE') ?? '');
 });
 
-$router->get('/commande/confirmation', function (Request $request) {
-    $orderId = $_SESSION['last_order_id'] ?? null;
-    $order = $orderId !== null ? Order::find((int) $orderId) : null;
+$registerConfirmation = function (string $fullPath, string $lang) use ($router) {
+    $router->get($fullPath, function (Request $request) use ($lang) {
+        Lang::set($lang);
 
-    if ($order === null) {
-        return Response::notFound();
-    }
+        $orderId = $_SESSION['last_order_id'] ?? null;
+        $order = $orderId !== null ? Order::find((int) $orderId) : null;
 
-    $items = array_map(function (array $item) {
-        $product = Product::find((int) $item['product_id']);
-        $item['product_name'] = $product['name'] ?? '';
+        if ($order === null) {
+            return Response::notFound();
+        }
 
-        return $item;
-    }, OrderItem::forOrder((int) $order['id']));
+        $items = array_map(function (array $item) {
+            $product = Product::find((int) $item['product_id']);
+            $item['product_name'] = $product['name'] ?? '';
 
-    $content = View::render('pages/order-confirmation', [
-        'order' => $order,
-        'items' => $items,
-    ]);
+            return $item;
+        }, OrderItem::forOrder((int) $order['id']));
 
-    return Response::html(View::render('layouts/base', [
-        'title' => 'Commande reçue - The Grace Collections by D&G',
-        'content' => $content,
-    ]));
-});
+        $content = View::render('pages/order-confirmation', [
+            'order' => $order,
+            'items' => $items,
+        ]);
 
-// Remaining page routes (home, catalog, product, cart, checkout, account,
-// blog, static pages) are registered incrementally as each Handix page's
-// HTML is supplied, pixel-for-pixel, in follow-up iterations.
+        return Response::html(View::render('layouts/base', [
+            'title' => 'Order Received - The Grace Collections by D&G',
+            'content' => $content,
+        ]));
+    });
+};
+
+$registerConfirmation('/commande/confirmation', 'en');
+$registerConfirmation('/en/commande/confirmation', 'en');
+$registerConfirmation('/fr/commande/confirmation', 'fr');

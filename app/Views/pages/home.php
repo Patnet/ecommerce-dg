@@ -7,15 +7,15 @@
                     <div class="hero-content">
                         <!-- Section Title Start -->
                         <div class="section-title">
-                            <span class="section-sub-title wow fadeInUp">Authentic Collection</span>
-                            <h1 class="text-anime-style-3" data-cursor="-opaque">Discover The Beauty of Handcrafted</h1>
-                            <p class="wow fadeInUp" data-wow-delay="0.2s">Explore a curated collection of artisan made creations designed to bring elegance, creativity, and timeless charm to your home.</p>
+                            <span class="section-sub-title wow fadeInUp"><?= htmlspecialchars(\App\Core\Lang::t('home.hero_subtitle')) ?></span>
+                            <h1 class="text-anime-style-3" data-cursor="-opaque"><?= htmlspecialchars(\App\Core\Lang::t('home.hero_tagline_1')) ?></h1>
+                            <p class="wow fadeInUp" data-wow-delay="0.2s"><?= htmlspecialchars(\App\Core\Lang::t('home.hero_description')) ?></p>
                         </div>
                         <!-- Section Title End -->
 
                         <!-- Hero Content Button Start -->
                         <div class="hero-content-btn wow fadeInUp" data-wow-delay="0.4s">
-                            <a href="/boutique" class="btn-default btn-highlighted">Shop Now</a>
+                            <a href="<?= \App\Core\Lang::url('/boutique') ?>" class="btn-default btn-highlighted"><?= htmlspecialchars(\App\Core\Lang::t('home.shop_now')) ?></a>
                         </div>
                         <!-- Hero Content Button End -->
                     </div>
@@ -47,14 +47,14 @@
                         <!-- Category Item Start -->
                         <div class="category-item wow fadeInUp">
                             <div class="category-item-image">
-                                <a href="/boutique" data-cursor-text="View">
+                                <a href="<?= \App\Core\Lang::url('/boutique') ?>" data-cursor-text="View">
                                     <figure class="image-anime">
                                         <img src="/assets/images/category-item-image-1.jpg" alt="">
                                     </figure>
                                 </a>
                             </div>
                             <div class="category-item-content">
-                                <h3><a href="/boutique">Clay Pots</a></h3>
+                                <h3><a href="<?= \App\Core\Lang::url('/boutique') ?>">Clay Pots</a></h3>
                             </div>
                         </div>
                         <!-- Category Item End -->
@@ -62,14 +62,14 @@
                         <!-- Category Item Start -->
                         <div class="category-item wow fadeInUp" data-wow-delay="0.2s">
                             <div class="category-item-image">
-                                <a href="/boutique" data-cursor-text="View">
+                                <a href="<?= \App\Core\Lang::url('/boutique') ?>" data-cursor-text="View">
                                     <figure class="image-anime">
                                         <img src="/assets/images/category-item-image-2.jpg" alt="">
                                     </figure>
                                 </a>
                             </div>
                             <div class="category-item-content">
-                                <h3><a href="/boutique">Handwoven Baskets</a></h3>
+                                <h3><a href="<?= \App\Core\Lang::url('/boutique') ?>">Handwoven Baskets</a></h3>
                             </div>
                         </div>
                         <!-- Category Item End -->
@@ -77,14 +77,14 @@
                         <!-- Category Item Start -->
                         <div class="category-item wow fadeInUp" data-wow-delay="0.4s">
                             <div class="category-item-image">
-                                <a href="/boutique" data-cursor-text="View">
+                                <a href="<?= \App\Core\Lang::url('/boutique') ?>" data-cursor-text="View">
                                     <figure class="image-anime">
                                         <img src="/assets/images/category-item-image-3.jpg" alt="">
                                     </figure>
                                 </a>
                             </div>
                             <div class="category-item-content">
-                                <h3><a href="/boutique">Decorative Vases</a></h3>
+                                <h3><a href="<?= \App\Core\Lang::url('/boutique') ?>">Decorative Vases</a></h3>
                             </div>
                         </div>
                         <!-- Category Item End -->
@@ -92,14 +92,14 @@
                         <!-- Category Item Start -->
                         <div class="category-item wow fadeInUp" data-wow-delay="0.6s">
                             <div class="category-item-image">
-                                <a href="/boutique" data-cursor-text="View">
+                                <a href="<?= \App\Core\Lang::url('/boutique') ?>" data-cursor-text="View">
                                     <figure class="image-anime">
                                         <img src="/assets/images/category-item-image-4.jpg" alt="">
                                     </figure>
                                 </a>
                             </div>
                             <div class="category-item-content">
-                                <h3><a href="/boutique">Artisan Candles</a></h3>
+                                <h3><a href="<?= \App\Core\Lang::url('/boutique') ?>">Artisan Candles</a></h3>
                             </div>
                         </div>
                         <!-- Category Item End -->
@@ -107,14 +107,14 @@
                         <!-- Category Item Start -->
                         <div class="category-item wow fadeInUp" data-wow-delay="0.8s">
                             <div class="category-item-image">
-                                <a href="/boutique" data-cursor-text="View">
+                                <a href="<?= \App\Core\Lang::url('/boutique') ?>" data-cursor-text="View">
                                     <figure class="image-anime">
                                         <img src="/assets/images/category-item-image-5.jpg" alt="">
                                     </figure>
                                 </a>
                             </div>
                             <div class="category-item-content">
-                                <h3><a href="/boutique">Handcrafted Lamps</a></h3>
+                                <h3><a href="<?= \App\Core\Lang::url('/boutique') ?>">Handcrafted Lamps</a></h3>
                             </div>
                         </div>
                         <!-- Category Item End -->
@@ -122,14 +122,14 @@
                         <!-- Category Item Start -->
                         <div class="category-item wow fadeInUp" data-wow-delay="1s">
                             <div class="category-item-image">
-                                <a href="/boutique" data-cursor-text="View">
+                                <a href="<?= \App\Core\Lang::url('/boutique') ?>" data-cursor-text="View">
                                     <figure class="image-anime">
                                         <img src="/assets/images/category-item-image-6.jpg" alt="">
                                     </figure>
                                 </a>
                             </div>
                             <div class="category-item-content">
-                                <h3><a href="/boutique">Indoor Planters</a></h3>
+                                <h3><a href="<?= \App\Core\Lang::url('/boutique') ?>">Indoor Planters</a></h3>
                             </div>
                         </div>
                         <!-- Category Item End -->
@@ -150,10 +150,10 @@
                             <div class="category-highlighted-item-body">
                                 <div class="section-title">
                                     <span class="section-sub-title">Flat 30% Discount</span>
-                                    <h2><a href="/boutique">Handmade Pottery For Modern Homes</a></h2>
+                                    <h2><a href="<?= \App\Core\Lang::url('/boutique') ?>">Handmade Pottery For Modern Homes</a></h2>
                                 </div>
                                 <div class="category-highlighted-item-btn">
-                                    <a href="/boutique" class="btn-default">Shop Now</a>
+                                    <a href="<?= \App\Core\Lang::url('/boutique') ?>" class="btn-default">Shop Now</a>
                                 </div>
                             </div>
                         </div>
@@ -169,10 +169,10 @@
                             <div class="category-highlighted-item-body">
                                 <div class="section-title">
                                     <span class="section-sub-title">Flat 50% Discount</span>
-                                    <h2><a href="/boutique">Authentic Craftsmanship In Every Piece</a></h2>
+                                    <h2><a href="<?= \App\Core\Lang::url('/boutique') ?>">Authentic Craftsmanship In Every Piece</a></h2>
                                 </div>
                                 <div class="category-highlighted-item-btn">
-                                    <a href="/boutique" class="btn-default">Shop Now</a>
+                                    <a href="<?= \App\Core\Lang::url('/boutique') ?>" class="btn-default">Shop Now</a>
                                 </div>
                             </div>
                         </div>
@@ -207,7 +207,7 @@
                         <div class="product-item wow fadeInUp">
                             <div class="product-item-header">
                                 <div class="product-item-image">
-                                    <a href="/boutique">
+                                    <a href="<?= \App\Core\Lang::url('/boutique') ?>">
                                         <figure>
                                             <img src="/assets/images/product-image-1.jpg" alt="">
                                         </figure>
@@ -229,7 +229,7 @@
                                     <i class="fa-solid fa-star"></i>
                                     <i class="fa-solid fa-star"></i>
                                 </span>
-                                <h2 class="product-item-title"><a href="/boutique">Traditional Handmade Trays</a></h2>
+                                <h2 class="product-item-title"><a href="<?= \App\Core\Lang::url('/boutique') ?>">Traditional Handmade Trays</a></h2>
                                 <h3>$20.99 <span>$25.99</span></h3>
                             </div>
                         </div>
@@ -239,7 +239,7 @@
                         <div class="product-item wow fadeInUp" data-wow-delay="0.2s">
                             <div class="product-item-header">
                                 <div class="product-item-image">
-                                    <a href="/boutique">
+                                    <a href="<?= \App\Core\Lang::url('/boutique') ?>">
                                         <figure>
                                             <img src="/assets/images/product-image-2.jpg" alt="">
                                         </figure>
@@ -261,7 +261,7 @@
                                     <i class="fa-solid fa-star"></i>
                                     <i class="fa-solid fa-star"></i>
                                 </span>
-                                <h2 class="product-item-title"><a href="/boutique">Artisan Brass Singing Bowls</a></h2>
+                                <h2 class="product-item-title"><a href="<?= \App\Core\Lang::url('/boutique') ?>">Artisan Brass Singing Bowls</a></h2>
                                 <h3>$25.99 <span>$30.99</span></h3>
                             </div>
                         </div>
@@ -271,7 +271,7 @@
                         <div class="product-item wow fadeInUp" data-wow-delay="0.4s">
                             <div class="product-item-header">
                                 <div class="product-item-image">
-                                    <a href="/boutique">
+                                    <a href="<?= \App\Core\Lang::url('/boutique') ?>">
                                         <figure>
                                             <img src="/assets/images/product-image-3.jpg" alt="">
                                         </figure>
@@ -293,7 +293,7 @@
                                     <i class="fa-solid fa-star"></i>
                                     <i class="fa-solid fa-star"></i>
                                 </span>
-                                <h2 class="product-item-title"><a href="/boutique">Rustic Handmade Clay Vases</a></h2>
+                                <h2 class="product-item-title"><a href="<?= \App\Core\Lang::url('/boutique') ?>">Rustic Handmade Clay Vases</a></h2>
                                 <h3>$15.99 <span>$18.99</span></h3>
                             </div>
                         </div>
@@ -303,7 +303,7 @@
                         <div class="product-item wow fadeInUp" data-wow-delay="0.6s">
                             <div class="product-item-header">
                                 <div class="product-item-image">
-                                    <a href="/boutique">
+                                    <a href="<?= \App\Core\Lang::url('/boutique') ?>">
                                         <figure>
                                             <img src="/assets/images/product-image-4.jpg" alt="">
                                         </figure>
@@ -325,7 +325,7 @@
                                     <i class="fa-solid fa-star"></i>
                                     <i class="fa-solid fa-star"></i>
                                 </span>
-                                <h2 class="product-item-title"><a href="/boutique">Premium Handmade Wax Candle</a></h2>
+                                <h2 class="product-item-title"><a href="<?= \App\Core\Lang::url('/boutique') ?>">Premium Handmade Wax Candle</a></h2>
                                 <h3>$18.99 <span>$22.99</span></h3>
                             </div>
                         </div>
@@ -367,11 +367,11 @@
                                 </div>
                                 <div class="collection-item-body">
                                     <div class="collection-item-content">
-                                        <h3><a href="/boutique">Artisan Home Decor</a></h3>
+                                        <h3><a href="<?= \App\Core\Lang::url('/boutique') ?>">Artisan Home Decor</a></h3>
                                         <p>Save Up to 30% Today on Everything</p>
                                     </div>
                                     <div class="collection-item-btn">
-                                        <a href="/boutique" class="readmore-btn">Explore Now</a>
+                                        <a href="<?= \App\Core\Lang::url('/boutique') ?>" class="readmore-btn">Explore Now</a>
                                     </div>
                                 </div>
                             </div>
@@ -386,11 +386,11 @@
                                 </div>
                                 <div class="collection-item-body">
                                     <div class="collection-item-content">
-                                        <h3><a href="/boutique">Traditional Craft Heritage</a></h3>
+                                        <h3><a href="<?= \App\Core\Lang::url('/boutique') ?>">Traditional Craft Heritage</a></h3>
                                         <p>Authentic Crafts, Exclusive Offers</p>
                                     </div>
                                     <div class="collection-item-btn">
-                                        <a href="/boutique" class="readmore-btn">Explore Now</a>
+                                        <a href="<?= \App\Core\Lang::url('/boutique') ?>" class="readmore-btn">Explore Now</a>
                                     </div>
                                 </div>
                             </div>
@@ -409,11 +409,11 @@
                                 </div>
                                 <div class="collection-item-body">
                                     <div class="collection-item-content">
-                                        <h3><a href="/boutique">Handcrafted Collection</a></h3>
+                                        <h3><a href="<?= \App\Core\Lang::url('/boutique') ?>">Handcrafted Collection</a></h3>
                                         <p>Exclusive Handmade Offers on Premium Artisan Creations</p>
                                     </div>
                                     <div class="collection-item-btn">
-                                        <a href="/boutique" class="readmore-btn">Explore Now</a>
+                                        <a href="<?= \App\Core\Lang::url('/boutique') ?>" class="readmore-btn">Explore Now</a>
                                     </div>
                                 </div>
                             </div>
@@ -432,11 +432,11 @@
                                 </div>
                                 <div class="collection-item-body">
                                     <div class="collection-item-content">
-                                        <h3><a href="/boutique">Handmade Pottery</a></h3>
+                                        <h3><a href="<?= \App\Core\Lang::url('/boutique') ?>">Handmade Pottery</a></h3>
                                         <p>Limited Edition, Special Price</p>
                                     </div>
                                     <div class="collection-item-btn">
-                                        <a href="/boutique" class="readmore-btn">Explore Now</a>
+                                        <a href="<?= \App\Core\Lang::url('/boutique') ?>" class="readmore-btn">Explore Now</a>
                                     </div>
                                 </div>
                             </div>
@@ -451,11 +451,11 @@
                                 </div>
                                 <div class="collection-item-body">
                                     <div class="collection-item-content">
-                                        <h3><a href="/boutique">Eco-Friendly Handmade</a></h3>
+                                        <h3><a href="<?= \App\Core\Lang::url('/boutique') ?>">Eco-Friendly Handmade</a></h3>
                                         <p>Sustainable Crafts, Special Savings</p>
                                     </div>
                                     <div class="collection-item-btn">
-                                        <a href="/boutique" class="readmore-btn">Explore Now</a>
+                                        <a href="<?= \App\Core\Lang::url('/boutique') ?>" class="readmore-btn">Explore Now</a>
                                     </div>
                                 </div>
                             </div>
@@ -469,7 +469,7 @@
                 <div class="col-lg-12">
                     <!-- Section Footer Text Start -->
                     <div class="section-footer-text wow fadeInUp" data-wow-delay="0.4s"> 
-                        <p><span>Free</span> Shop beautifully handcrafted decor and gifts made by skilled artisans. <a href="/boutique">View Collection</a></p>
+                        <p><span>Free</span> Shop beautifully handcrafted decor and gifts made by skilled artisans. <a href="<?= \App\Core\Lang::url('/boutique') ?>">View Collection</a></p>
                     </div>
                     <!-- Section Footer Text End -->
                 </div>
@@ -499,7 +499,7 @@
                         <!-- Discount Item Start -->
                         <div class="discount-item wow fadeInUp">
                             <div class="discount-item-image">
-                                <a href="/boutique" data-cursor-text="View">
+                                <a href="<?= \App\Core\Lang::url('/boutique') ?>" data-cursor-text="View">
                                     <figure>
                                         <img src="/assets/images/discount-item-image-1.jpg" alt="">
                                     </figure>
@@ -515,7 +515,7 @@
                         <!-- Discount Item Start -->
                         <div class="discount-item wow fadeInUp" data-wow-delay="0.2s">
                             <div class="discount-item-image">
-                                <a href="/boutique" data-cursor-text="View">
+                                <a href="<?= \App\Core\Lang::url('/boutique') ?>" data-cursor-text="View">
                                     <figure>
                                         <img src="/assets/images/discount-item-image-2.jpg" alt="">
                                     </figure>
@@ -531,7 +531,7 @@
                         <!-- Discount Item Start -->
                         <div class="discount-item wow fadeInUp" data-wow-delay="0.4s">
                             <div class="discount-item-image">
-                                <a href="/boutique" data-cursor-text="View">
+                                <a href="<?= \App\Core\Lang::url('/boutique') ?>" data-cursor-text="View">
                                     <figure>
                                         <img src="/assets/images/discount-item-image-3.jpg" alt="">
                                     </figure>
@@ -584,7 +584,7 @@
                                 <!-- Section Title Start -->
                                 <div class="section-title">
                                     <span class="section-sub-title">Limited Offers</span>
-                                    <h2><a href="/boutique">Handmade Treasures</a></h2>
+                                    <h2><a href="<?= \App\Core\Lang::url('/boutique') ?>">Handmade Treasures</a></h2>
                                     <p>Explore unique artisan-crafted decor and accessories that bring warmth, authenticity, and elegance to every space.</p>
                                 </div>
                                 <!-- Section Title End -->
@@ -610,7 +610,7 @@
                             <div class="product-item wow fadeInUp">
                                 <div class="product-item-header">
                                     <div class="product-item-image">
-                                        <a href="/boutique">
+                                        <a href="<?= \App\Core\Lang::url('/boutique') ?>">
                                             <figure>
                                                 <img src="/assets/images/product-image-5.jpg" alt="">
                                             </figure>
@@ -632,7 +632,7 @@
                                         <i class="fa-solid fa-star"></i>
                                         <i class="fa-solid fa-star"></i>
                                     </span>
-                                    <h2 class="product-item-title"><a href="/boutique">Artisan Terracotta Plant Pot</a></h2>
+                                    <h2 class="product-item-title"><a href="<?= \App\Core\Lang::url('/boutique') ?>">Artisan Terracotta Plant Pot</a></h2>
                                     <h3>$14.99 <span>$22.99</span></h3>
                                 </div>
                             </div>
@@ -642,7 +642,7 @@
                             <div class="product-item wow fadeInUp" data-wow-delay="0.2s">
                                 <div class="product-item-header">
                                     <div class="product-item-image">
-                                        <a href="/boutique">
+                                        <a href="<?= \App\Core\Lang::url('/boutique') ?>">
                                             <figure>
                                                 <img src="/assets/images/product-image-6.jpg" alt="">
                                             </figure>
@@ -664,7 +664,7 @@
                                         <i class="fa-solid fa-star"></i>
                                         <i class="fa-solid fa-star"></i>
                                     </span>
-                                    <h2 class="product-item-title"><a href="/boutique">Handcrafted Rustic Clay Pot</a></h2>
+                                    <h2 class="product-item-title"><a href="<?= \App\Core\Lang::url('/boutique') ?>">Handcrafted Rustic Clay Pot</a></h2>
                                     <h3>$28.99 <span>$35.99</span></h3>
                                 </div>
                             </div>
@@ -674,7 +674,7 @@
                             <div class="product-item wow fadeInUp" data-wow-delay="0.4s">
                                 <div class="product-item-header">
                                     <div class="product-item-image">
-                                        <a href="/boutique">
+                                        <a href="<?= \App\Core\Lang::url('/boutique') ?>">
                                             <figure>
                                                 <img src="/assets/images/product-image-7.jpg" alt="">
                                             </figure>
@@ -696,7 +696,7 @@
                                         <i class="fa-solid fa-star"></i>
                                         <i class="fa-solid fa-star"></i>
                                     </span>
-                                    <h2 class="product-item-title"><a href="/boutique">Natural Woven Storage Basket</a></h2>
+                                    <h2 class="product-item-title"><a href="<?= \App\Core\Lang::url('/boutique') ?>">Natural Woven Storage Basket</a></h2>
                                     <h3>$12.99 <span>$17.99</span></h3>
                                 </div>
                             </div>
@@ -706,7 +706,7 @@
                             <div class="product-item wow fadeInUp" data-wow-delay="0.6s">
                                 <div class="product-item-header">
                                     <div class="product-item-image">
-                                        <a href="/boutique">
+                                        <a href="<?= \App\Core\Lang::url('/boutique') ?>">
                                             <figure>
                                                 <img src="/assets/images/product-image-8.jpg" alt="">
                                             </figure>
@@ -728,7 +728,7 @@
                                         <i class="fa-solid fa-star"></i>
                                         <i class="fa-solid fa-star"></i>
                                     </span>
-                                    <h2 class="product-item-title"><a href="/boutique">Handcrafted Table Decor Set</a></h2>
+                                    <h2 class="product-item-title"><a href="<?= \App\Core\Lang::url('/boutique') ?>">Handcrafted Table Decor Set</a></h2>
                                     <h3>$35.99 <span>$42.99</span></h3>
                                 </div>
                             </div>
@@ -785,10 +785,10 @@
                             <div class="offer-item-body">
                                 <div class="offer-item-content">
                                     <span>Up to 20% off</span>
-                                    <h3><a href="/boutique">Timeless Handcrafted Shoulder Bags</a></h3>
+                                    <h3><a href="<?= \App\Core\Lang::url('/boutique') ?>">Timeless Handcrafted Shoulder Bags</a></h3>
                                 </div>
                                 <div class="offer-item-btn">
-                                    <a href="/boutique" class="readmore-btn">Shop Collection</a>
+                                    <a href="<?= \App\Core\Lang::url('/boutique') ?>" class="readmore-btn">Shop Collection</a>
                                 </div>
                             </div>
                             <div class="offer-item-image">
@@ -804,10 +804,10 @@
                             <div class="offer-item-body">
                                 <div class="offer-item-content">
                                     <span>Up to 40% off</span>
-                                    <h3><a href="/boutique">Sustainable Eco Friendly Crafts Collection</a></h3>
+                                    <h3><a href="<?= \App\Core\Lang::url('/boutique') ?>">Sustainable Eco Friendly Crafts Collection</a></h3>
                                 </div>
                                 <div class="offer-item-btn">
-                                    <a href="/boutique" class="readmore-btn">Shop Collection</a>
+                                    <a href="<?= \App\Core\Lang::url('/boutique') ?>" class="readmore-btn">Shop Collection</a>
                                 </div>
                             </div>
                             <div class="offer-item-image">
@@ -823,10 +823,10 @@
                             <div class="offer-item-body">
                                 <div class="offer-item-content">
                                     <span>Up to 30% off</span>
-                                    <h3><a href="/boutique">Elegant Brass Handicrafts Collection</a></h3>
+                                    <h3><a href="<?= \App\Core\Lang::url('/boutique') ?>">Elegant Brass Handicrafts Collection</a></h3>
                                 </div>
                                 <div class="offer-item-btn">
-                                    <a href="/boutique" class="readmore-btn">Shop Collection</a>
+                                    <a href="<?= \App\Core\Lang::url('/boutique') ?>" class="readmore-btn">Shop Collection</a>
                                 </div>
                             </div>
                             <div class="offer-item-image">

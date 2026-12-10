@@ -47,7 +47,7 @@ class RoutesTest extends TestCase
         ]));
 
         $this->assertSame(302, $response->status());
-        $this->assertSame('/compte', $response->header('Location'));
+        $this->assertSame('/en/compte', $response->header('Location'));
     }
 
     public function test_post_login_rejects_open_redirect_return_to(): void
@@ -63,7 +63,7 @@ class RoutesTest extends TestCase
         ]));
 
         $this->assertSame(302, $response->status());
-        $this->assertSame('/compte', $response->header('Location'));
+        $this->assertSame('/en/compte', $response->header('Location'));
     }
 
     public function test_post_login_fails_without_valid_csrf_token(): void

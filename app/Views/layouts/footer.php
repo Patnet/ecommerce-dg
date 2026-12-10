@@ -11,7 +11,7 @@
                                 <img src="/assets/images/icon-footer-benefit-1.svg" alt="">
                             </div>
                             <div class="footer-benefit-item-content">
-                                <h2><a href="/commande">Safe And Secure Checkout</a></h2>
+                                <h2><a href="<?= \App\Core\Lang::url('/commande') ?>"><?= htmlspecialchars(\App\Core\Lang::t('footer.benefit_1')) ?></a></h2>
                             </div>
                         </div>
                         <!-- Footer Benefit Item End -->
@@ -22,7 +22,7 @@
                                 <img src="/assets/images/icon-footer-benefit-2.svg" alt="">
                             </div>
                             <div class="footer-benefit-item-content">
-                                <h2><a href="/boutique">Premium Quality Guaranteed</a></h2>
+                                <h2><a href="<?= \App\Core\Lang::url('/boutique') ?>"><?= htmlspecialchars(\App\Core\Lang::t('footer.benefit_2')) ?></a></h2>
                             </div>
                         </div>
                         <!-- Footer Benefit Item End -->
@@ -33,7 +33,7 @@
                                 <img src="/assets/images/icon-footer-benefit-3.svg" alt="">
                             </div>
                             <div class="footer-benefit-item-content">
-                                <h2><a href="/retours">Easy 7 days return policy</a></h2>
+                                <h2><a href="<?= \App\Core\Lang::url('/retours') ?>"><?= htmlspecialchars(\App\Core\Lang::t('footer.benefit_3')) ?></a></h2>
                             </div>
                         </div>
                         <!-- Footer Benefit Item End -->
@@ -44,7 +44,7 @@
                                 <img src="/assets/images/icon-footer-benefit-4.svg" alt="">
                             </div>
                             <div class="footer-benefit-item-content">
-                                <h2><a href="/livraison">Enjoy fast & reliable delivery</a></h2>
+                                <h2><a href="<?= \App\Core\Lang::url('/livraison') ?>"><?= htmlspecialchars(\App\Core\Lang::t('footer.benefit_4')) ?></a></h2>
                             </div>
                         </div>
                         <!-- Footer Benefit Item End -->
@@ -71,7 +71,7 @@
 
                         <!-- About Footer Content Start -->
                         <div class="about-footer-content">
-                            <p>Bringing handmade artistry to every home. Discover unique handcrafted and lifestyle product the country.</p>
+                            <p><?= htmlspecialchars(\App\Core\Lang::t('footer.about_text')) ?></p>
                         </div>
                         <!-- About Footer Content End -->
 
@@ -94,13 +94,13 @@
                     <div class="footer-links-box">
                         <!-- Footer Links Start -->
                         <div class="footer-links">
-                            <h2>Quick Links</h2>
+                            <h2><?= htmlspecialchars(\App\Core\Lang::t('nav.pages')) ?></h2>
                             <ul>
-                                <li><a href="/">Home</a></li>
-                                <li><a href="/a-propos">About Us</a></li>
-                                <li><a href="/boutique">Shop</a></li>
-                                <li><a href="/blog">Blog</a></li>
-                                <li><a href="/contact">Contact Us</a></li>
+                                <li><a href="<?= \App\Core\Lang::url('/') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.home')) ?></a></li>
+                                <li><a href="<?= \App\Core\Lang::url('/a-propos') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.about')) ?></a></li>
+                                <li><a href="<?= \App\Core\Lang::url('/boutique') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.shop')) ?></a></li>
+                                <li><a href="<?= \App\Core\Lang::url('/blog') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.blog')) ?></a></li>
+                                <li><a href="<?= \App\Core\Lang::url('/contact') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.contact_us')) ?></a></li>
                             </ul>
                         </div>
                         <!-- Footer Links End -->
@@ -109,11 +109,11 @@
                         <div class="footer-links">
                             <h2>Customer Support</h2>
                             <ul>
-                                <li><a href="/compte/adresses">Shipping Information</a></li>
-                                <li><a href="/retours">Return Policy</a></li>
-                                <li><a href="/commande/confirmation">Order Tracking</a></li>
-                                <li><a href="/livraison">Delivery Policy</a></li>
-                                <li><a href="/retours">Cancellation Policy</a></li>
+                                <li><a href="<?= \App\Core\Lang::url('/compte/adresses') ?>">Shipping Information</a></li>
+                                <li><a href="<?= \App\Core\Lang::url('/retours') ?>">Return Policy</a></li>
+                                <li><a href="<?= \App\Core\Lang::url('/commande/confirmation') ?>">Order Tracking</a></li>
+                                <li><a href="<?= \App\Core\Lang::url('/livraison') ?>">Delivery Policy</a></li>
+                                <li><a href="<?= \App\Core\Lang::url('/retours') ?>">Cancellation Policy</a></li>
                             </ul>
                         </div>
                         <!-- Footer Links End -->
@@ -122,11 +122,11 @@
                         <div class="footer-links">
                             <h2>Governance</h2>
                             <ul>
-                                <li><a href="/confidentialite">Privacy Policy</a></li>
-                                <li><a href="/cgv">Terms & Conditions</a></li>
-                                <li><a href="/livraison">Shipping Policy</a></li>
-                                <li><a href="/boutique">Secure Payments</a></li>
-                                <li><a href="/boutique">Accessibility</a></li>
+                                <li><a href="<?= \App\Core\Lang::url('/confidentialite') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.privacy')) ?></a></li>
+                                <li><a href="<?= \App\Core\Lang::url('/cgv') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.terms')) ?></a></li>
+                                <li><a href="<?= \App\Core\Lang::url('/livraison') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.delivery')) ?></a></li>
+                                <li><a href="<?= \App\Core\Lang::url('/boutique') ?>">Secure Payments</a></li>
+                                <li><a href="<?= \App\Core\Lang::url('/boutique') ?>">Accessibility</a></li>
                             </ul>
                         </div>
                         <!-- Footer Links End -->
@@ -135,11 +135,11 @@
                         <div class="footer-links">
                             <h2>Collections</h2>
                             <ul>
-                                <li><a href="/boutique">New Arrivals</a></li>
-                                <li><a href="/boutique">Best Sellers</a></li>
-                                <li><a href="/boutique">Home Decor</a></li>
-                                <li><a href="/boutique">Handmade Gifts</a></li>
-                                <li><a href="/boutique">Wall Art</a></li>
+                                <li><a href="<?= \App\Core\Lang::url('/boutique') ?>">New Arrivals</a></li>
+                                <li><a href="<?= \App\Core\Lang::url('/boutique') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.best_sellers')) ?></a></li>
+                                <li><a href="<?= \App\Core\Lang::url('/boutique') ?>">Home Decor</a></li>
+                                <li><a href="<?= \App\Core\Lang::url('/boutique') ?>">Handmade Gifts</a></li>
+                                <li><a href="<?= \App\Core\Lang::url('/boutique') ?>">Wall Art</a></li>
                             </ul>
                         </div>
                         <!-- Footer Links End -->
