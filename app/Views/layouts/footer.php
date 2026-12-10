@@ -150,12 +150,9 @@
                         <!-- Footer Payment Options Start -->
                         <div class="footer-payment-options">
                             <ul>
-                                <li><a href="#"><img src="/assets/images/icon-payment-option-1.svg" alt=""></a></li>
-                                <li><a href="#"><img src="/assets/images/icon-payment-option-2.svg" alt=""></a></li>
-                                <li><a href="#"><img src="/assets/images/icon-payment-option-3.svg" alt=""></a></li>
-                                <li><a href="#"><img src="/assets/images/icon-payment-option-4.svg" alt=""></a></li>
-                                <li><a href="#"><img src="/assets/images/icon-payment-option-5.svg" alt=""></a></li>
-                                <li><a href="#"><img src="/assets/images/icon-payment-option-6.svg" alt=""></a></li>
+                                <li><a href="#"><img src="/assets/images/icon-payment-option-4.svg" alt="PayPal"></a></li>
+                                <li><a href="#"><img src="/assets/images/icon-payment-option-5.svg" alt="Visa"></a></li>
+                                <li><a href="#"><img src="/assets/images/icon-payment-option-6.svg" alt="Mastercard"></a></li>
                             </ul>
                         </div>
                         <!-- Footer Payment Options End -->
