@@ -274,6 +274,33 @@ $router->get('/cgv', function (Request $request) {
     ]));
 });
 
+$router->get('/confidentialite', function (Request $request) {
+    $content = View::render('pages/privacy-policy');
+
+    return Response::html(View::render('layouts/base', [
+        'title' => 'Politique de confidentialité - The Grace Collections by D&G',
+        'content' => $content,
+    ]));
+});
+
+$router->get('/livraison', function (Request $request) {
+    $content = View::render('pages/delivery-policy');
+
+    return Response::html(View::render('layouts/base', [
+        'title' => 'Politique de livraison - The Grace Collections by D&G',
+        'content' => $content,
+    ]));
+});
+
+$router->get('/retours', function (Request $request) {
+    $content = View::render('pages/refund-return');
+
+    return Response::html(View::render('layouts/base', [
+        'title' => 'Politique de retours - The Grace Collections by D&G',
+        'content' => $content,
+    ]));
+});
+
 $router->post('/webhooks/stripe', function (Request $request) {
     return StripeService::handleWebhook($request::rawBody(), $request->header('STRIPE-SIGNATURE') ?? '');
 });
