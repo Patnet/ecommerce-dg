@@ -3,6 +3,9 @@
 use App\Core\Csrf;
 use App\Core\Request;
 use App\Core\Router;
+use App\Models\CartItem;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\User;
 use Tests\TestCase;
 
@@ -75,6 +78,24 @@ class RoutesTest extends TestCase
         ]));
 
         $this->assertSame(419, $response->status());
+    }
+
+    public function test_order_confirmation_page_shows_real_order_details(): void
+    {
+        $productId = $this->seedProduct(priceCents: 1500);
+        $variantId = $this->seedVariant($productId);
+        $cartId = \App\Models\Cart::createForSession('sess-' . uniqid());
+        CartItem::create($cartId, $productId, $variantId, 2);
+        $orderId = \App\Services\OrderService::createPendingOrder(\App\Models\Cart::findById($cartId));
+        \App\Services\OrderService::markPaidAndDecrementStock($orderId);
+
+        $_SESSION['last_order_id'] = $orderId;
+
+        $response = $this->router()->dispatch(Request::fromArray('GET', '/commande/confirmation'));
+
+        $this->assertSame(200, $response->status());
+        $this->assertStringContainsString('COMMANDE #' . $orderId, $response->body());
+        $this->assertStringContainsString('Traditional Handmade Trays', $response->body());
     }
 
     public function test_post_register_logs_in_and_redirects_to_return_to(): void

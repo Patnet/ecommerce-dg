@@ -6,6 +6,8 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Core\View;
 use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Product;
 use App\Models\User;
 use App\Services\StripeService;
 
@@ -275,7 +277,22 @@ $router->get('/commande/confirmation', function (Request $request) {
         return Response::notFound();
     }
 
-    return Response::html('Commande #' . $order['id'] . ' - statut: ' . $order['status']);
+    $items = array_map(function (array $item) {
+        $product = Product::find((int) $item['product_id']);
+        $item['product_name'] = $product['name'] ?? '';
+
+        return $item;
+    }, OrderItem::forOrder((int) $order['id']));
+
+    $content = View::render('pages/order-confirmation', [
+        'order' => $order,
+        'items' => $items,
+    ]);
+
+    return Response::html(View::render('layouts/base', [
+        'title' => 'Commande reçue - The Grace Collections by D&G',
+        'content' => $content,
+    ]));
 });
 
 // Remaining page routes (home, catalog, product, cart, checkout, account,
