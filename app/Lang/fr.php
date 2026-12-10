@@ -68,4 +68,18 @@ return [
     'home.brand_story_1' => 'The Grace Collections by D&G est une marque lifestyle moderne proposant une sélection pensée avec soin d\'essentiels pour la maison, de mode, d\'ustensiles de cuisine et de produits alimentaires. Nous croyons que le quotidien mérite d\'être élégant, confortable et inspirant.',
     'home.brand_story_2' => 'Nos collections sont choisies avec soin pour allier style, fonctionnalité et prix accessibles, afin d\'aider nos clients à créer de beaux intérieurs, exprimer leur style personnel et profiter d\'essentiels du quotidien de qualité, le tout au même endroit.',
     'home.brand_story_3' => 'De la décoration chaleureuse aux accessoires de mode, en passant par des ustensiles de cuisine pratiques et des produits alimentaires sains, The Grace Collections propose des produits qui apportent chaleur, confort et élégance dans la vie de tous les jours.',
+
+    'contact.heading' => 'Nous Serions Ravis de Vous Entendre',
+    'contact.intro' => 'Que vous ayez une question sur une commande, besoin d\'aide pour choisir parmi nos essentiels maison, cuisine, beauté ou mode, ou simplement envie de nous dire bonjour, notre équipe est à votre écoute.',
+    'contact.call_us_on' => 'Appelez-nous au',
+    'contact.email_us_on' => 'Écrivez-nous à',
+    'contact.get_in_touch' => 'Entrer en contact',
+    'contact.form_first_name' => 'Prénom',
+    'contact.form_last_name' => 'Nom',
+    'contact.form_email' => 'Adresse e-mail',
+    'contact.form_phone' => 'Numéro de téléphone',
+    'contact.form_message' => 'Écrivez votre message ici.......',
+    'contact.form_submit' => 'Envoyer le message',
+    'contact.visit_location' => 'Nous Rendre Visite',
+    'contact.find_us_here' => 'Retrouvez-nous Ici',
 ];

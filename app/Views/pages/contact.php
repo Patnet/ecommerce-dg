@@ -5,11 +5,11 @@
                 <div class="col-xl-9">
                     <!-- Page Header Box Start -->
                     <div class="page-header-box">
-                        <h1 class="text-anime-style-3" data-cursor="-opaque">Contact Us</h1>
+                        <h1 class="text-anime-style-3" data-cursor="-opaque"><?= htmlspecialchars(\App\Core\Lang::t('nav.contact_us')) ?></h1>
                         <nav class="wow fadeInUp">
                             <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="/">Home</a></li>
-                                <li class="breadcrumb-item active" aria-current="page">Contact Us</li>
+                                <li class="breadcrumb-item"><a href="<?= \App\Core\Lang::url('/') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.home')) ?></a></li>
+                                <li class="breadcrumb-item active" aria-current="page"><?= htmlspecialchars(\App\Core\Lang::t('nav.contact_us')) ?></li>
                             </ol>
                         </nav>
                     </div>
@@ -29,9 +29,9 @@
                     <div class="contact-us-content">
                         <!-- Section Title Start -->
                         <div class="section-title">
-                            <span class="section-sub-title wow fadeInUp">Contact Us</span>
-                            <h2 class="text-anime-style-3" data-cursor="-opaque">We'd Love to Hear From You</h2>
-                            <p class="wow fadeInUp" data-wow-delay="0.2s">Whether you have a question about an order, need help choosing between our home, kitchen, beauty or fashion essentials, or just want to say hello, our team is here for you.</p>
+                            <span class="section-sub-title wow fadeInUp"><?= htmlspecialchars(\App\Core\Lang::t('nav.contact_us')) ?></span>
+                            <h2 class="text-anime-style-3" data-cursor="-opaque"><?= htmlspecialchars(\App\Core\Lang::t('contact.heading')) ?></h2>
+                            <p class="wow fadeInUp" data-wow-delay="0.2s"><?= htmlspecialchars(\App\Core\Lang::t('contact.intro')) ?></p>
                         </div>
                         <!-- Section Title End -->
 
@@ -53,7 +53,7 @@
                                         <img src="/assets/images/icon-phone-white.svg" alt="">
                                     </div>
                                     <div class="contact-info-content">
-                                        <h3>Call Us On</h3>
+                                        <h3><?= htmlspecialchars(\App\Core\Lang::t('contact.call_us_on')) ?></h3>
                                         <p><a href="tel:+447466548996">07466 548996</a></p>
                                     </div>
                                 </div>
@@ -65,7 +65,7 @@
                                         <img src="/assets/images/icon-mail-white.svg" alt="">
                                     </div>
                                     <div class="contact-info-content">
-                                        <h3>Email Us On</h3>
+                                        <h3><?= htmlspecialchars(\App\Core\Lang::t('contact.email_us_on')) ?></h3>
                                         <p><a href="mailto:thegracecollectionsbydg@gmail.com">thegracecollectionsbydg@gmail.com</a></p>
                                     </div>
                                 </div>
@@ -83,7 +83,7 @@
                     <div class="contact-form">
                         <!-- Contact Form Content Start -->
                         <div class="contact-form-content">
-                            <h3 class="wow fadeInUp">Get in touch</h3> 
+                            <h3 class="wow fadeInUp"><?= htmlspecialchars(\App\Core\Lang::t('contact.get_in_touch')) ?></h3>
                         </div>
                         <!-- Contact Form Content End -->
                         
@@ -91,33 +91,33 @@
                         <form id="contactForm" action="#" method="POST" data-toggle="validator" class="wow fadeInUp" data-wow-delay="0.4s">
                             <div class="row">
                                 <div class="form-group col-md-6">
-                                    <input type="text" name="fname" class="form-control" id="fname" placeholder="First Name" required>
-                                    <div class="help-block with-errors"></div>
-                                </div>
-        
-                                <div class="form-group col-md-6">
-                                    <input type="text" name="lname" class="form-control" id="lname" placeholder="Last Name" required>
+                                    <input type="text" name="fname" class="form-control" id="fname" placeholder="<?= htmlspecialchars(\App\Core\Lang::t('contact.form_first_name')) ?>" required>
                                     <div class="help-block with-errors"></div>
                                 </div>
 
                                 <div class="form-group col-md-6">
-                                    <input type="email" name ="email" class="form-control" id="email" placeholder="E-mail Address" required>
+                                    <input type="text" name="lname" class="form-control" id="lname" placeholder="<?= htmlspecialchars(\App\Core\Lang::t('contact.form_last_name')) ?>" required>
                                     <div class="help-block with-errors"></div>
                                 </div>
-                                
+
                                 <div class="form-group col-md-6">
-                                    <input type="text" name="phone" class="form-control" id="phone" placeholder="Phone no." required>
-                                    <div class="help-block with-errors"></div>
-                                </div>                                    
-        
-                                <div class="form-group col-md-12">
-                                    <textarea name="message" class="form-control" id="message" rows="5" placeholder="Write Message Here......."></textarea>
+                                    <input type="email" name ="email" class="form-control" id="email" placeholder="<?= htmlspecialchars(\App\Core\Lang::t('contact.form_email')) ?>" required>
                                     <div class="help-block with-errors"></div>
                                 </div>
-        
+
+                                <div class="form-group col-md-6">
+                                    <input type="text" name="phone" class="form-control" id="phone" placeholder="<?= htmlspecialchars(\App\Core\Lang::t('contact.form_phone')) ?>" required>
+                                    <div class="help-block with-errors"></div>
+                                </div>
+
+                                <div class="form-group col-md-12">
+                                    <textarea name="message" class="form-control" id="message" rows="5" placeholder="<?= htmlspecialchars(\App\Core\Lang::t('contact.form_message')) ?>"></textarea>
+                                    <div class="help-block with-errors"></div>
+                                </div>
+
                                 <div class="col-md-12">
                                     <div class="contact-form-btn">
-                                        <button type="submit" class="btn-default disabled">Submit Message</button>
+                                        <button type="submit" class="btn-default disabled"><?= htmlspecialchars(\App\Core\Lang::t('contact.form_submit')) ?></button>
                                         <div id="msgSubmit" class="h3 d-none mb-0"></div>
                                     </div>
                                 </div>
@@ -139,8 +139,8 @@
                 <div class="col-lg-12">
                     <!-- Section Title Start -->
                     <div class="section-title section-title-center">
-                        <span class="section-sub-title wow fadeInUp">Visit Our Location</span>
-                        <h2 class="text-anime-style-3" data-cursor="-opaque">Find Us Here</h2>
+                        <span class="section-sub-title wow fadeInUp"><?= htmlspecialchars(\App\Core\Lang::t('contact.visit_location')) ?></span>
+                        <h2 class="text-anime-style-3" data-cursor="-opaque"><?= htmlspecialchars(\App\Core\Lang::t('contact.find_us_here')) ?></h2>
                     </div>
                     <!-- Section Title End -->
                 </div>
