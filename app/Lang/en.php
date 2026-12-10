@@ -21,9 +21,6 @@ return [
 
     'nav.shop_by_category' => 'Shop by Category',
     'nav.view_all_products' => 'View All Products',
-    'nav.special_offer' => 'Special Offer',
-    'nav.big_sale' => 'Big Sale',
-    'nav.big_sale_discount' => 'Up to 50% Off',
 
     'category.cuisine-table' => 'Kitchen & Dining',
     'category.hygiene-soins' => 'Health & Beauty',
@@ -34,6 +31,7 @@ return [
 
     'category.cuisine-table.blurb' => 'Everyday essentials for the kitchen and table.',
     'category.maison-decoration.blurb' => 'Thoughtful pieces to decorate every room.',
+    'category.epicerie.blurb' => 'Treats and pantry staples for every home.',
 
     'lang.switch' => 'FR',
     'lang.switch_label' => 'Français',

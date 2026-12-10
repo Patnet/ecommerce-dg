@@ -131,13 +131,21 @@
 
                                                 <!-- Mega Menu Items List Start -->
                                                 <div class="mega-menu-items-list">
+                                                    <?php
+                                                        $megaMenuHighlights = [
+                                                            ['slug' => 'cuisine-table', 'image' => '/assets/images/products/7-8-piece-gold-stainless-steel-serving-cutlery-set-salad-servers-forks-spoons/1.jpg'],
+                                                            ['slug' => 'maison-decoration', 'image' => '/assets/images/products/torc-candle-luxury-collection-diffuser-900ml/1.jpg'],
+                                                            ['slug' => 'epicerie', 'image' => '/assets/images/products/snickers-chocolate-bars-48g-48-units-100-cocoa/1.jpg'],
+                                                        ];
+                                                    ?>
+                                                    <?php foreach ($megaMenuHighlights as $highlight): ?>
                                                     <!-- Mega Menu Item Start -->
                                                     <div class="mega-menu-item">
                                                         <!-- Mega Menu Item Image Start -->
                                                         <div class="mega-menu-item-image">
-                                                            <a href="<?= \App\Core\Lang::url('/boutique') ?>?categorie=cuisine-table" data-cursor-text="View">
+                                                            <a href="<?= \App\Core\Lang::url('/boutique') ?>?categorie=<?= $highlight['slug'] ?>" data-cursor-text="View">
                                                                 <figure class="image-anime">
-                                                                    <img src="/assets/images/mega-menu-item-image-1.jpg" alt="">
+                                                                    <img src="<?= $highlight['image'] ?>" alt="">
                                                                 </figure>
                                                             </a>
                                                         </div>
@@ -145,53 +153,13 @@
 
                                                         <!-- Mega Menu Item Content Start -->
                                                         <div class="mega-menu-item-content">
-                                                            <h2><a href="<?= \App\Core\Lang::url('/boutique') ?>?categorie=cuisine-table"><?= htmlspecialchars(\App\Core\Lang::t('category.cuisine-table')) ?></a></h2>
-                                                            <p><?= htmlspecialchars(\App\Core\Lang::t('category.cuisine-table.blurb')) ?></p>
+                                                            <h2><a href="<?= \App\Core\Lang::url('/boutique') ?>?categorie=<?= $highlight['slug'] ?>"><?= htmlspecialchars(\App\Core\Lang::t('category.' . $highlight['slug'])) ?></a></h2>
+                                                            <p><?= htmlspecialchars(\App\Core\Lang::t('category.' . $highlight['slug'] . '.blurb')) ?></p>
                                                         </div>
                                                         <!-- Mega Menu Item Content End -->
                                                     </div>
                                                     <!-- Mega Menu Item End -->
-
-                                                    <!-- Mega Menu Item Start -->
-                                                    <div class="mega-menu-item">
-                                                        <!-- Mega Menu Item Image Start -->
-                                                        <div class="mega-menu-item-image">
-                                                            <a href="<?= \App\Core\Lang::url('/boutique') ?>?categorie=maison-decoration" data-cursor-text="View">
-                                                                <figure class="image-anime">
-                                                                    <img src="/assets/images/mega-menu-item-image-2.jpg" alt="">
-                                                                </figure>
-                                                            </a>
-                                                        </div>
-                                                        <!-- Mega Menu Item Image End -->
-
-                                                        <!-- Mega Menu Item Content Start -->
-                                                        <div class="mega-menu-item-content">
-                                                            <h2><a href="<?= \App\Core\Lang::url('/boutique') ?>?categorie=maison-decoration"><?= htmlspecialchars(\App\Core\Lang::t('category.maison-decoration')) ?></a></h2>
-                                                            <p><?= htmlspecialchars(\App\Core\Lang::t('category.maison-decoration.blurb')) ?></p>
-                                                        </div>
-                                                        <!-- Mega Menu Item Content End -->
-                                                    </div>
-                                                    <!-- Mega Menu Item End -->
-
-                                                    <!-- Mega Menu Item Start -->
-                                                    <div class="mega-menu-item big-offer-box">
-                                                        <!-- Mega Menu Item Image Start -->
-                                                        <div class="mega-menu-item-image">
-                                                            <figure>
-                                                                <img src="/assets/images/mega-menu-item-image-3.jpg" alt="">
-                                                            </figure>
-                                                        </div>
-                                                        <!-- Mega Menu Item Image End -->
-
-                                                        <!-- Mega Menu Item Content Start -->
-                                                        <div class="mega-menu-item-content">
-                                                            <span>-<?= htmlspecialchars(\App\Core\Lang::t('nav.special_offer')) ?>-</span>
-                                                            <h2><?= htmlspecialchars(\App\Core\Lang::t('nav.big_sale')) ?></h2>
-                                                            <h3><?= htmlspecialchars(\App\Core\Lang::t('nav.big_sale_discount')) ?></h3>
-                                                        </div>
-                                                        <!-- Mega Menu Item Content End -->
-                                                    </div>
-                                                    <!-- Mega Menu Item End -->
+                                                    <?php endforeach; ?>
                                                 </div>
                                                 <!-- Mega Menu Items List End -->
                                             </li>
