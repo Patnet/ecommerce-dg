@@ -230,10 +230,79 @@ $router->get('/produit', $makeRedirectToAProduct(''));
 $router->get('/en/produit', $makeRedirectToAProduct('/en'));
 $router->get('/fr/produit', $makeRedirectToAProduct('/fr'));
 
+$cartPageData = function () {
+    $cartItems = array_map(function (array $item) {
+        $product = Product::find((int) $item['product_id']);
+        $variant = $item['variant_id'] !== null ? ProductVariant::find((int) $item['variant_id']) : null;
+        $images = ProductImage::forProduct((int) $item['product_id']);
+        $unitPriceCents = (int) ($product['sale_price_cents'] ?? $product['price_cents'] ?? 0);
+
+        return [
+            'id' => (int) $item['id'],
+            'product' => $product,
+            'variant' => $variant,
+            'image' => $images[0]['url'] ?? '/assets/images/banner.avif',
+            'quantity' => (int) $item['quantity'],
+            'unitPriceCents' => $unitPriceCents,
+            'lineTotalCents' => $unitPriceCents * (int) $item['quantity'],
+        ];
+    }, CartService::items());
+
+    $subtotalCents = array_sum(array_column($cartItems, 'lineTotalCents'));
+    $cartProductIds = array_column(array_column($cartItems, 'product'), 'id');
+
+    return [
+        'cartItems' => $cartItems,
+        'cartSubtotalCents' => $subtotalCents,
+        'suggestedProducts' => array_slice(array_values(array_filter(
+            Product::paginate([], 'default', 1, 3 + count($cartProductIds)),
+            fn (array $product) => !in_array((int) $product['id'], $cartProductIds, true)
+        )), 0, 3),
+    ];
+};
+
 $registerPage('/panier', 'pages/cart', [
     'en' => 'Cart',
     'fr' => 'Panier',
-]);
+], $cartPageData);
+
+$registerCartRemovePost = function (string $fullPath, string $lang) use ($router) {
+    $router->post($fullPath, function (Request $request) use ($lang) {
+        Lang::set($lang);
+
+        if (!Csrf::verify((string) $request->input('csrf_token', ''))) {
+            return Response::html('', 419);
+        }
+
+        CartService::removeItem((int) $request->input('item_id', 0));
+        Flash::success(Lang::t('cart.item_removed_toast'));
+
+        return Response::redirect(Lang::url('/panier'));
+    });
+};
+
+$registerCartRemovePost('/panier/retirer', 'en');
+$registerCartRemovePost('/en/panier/retirer', 'en');
+$registerCartRemovePost('/fr/panier/retirer', 'fr');
+
+$registerCartClearPost = function (string $fullPath, string $lang) use ($router) {
+    $router->post($fullPath, function (Request $request) use ($lang) {
+        Lang::set($lang);
+
+        if (!Csrf::verify((string) $request->input('csrf_token', ''))) {
+            return Response::html('', 419);
+        }
+
+        CartService::clear();
+        Flash::success(Lang::t('cart.cleared_toast'));
+
+        return Response::redirect(Lang::url('/panier'));
+    });
+};
+
+$registerCartClearPost('/panier/vider', 'en');
+$registerCartClearPost('/en/panier/vider', 'en');
+$registerCartClearPost('/fr/panier/vider', 'fr');
 
 $registerAddToCartPost = function (string $fullPath, string $lang) use ($router) {
     $router->post($fullPath, function (Request $request) use ($lang) {

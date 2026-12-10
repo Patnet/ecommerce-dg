@@ -92,6 +92,11 @@ return [
     'contact.form_success' => 'Message sent — we\'ll get back to you soon.',
     'contact.form_error' => 'Please fill in your name, email, phone and message before sending.',
     'contact.form_send_failed' => 'Sorry, something went wrong sending your message. Please try again or email us directly.',
+    'cart.item_removed_toast' => 'Item removed from your cart.',
+    'cart.cleared_toast' => 'Your cart has been cleared.',
+    'cart.empty_title' => 'Your cart is empty',
+    'cart.empty_cta' => 'Continue Shopping',
+    'cart.remove_tooltip' => 'Remove item',
 
     'form.required_message' => 'Please fill out this field.',
 

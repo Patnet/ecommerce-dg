@@ -70,6 +70,35 @@ class CartService
         return CartItem::forCart((int) $cart['id']);
     }
 
+    public static function count(): int
+    {
+        return array_sum(array_column(self::items(), 'quantity'));
+    }
+
+    /**
+     * Like count(), but never creates a cart row for a visitor who
+     * doesn't have one yet — safe to call on every page view (e.g. a
+     * header badge) without littering the database with empty carts.
+     */
+    public static function peekCount(): int
+    {
+        Session::start();
+
+        if (Auth::check()) {
+            $cart = Cart::findByUserId((int) $_SESSION['user_id']);
+        } elseif (!empty($_SESSION['cart_id'])) {
+            $cart = Cart::findById((int) $_SESSION['cart_id']);
+        } else {
+            $cart = null;
+        }
+
+        if ($cart === null) {
+            return 0;
+        }
+
+        return array_sum(array_column(CartItem::forCart((int) $cart['id']), 'quantity'));
+    }
+
     public static function removeItem(int $cartItemId): void
     {
         $cart = self::current();

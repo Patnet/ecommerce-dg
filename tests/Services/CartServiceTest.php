@@ -86,4 +86,34 @@ class CartServiceTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         CartService::addItem($productId, null, 0);
     }
+
+    public function test_count_sums_quantities_across_distinct_lines(): void
+    {
+        $productA = $this->seedProduct(slug: 'product-a');
+        $productB = $this->seedProduct(slug: 'product-b');
+
+        CartService::addItem($productA, null, 2);
+        CartService::addItem($productB, null, 3);
+
+        $this->assertSame(5, CartService::count());
+    }
+
+    public function test_count_is_zero_for_an_empty_cart(): void
+    {
+        $this->assertSame(0, CartService::count());
+    }
+
+    public function test_peek_count_is_zero_without_creating_a_cart_row(): void
+    {
+        $this->assertSame(0, CartService::peekCount());
+        $this->assertSame(0, (int) \App\Core\Database::connection()->query('SELECT COUNT(*) FROM carts')->fetchColumn());
+    }
+
+    public function test_peek_count_reflects_an_existing_guest_cart(): void
+    {
+        $productId = $this->seedProduct();
+        CartService::addItem($productId, null, 3);
+
+        $this->assertSame(3, CartService::peekCount());
+    }
 }

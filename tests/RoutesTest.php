@@ -374,6 +374,69 @@ class RoutesTest extends TestCase
         $this->assertSame(419, $response->status());
     }
 
+    public function test_cart_page_shows_the_real_cart_contents(): void
+    {
+        $productId = $this->seedProduct(null, 'traditional-handmade-trays', 1500);
+        CartService::addItem($productId, null, 2);
+
+        $response = $this->router()->dispatch(Request::fromArray('GET', '/en/panier'));
+
+        $this->assertSame(200, $response->status());
+        $this->assertStringContainsString('Traditional Handmade Trays', $response->body());
+        $this->assertStringContainsString('£30.00', $response->body());
+    }
+
+    public function test_cart_page_shows_empty_state_when_cart_has_no_items(): void
+    {
+        $response = $this->router()->dispatch(Request::fromArray('GET', '/en/panier'));
+
+        $this->assertSame(200, $response->status());
+        $this->assertStringContainsString('cart-empty', $response->body());
+    }
+
+    public function test_post_cart_remove_removes_the_line_and_redirects_to_cart(): void
+    {
+        $productId = $this->seedProduct(null, 'traditional-handmade-trays');
+        CartService::addItem($productId, null, 1);
+        $itemId = (int) CartService::items()[0]['id'];
+        $token = Csrf::token();
+
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/panier/retirer', [], [
+            'csrf_token' => $token,
+            'item_id' => (string) $itemId,
+        ]));
+
+        $this->assertSame(302, $response->status());
+        $this->assertSame('/en/panier', $response->header('Location'));
+        $this->assertCount(0, CartService::items());
+        $this->assertSame(['type' => 'success', 'message' => 'Item removed from your cart.'], Flash::consume());
+    }
+
+    public function test_post_cart_remove_requires_csrf_token(): void
+    {
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/panier/retirer', [], [
+            'csrf_token' => 'wrong-token',
+            'item_id' => '1',
+        ]));
+
+        $this->assertSame(419, $response->status());
+    }
+
+    public function test_post_cart_clear_empties_the_cart_and_redirects_to_cart(): void
+    {
+        $productId = $this->seedProduct(null, 'traditional-handmade-trays');
+        CartService::addItem($productId, null, 1);
+        $token = Csrf::token();
+
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/panier/vider', [], [
+            'csrf_token' => $token,
+        ]));
+
+        $this->assertSame(302, $response->status());
+        $this->assertSame('/en/panier', $response->header('Location'));
+        $this->assertCount(0, CartService::items());
+    }
+
     public function test_submit_review_creates_a_pending_review_and_redirects_to_product(): void
     {
         $productId = $this->seedProduct(null, 'traditional-handmade-trays');

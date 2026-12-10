@@ -1,3 +1,10 @@
+<?php
+/**
+ * @var array $cartItems
+ * @var int $cartSubtotalCents
+ * @var array $suggestedProducts
+ */
+?>
     <!-- Page Header Start -->
     <div class="page-header dark-section parallaxie">
         <div class="container">
@@ -5,11 +12,11 @@
                 <div class="col-xl-9">
                     <!-- Page Header Box Start -->
                     <div class="page-header-box">
-                        <h1 class="text-anime-style-3" data-cursor="-opaque">Cart</h1>
+                        <h1 class="text-anime-style-3" data-cursor="-opaque"><?= htmlspecialchars(\App\Core\Lang::current() === 'fr' ? 'Panier' : 'Cart') ?></h1>
                         <nav class="wow fadeInUp">
                             <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="/">Home</a></li>
-                                <li class="breadcrumb-item active" aria-current="page">Cart</li>
+                                <li class="breadcrumb-item"><a href="<?= \App\Core\Lang::url('/') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.home')) ?></a></li>
+                                <li class="breadcrumb-item active" aria-current="page"><?= htmlspecialchars(\App\Core\Lang::current() === 'fr' ? 'Panier' : 'Cart') ?></li>
                             </ol>
                         </nav>
                     </div>
@@ -23,6 +30,16 @@
     <!-- Page Cart Start -->
     <div class="page-cart">
         <div class="container">
+            <?php if ($cartItems === []): ?>
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="cart-empty wow fadeInUp" style="text-align:center; padding: 60px 0;">
+                        <h2><?= htmlspecialchars(\App\Core\Lang::t('cart.empty_title')) ?></h2>
+                        <p><a href="<?= \App\Core\Lang::url('/boutique') ?>" class="btn-default btn-accent" style="margin-top: 20px; display: inline-block;"><?= htmlspecialchars(\App\Core\Lang::t('cart.empty_cta')) ?></a></p>
+                    </div>
+                </div>
+            </div>
+            <?php else: ?>
             <div class="row">
                 <div class="col-xl-8">
                     <!-- Cart Content Box Start -->
@@ -39,146 +56,64 @@
                                     <span class="subtotal-header-tag">Subtotal</span>
                                 </div>
                                 <!-- Cart Item Header End -->
-    
+
+                                <?php foreach ($cartItems as $item): ?>
                                 <!-- Cart Item Start -->
                                 <div class="cart-item">
                                     <div class="cart-item-image-content">
                                         <div class="cart-item-image">
+                                            <?= tooltip(\App\Core\Lang::t('cart.remove_tooltip'), '<form method="post" action="' . \App\Core\Lang::url('/panier/retirer') . '" class="cart-item-remove-form">
+                                                <input type="hidden" name="csrf_token" value="' . htmlspecialchars(\App\Core\Csrf::token()) . '">
+                                                <input type="hidden" name="item_id" value="' . (int) $item['id'] . '">
+                                                <button type="submit" aria-label="' . htmlspecialchars(\App\Core\Lang::t('cart.remove_tooltip')) . '"><i class="fa-solid fa-xmark"></i></button>
+                                            </form>') ?>
                                             <figure>
-                                                <img src="/assets/images/product-image-1.jpg" alt="">
+                                                <img src="<?= htmlspecialchars($item['image']) ?>" alt="">
                                             </figure>
                                         </div>
                                         <div class="cart-item-info-content">
                                             <div class="cart-item-title">
-                                                <p>Traditional Handmade Trays</p>
+                                                <p>
+                                                    <a href="<?= \App\Core\Lang::url('/produit/' . $item['product']['slug']) ?>"><?= htmlspecialchars($item['product']['name']) ?></a>
+                                                    <?php if ($item['variant'] !== null): ?>
+                                                    <br><small><?= htmlspecialchars($item['variant']['value']) ?></small>
+                                                    <?php endif; ?>
+                                                </p>
                                             </div>
                                             <div class="cart-item-price">
-                                                <p>$20.99</p>
+                                                <p>£<?= number_format($item['unitPriceCents'] / 100, 2) ?></p>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="cart-item-quantity-total">
                                         <div class="cart-item-quantity">
                                             <div class="qty-box">
-                                                <button class="qty-btn minus"><i class="fa-solid fa-minus"></i></button>
-                                                <input type="text" class="qty-input" value="01" readonly="">
-                                                <button class="qty-btn plus"><i class="fa-solid fa-plus"></i></button>
+                                                <span class="qty-input"><?= $item['quantity'] ?></span>
                                             </div>
                                         </div>
                                         <div class="cart-item-subtotal">
-                                            <p>$20.99</p>
+                                            <p>£<?= number_format($item['lineTotalCents'] / 100, 2) ?></p>
                                         </div>
                                     </div>
                                 </div>
                                 <!-- Cart Item End -->
-    
-                                <!-- Cart Item Start -->
-                                <div class="cart-item">
-                                    <div class="cart-item-image-content">
-                                        <div class="cart-item-image">
-                                            <figure>
-                                                <img src="/assets/images/product-image-2.jpg" alt="">
-                                            </figure>
-                                        </div>
-                                        <div class="cart-item-info-content">
-                                            <div class="cart-item-title">
-                                                <p>Artisan Brass Singing Bowls</p>
-                                            </div>
-                                            <div class="cart-item-price">
-                                                <p>$25.99</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="cart-item-quantity-total">
-                                        <div class="cart-item-quantity">
-                                            <div class="qty-box">
-                                                <button class="qty-btn minus"><i class="fa-solid fa-minus"></i></button>
-                                                <input type="text" class="qty-input" value="01" readonly="">
-                                                <button class="qty-btn plus"><i class="fa-solid fa-plus"></i></button>
-                                            </div>
-                                        </div>
-                                        <div class="cart-item-subtotal">
-                                            <p>$25.99</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <!-- Cart Item End -->
-    
-                                <!-- Cart Item Start -->
-                                <div class="cart-item">
-                                    <div class="cart-item-image-content">
-                                        <div class="cart-item-image">
-                                            <figure>
-                                                <img src="/assets/images/product-image-3.jpg" alt="">
-                                            </figure>
-                                        </div>
-                                        <div class="cart-item-info-content">
-                                            <div class="cart-item-title">
-                                                <p>Rustic Handmade Clay Vases</p>
-                                            </div>
-                                            <div class="cart-item-price">
-                                                <p>$15.99</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="cart-item-quantity-total">
-                                        <div class="cart-item-quantity">
-                                            <div class="qty-box">
-                                                <button class="qty-btn minus"><i class="fa-solid fa-minus"></i></button>
-                                                <input type="text" class="qty-input" value="01" readonly="">
-                                                <button class="qty-btn plus"><i class="fa-solid fa-plus"></i></button>
-                                            </div>
-                                        </div>
-                                        <div class="cart-item-subtotal">
-                                            <p>$15.99</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <!-- Cart Item End -->
-    
-                                <!-- Cart Item Start -->
-                                <div class="cart-item">
-                                    <div class="cart-item-image-content">
-                                        <div class="cart-item-image">
-                                            <figure>
-                                                <img src="/assets/images/product-image-4.jpg" alt="">
-                                            </figure>
-                                        </div>
-                                        <div class="cart-item-info-content">
-                                            <div class="cart-item-title">
-                                                <p>Premium Handmade Wax Candle</p>
-                                            </div>
-                                            <div class="cart-item-price">
-                                                <p>$18.99</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="cart-item-quantity-total">
-                                        <div class="cart-item-quantity">
-                                            <div class="qty-box">
-                                                <button class="qty-btn minus"><i class="fa-solid fa-minus"></i></button>
-                                                <input type="text" class="qty-input" value="01" readonly="">
-                                                <button class="qty-btn plus"><i class="fa-solid fa-plus"></i></button>
-                                            </div>
-                                        </div>
-                                        <div class="cart-item-subtotal">
-                                            <p>$18.99</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <!-- Cart Item End -->
+                                <?php endforeach; ?>
                             </div>
                             <!-- Cart Item Table End -->
-    
+
                             <!-- Cart Item Buttons Start -->
                             <div class="cart-item-buttons wow fadeInUp" data-wow-delay="0.2s">
-                                <a href="/boutique" class="btn-default btn-update">Update Cart</a>
-                                <a href="/panier" class="btn-default btn-clear">Clear Cart</a>
+                                <a href="<?= \App\Core\Lang::url('/boutique') ?>" class="btn-default btn-update"><?= htmlspecialchars(\App\Core\Lang::t('cart.empty_cta')) ?></a>
+                                <form method="post" action="<?= \App\Core\Lang::url('/panier/vider') ?>" style="display:inline;">
+                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token()) ?>">
+                                    <button type="submit" class="btn-default btn-clear">Clear Cart</button>
+                                </form>
                             </div>
                             <!-- Cart Item Buttons End -->
                         </div>
                         <!-- Cart Item Table Box End -->
 
+                        <?php if ($suggestedProducts !== []): ?>
                         <!-- Interested Products Box Start -->
                         <div class="interested-products-box">
                             <!-- Section Title Start -->
@@ -189,180 +124,67 @@
 
                             <!-- Products Item List Start -->
                             <div class="product-item-list">
+                                <?php foreach ($suggestedProducts as $index => $product): ?>
+                                <?php $suggestedDisplayPriceCents = $product['sale_price_cents'] ?? $product['price_cents']; ?>
                                 <!-- Product Item Start -->
-                                <div class="product-item wow fadeInUp">
+                                <div class="product-item wow fadeInUp" data-wow-delay="<?= $index * 0.2 ?>s">
                                     <div class="product-item-header">
                                         <div class="product-item-image">
-                                            <a href="/produit">
+                                            <a href="<?= \App\Core\Lang::url('/produit/' . $product['slug']) ?>">
                                                 <figure>
-                                                    <img src="/assets/images/product-image-1.jpg" alt="">
+                                                    <img src="<?= htmlspecialchars((\App\Models\ProductImage::forProduct((int) $product['id'])[0]['url'] ?? '/assets/images/banner.avif')) ?>" alt="">
                                                 </figure>
                                             </a>
                                         </div>
-                                        <div class="product-item-action">
-                                            <ul>
-                                                <li><a href="/compte/liste-envies"><img src="/assets/images/icon-wishlist-primary.svg" alt=""></a></li>
-                                                <li><a href="#"><img src="/assets/images/icon-preview-primary.svg" alt=""></a></li>
-                                                <li><a href="/panier"><img src="/assets/images/icon-cart-primary.svg" alt=""></a></li>
-                                            </ul>
-                                        </div>
                                     </div>
-                                    <div class="product-item-content">                                
-                                        <span class="product-item-rating">
-                                            <i class="fa-solid fa-star"></i>
-                                            <i class="fa-solid fa-star"></i>
-                                            <i class="fa-solid fa-star"></i>
-                                            <i class="fa-solid fa-star"></i>
-                                            <i class="fa-solid fa-star"></i>
-                                        </span>
-                                        <h2 class="product-item-title"><a href="/produit">Traditional Handmade Trays</a></h2>
-                                        <h3>$20.99 <span>$25.99</span></h3>
+                                    <div class="product-item-content">
+                                        <h2 class="product-item-title"><a href="<?= \App\Core\Lang::url('/produit/' . $product['slug']) ?>"><?= htmlspecialchars($product['name']) ?></a></h2>
+                                        <h3>£<?= number_format($suggestedDisplayPriceCents / 100, 2) ?><?php if ($product['sale_price_cents'] !== null): ?> <span>£<?= number_format($product['price_cents'] / 100, 2) ?></span><?php endif; ?></h3>
                                     </div>
                                 </div>
                                 <!-- Product Item End -->
-
-                                <!-- Product Item Start -->
-                                <div class="product-item wow fadeInUp" data-wow-delay="0.2s">
-                                    <div class="product-item-header">
-                                        <div class="product-item-image">
-                                            <a href="/produit">
-                                                <figure>
-                                                    <img src="/assets/images/product-image-2.jpg" alt="">
-                                                </figure>
-                                            </a>
-                                        </div>
-                                        <div class="product-item-action">
-                                            <ul>
-                                                <li><a href="/compte/liste-envies"><img src="/assets/images/icon-wishlist-primary.svg" alt=""></a></li>
-                                                <li><a href="#"><img src="/assets/images/icon-preview-primary.svg" alt=""></a></li>
-                                                <li><a href="/panier"><img src="/assets/images/icon-cart-primary.svg" alt=""></a></li>
-                                            </ul>
-                                        </div>
-                                    </div>
-                                    <div class="product-item-content">                                
-                                        <span class="product-item-rating">
-                                            <i class="fa-solid fa-star"></i>
-                                            <i class="fa-solid fa-star"></i>
-                                            <i class="fa-solid fa-star"></i>
-                                            <i class="fa-solid fa-star"></i>
-                                            <i class="fa-solid fa-star"></i>
-                                        </span>
-                                        <h2 class="product-item-title"><a href="/produit">Artisan Brass Singing Bowls</a></h2>
-                                        <h3>$25.99 <span>$30.99</span></h3>
-                                    </div>
-                                </div>
-                                <!-- Product Item End -->
-
-                                <!-- Product Item Start -->
-                                <div class="product-item wow fadeInUp" data-wow-delay="0.4s">
-                                    <div class="product-item-header">
-                                        <div class="product-item-image">
-                                            <a href="/produit">
-                                                <figure>
-                                                    <img src="/assets/images/product-image-3.jpg" alt="">
-                                                </figure>
-                                            </a>
-                                        </div>
-                                        <div class="product-item-action">
-                                            <ul>
-                                                <li><a href="/compte/liste-envies"><img src="/assets/images/icon-wishlist-primary.svg" alt=""></a></li>
-                                                <li><a href="#"><img src="/assets/images/icon-preview-primary.svg" alt=""></a></li>
-                                                <li><a href="/panier"><img src="/assets/images/icon-cart-primary.svg" alt=""></a></li>
-                                            </ul>
-                                        </div>
-                                    </div>
-                                    <div class="product-item-content">                                
-                                        <span class="product-item-rating">
-                                            <i class="fa-solid fa-star"></i>
-                                            <i class="fa-solid fa-star"></i>
-                                            <i class="fa-solid fa-star"></i>
-                                            <i class="fa-solid fa-star"></i>
-                                            <i class="fa-solid fa-star"></i>
-                                        </span>
-                                        <h2 class="product-item-title"><a href="/produit">Rustic Handmade Clay Vases</a></h2>
-                                        <h3>$15.99 <span>$18.99</span></h3>
-                                    </div>
-                                </div>
-                                <!-- Product Item End -->
+                                <?php endforeach; ?>
                             </div>
                             <!-- Products Item List End -->
                         </div>
                         <!-- Interested Products Box End -->
+                        <?php endif; ?>
                     </div>
                     <!-- Cart Content Box End -->
                 </div>
-                
+
                 <div class="col-xl-4">
                     <!-- Page Single Sidebar Start -->
                     <div class="page-single-sidebar right-side-sidebar">
                         <!-- Order Summary Box Start -->
                         <div class="order-summary-box wow fadeInUp" data-wow-delay="0.2s">
-                            <form id="promocodeForm" action="#" method="POST">
-                                <!-- Order Summary Content Box Start -->
-                                <div class="order-summary-content-box">
-                                    <div class="order-summary-box-title">
-                                        <h2>Order Summary</h2>
-                                    </div>
-                                    <div class="order-summary-promocode-box">
-                                        <div class="order-summary-promocode-form">
-                                            <div class="form-group">
-                                                <input type="text" name="promo" class="form-control" id="promo" placeholder="Add promo code" required>
-                                                <button type="submit" class="btn-default btn-accent promocode-btn">Apply</button>
-                                            </div>                                        
-                                        </div>
-                                        <div class="order-summary-total">
-                                            <h3>Subtotal</h3>
-                                            <h3>$81.96</h3>
-                                        </div>
-                                    </div>
-                                    <div class="order-summary-shipment-info">
-                                        <h3>Shipment 1:</h3>
-                                        <ul>
-                                            <li>
-                                                <span>
-                                                    <input type="radio" id="Local_pickup" name="interest" value="Local_pickup">
-                                                    <label for="Local_pickup">Local pickup:</label>
-                                                </span>
-                                                <label for="Local_pickup">$10.00</label>
-                                            </li>
-                                            <li>
-                                                <span>
-                                                    <input type="radio" id="Free_shipping" name="interest" value="Free_shipping" checked>
-                                                    <label for="Free_shipping">Free shipping</label>
-                                                </span>
-                                                <label for="Local_pickup"></label>
-                                            </li>
-                                            <li>
-                                                <span>
-                                                    <input type="radio" id="Flat_rate" name="interest" value="Flat_rate">
-                                                    <label for="Flat_rate">Flat rate:</label>
-                                                </span>
-                                                <label for="Flat_rate">$20.00</label>
-                                            </li>
-                                        </ul>
-                                        <p>Shipping to <span>Dhaka</span></p>
-                                        <a href="/compte/adresses">Change Address</a>
-                                    </div>
-                                    <div class="order-summary-total">
-                                        <h3>Total</h3>
-                                        <h3>$81.96</h3>
-                                    </div>
+                            <div class="order-summary-content-box">
+                                <div class="order-summary-box-title">
+                                    <h2>Order Summary</h2>
                                 </div>
-                                <!-- Order Summary Content Box End -->
+                                <div class="order-summary-total">
+                                    <h3>Subtotal</h3>
+                                    <h3>£<?= number_format($cartSubtotalCents / 100, 2) ?></h3>
+                                </div>
+                                <div class="order-summary-total">
+                                    <h3>Total</h3>
+                                    <h3>£<?= number_format($cartSubtotalCents / 100, 2) ?></h3>
+                                </div>
+                            </div>
 
-                                <!-- Order Checkout Button Start -->
-                                <div class="order-checkout-button">
-                                    <a href="/commande" class="btn-default btn-accent">Proceed to Checkout</a>
-                                    <a href="/compte/connexion?return_to=/commande" class="btn-default">Se connecter</a>
-                                </div>
-                                <!-- Order Checkout Button End -->
-                            </form>
+                            <!-- Order Checkout Button Start -->
+                            <div class="order-checkout-button">
+                                <a href="<?= \App\Core\Lang::url('/commande') ?>" class="btn-default btn-accent">Proceed to Checkout</a>
+                                <a href="<?= \App\Core\Lang::url('/compte/connexion') ?>?return_to=<?= urlencode(\App\Core\Lang::url('/commande')) ?>" class="btn-default">Se connecter</a>
+                            </div>
+                            <!-- Order Checkout Button End -->
                         </div>
                         <!-- Order Summary Box End -->
                     </div>
                     <!-- Page Single Sidebar End -->
                 </div>
             </div>
+            <?php endif; ?>
         </div>
     </div>
     <!-- Page Cart End -->

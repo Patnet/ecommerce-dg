@@ -73,7 +73,14 @@
                                 </a>
                             </li>
                             <li><a href="<?= \App\Core\Lang::url('/compte') ?>"><img src="/assets/images/icon-user-primary.svg" alt=""></a></li>
-                            <li><a href="<?= \App\Core\Lang::url('/panier') ?>"><img src="/assets/images/icon-cart-primary.svg" alt=""></a></li>
+                            <li class="header-action-item">
+                                <a href="<?= \App\Core\Lang::url('/panier') ?>"><img src="/assets/images/icon-cart-primary.svg" alt="">
+                                <?php $cartCount = \App\Services\CartService::peekCount(); ?>
+                                <?php if ($cartCount > 0): ?>
+                                <span class="header-action-count"><?= $cartCount ?></span>
+                                <?php endif; ?>
+                                </a>
+                            </li>
                         </ul>
                     </div>
                     <!-- Header Action Details End -->

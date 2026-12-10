@@ -92,6 +92,11 @@ return [
     'contact.form_success' => 'Message envoyé — nous vous répondrons rapidement.',
     'contact.form_error' => 'Merci de renseigner votre nom, email, téléphone et message avant l\'envoi.',
     'contact.form_send_failed' => 'Désolé, une erreur est survenue lors de l\'envoi de votre message. Merci de réessayer ou de nous écrire directement.',
+    'cart.item_removed_toast' => 'Article retiré de votre panier.',
+    'cart.cleared_toast' => 'Votre panier a été vidé.',
+    'cart.empty_title' => 'Votre panier est vide',
+    'cart.empty_cta' => 'Continuer mes achats',
+    'cart.remove_tooltip' => 'Retirer l\'article',
 
     'form.required_message' => 'Veuillez renseigner ce champ.',
 
