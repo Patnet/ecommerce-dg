@@ -88,6 +88,9 @@ return [
     'contact.form_submit' => 'Envoyer le message',
     'contact.visit_location' => 'Nous Rendre Visite',
     'contact.find_us_here' => 'Retrouvez-nous Ici',
+    'contact.form_success' => 'Message envoyé — nous vous répondrons rapidement.',
+    'contact.form_error' => 'Merci de renseigner votre nom, email, téléphone et message avant l\'envoi.',
+    'contact.form_send_failed' => 'Désolé, une erreur est survenue lors de l\'envoi de votre message. Merci de réessayer ou de nous écrire directement.',
 
     'form.required_message' => 'Veuillez renseigner ce champ.',
 

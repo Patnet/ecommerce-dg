@@ -88,6 +88,9 @@ return [
     'contact.form_submit' => 'Submit Message',
     'contact.visit_location' => 'Visit Our Location',
     'contact.find_us_here' => 'Find Us Here',
+    'contact.form_success' => 'Message sent — we\'ll get back to you soon.',
+    'contact.form_error' => 'Please fill in your name, email, phone and message before sending.',
+    'contact.form_send_failed' => 'Sorry, something went wrong sending your message. Please try again or email us directly.',
 
     'form.required_message' => 'Please fill out this field.',
 

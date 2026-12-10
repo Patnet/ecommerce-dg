@@ -31,4 +31,31 @@ class MailServiceTest extends TestCase
 
         $this->assertTrue($mail->sendOrderConfirmation($orderId, 'grace@example.test'));
     }
+
+    public function test_send_contact_message_emails_the_shop_with_sender_as_reply_to(): void
+    {
+        $http = $this->createMock(HttpClientInterface::class);
+        $http->expects($this->once())
+            ->method('post')
+            ->with(
+                'https://api.brevo.com/v3/smtp/email',
+                $this->callback(function (array $body) {
+                    return $body['to'][0]['email'] === 'shop@example.test'
+                        && $body['replyTo']['email'] === 'customer@example.test'
+                        && str_contains($body['htmlContent'], 'Jane Doe')
+                        && str_contains($body['htmlContent'], 'Hello there');
+                })
+            )
+            ->willReturn(new HttpResponse(201));
+
+        $mail = new MailService($http);
+
+        $this->assertTrue($mail->sendContactMessage(
+            'Jane Doe',
+            'customer@example.test',
+            '07000000000',
+            'Hello there',
+            'shop@example.test'
+        ));
+    }
 }

@@ -15,9 +15,11 @@ use App\Models\BlogPost;
 use App\Models\Category;
 use App\Models\ProductVariant;
 use App\Models\Review;
+use App\Models\Setting;
 use App\Models\User;
 use App\Models\Wishlist;
 use App\Services\CartService;
+use App\Services\MailService;
 use App\Services\StripeService;
 
 /** @var App\Core\Router $router */
@@ -500,6 +502,44 @@ $registerPage('/contact', 'pages/contact', [
     'en' => 'Contact Us',
     'fr' => 'Contact',
 ]);
+
+$registerContactPost = function (string $fullPath, string $lang) use ($router) {
+    $router->post($fullPath, function (Request $request) use ($lang) {
+        Lang::set($lang);
+
+        if (!Csrf::verify((string) $request->input('csrf_token', ''))) {
+            return Response::html('', 419);
+        }
+
+        $firstName = trim((string) $request->input('fname', ''));
+        $lastName = trim((string) $request->input('lname', ''));
+        $email = trim((string) $request->input('email', ''));
+        $phone = trim((string) $request->input('phone', ''));
+        $message = trim((string) $request->input('message', ''));
+
+        if ($firstName === '' || $lastName === '' || $email === '' || $phone === '' || $message === '') {
+            return Response::html(Lang::t('contact.form_error'));
+        }
+
+        $sent = MailService::make()->sendContactMessage(
+            $firstName . ' ' . $lastName,
+            $email,
+            $phone,
+            $message,
+            (string) Setting::get('contact_email', 'thegracecollectionsbydg@gmail.com')
+        );
+
+        if (!$sent) {
+            return Response::html(Lang::t('contact.form_send_failed'));
+        }
+
+        return Response::html('success');
+    });
+};
+
+$registerContactPost('/contact', 'en');
+$registerContactPost('/en/contact', 'en');
+$registerContactPost('/fr/contact', 'fr');
 
 $registerPage('/cgv', 'pages/terms-conditions', [
     'en' => 'Terms & Conditions',

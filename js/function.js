@@ -299,7 +299,7 @@
 		/* Ajax call to submit form */
 		$.ajax({
 			type: "POST",
-			url: "form-process.php",
+			url: $contactform.attr("action"),
 			data: $contactform.serialize(),
 			success : function(text){
 				if (text === "success"){
@@ -312,8 +312,9 @@
 	}
 
 	function formSuccess(){
+		var message = $contactform.data("success-message") || "Message Sent Successfully!";
 		$contactform[0].reset();
-		submitMSG(true, "Message Sent Successfully!")
+		submitMSG(true, message)
 	}
 
 	function submitMSG(valid, msg){
@@ -323,6 +324,9 @@
 			var msgClasses = "h4 text-danger";
 		}
 		$("#msgSubmit").removeClass().addClass(msgClasses).text(msg);
+		if (window.showToast) {
+			window.showToast(msg, valid ? "success" : "error");
+		}
 	}
 	/* Contact form validation end */
 

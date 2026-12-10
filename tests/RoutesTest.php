@@ -12,6 +12,9 @@ use App\Models\Review;
 use App\Models\User;
 use App\Models\Wishlist;
 use App\Services\CartService;
+use App\Services\HttpClientInterface;
+use App\Services\HttpResponse;
+use App\Services\MailService;
 use Tests\TestCase;
 
 class RoutesTest extends TestCase
@@ -456,5 +459,111 @@ class RoutesTest extends TestCase
         $this->assertSame('/en', $response->header('Location'));
         $this->assertFalse(Auth::check());
         $this->assertSame(['type' => 'success', 'message' => 'You have been logged out.'], Flash::consume());
+    }
+
+    public function test_post_contact_sends_the_message_via_mail_service_and_returns_success(): void
+    {
+        $token = Csrf::token();
+        $sent = [];
+
+        MailService::setFactoryForTests(function () use (&$sent) {
+            $http = $this->createMock(HttpClientInterface::class);
+            $http->method('post')->willReturnCallback(function ($url, $body) use (&$sent) {
+                $sent[] = $body;
+                return new HttpResponse(201);
+            });
+            return new MailService($http);
+        });
+
+        try {
+            $response = $this->router()->dispatch(Request::fromArray('POST', '/contact', [], [
+                'csrf_token' => $token,
+                'fname' => 'Jane',
+                'lname' => 'Doe',
+                'email' => 'jane@example.test',
+                'phone' => '07000000000',
+                'message' => 'Hello there',
+            ]));
+        } finally {
+            MailService::setFactoryForTests(null);
+        }
+
+        $this->assertSame(200, $response->status());
+        $this->assertSame('success', $response->body());
+        $this->assertCount(1, $sent);
+        $this->assertSame('jane@example.test', $sent[0]['replyTo']['email']);
+    }
+
+    public function test_post_contact_rejects_missing_fields_without_sending_an_email(): void
+    {
+        $token = Csrf::token();
+        $sent = [];
+
+        MailService::setFactoryForTests(function () use (&$sent) {
+            $http = $this->createMock(HttpClientInterface::class);
+            $http->method('post')->willReturnCallback(function ($url, $body) use (&$sent) {
+                $sent[] = $body;
+                return new HttpResponse(201);
+            });
+            return new MailService($http);
+        });
+
+        try {
+            $response = $this->router()->dispatch(Request::fromArray('POST', '/contact', [], [
+                'csrf_token' => $token,
+                'fname' => 'Jane',
+                'lname' => '',
+                'email' => 'jane@example.test',
+                'phone' => '07000000000',
+                'message' => 'Hello there',
+            ]));
+        } finally {
+            MailService::setFactoryForTests(null);
+        }
+
+        $this->assertSame(200, $response->status());
+        $this->assertSame('Please fill in your name, email, phone and message before sending.', $response->body());
+        $this->assertCount(0, $sent);
+    }
+
+    public function test_post_contact_reports_failure_when_brevo_send_fails(): void
+    {
+        $token = Csrf::token();
+
+        MailService::setFactoryForTests(function () {
+            $http = $this->createMock(HttpClientInterface::class);
+            $http->method('post')->willReturn(new HttpResponse(500));
+            return new MailService($http);
+        });
+
+        try {
+            $response = $this->router()->dispatch(Request::fromArray('POST', '/contact', [], [
+                'csrf_token' => $token,
+                'fname' => 'Jane',
+                'lname' => 'Doe',
+                'email' => 'jane@example.test',
+                'phone' => '07000000000',
+                'message' => 'Hello there',
+            ]));
+        } finally {
+            MailService::setFactoryForTests(null);
+        }
+
+        $this->assertSame(200, $response->status());
+        $this->assertNotSame('success', $response->body());
+    }
+
+    public function test_post_contact_requires_a_valid_csrf_token(): void
+    {
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/contact', [], [
+            'csrf_token' => 'invalid',
+            'fname' => 'Jane',
+            'lname' => 'Doe',
+            'email' => 'jane@example.test',
+            'phone' => '07000000000',
+            'message' => 'Hello there',
+        ]));
+
+        $this->assertSame(419, $response->status());
     }
 }

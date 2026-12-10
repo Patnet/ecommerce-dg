@@ -89,7 +89,8 @@
                         <!-- Contact Form Content End -->
                         
                         <!-- Contact Form Start -->
-                        <form id="contactForm" action="#" method="POST" data-toggle="validator" class="wow fadeInUp" data-wow-delay="0.4s">
+                        <form id="contactForm" action="<?= htmlspecialchars(\App\Core\Lang::url('/contact')) ?>" method="POST" data-toggle="validator" class="wow fadeInUp" data-wow-delay="0.4s" data-success-message="<?= htmlspecialchars(\App\Core\Lang::t('contact.form_success')) ?>">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token()) ?>">
                             <div class="row">
                                 <div class="form-group col-md-6">
                                     <input type="text" name="fname" class="form-control" id="fname" placeholder="<?= htmlspecialchars(\App\Core\Lang::t('contact.form_first_name')) ?>" required>
