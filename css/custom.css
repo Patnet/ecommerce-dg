@@ -6305,15 +6305,13 @@ ul.view-order-product-info-list li span{
 	z-index: 1;
 }
 
-.contact-info-item .icon-box i{
-	position: relative;
-	font-size: 20px;
-	color: var(--white-color);
-	z-index: 1;
-}
-
 .contact-info-content{
 	width: calc(100% - 65px);
+}
+
+.contact-info-content p{
+	word-break: break-word;
+	overflow-wrap: break-word;
 }
 
 .contact-info-content h3{

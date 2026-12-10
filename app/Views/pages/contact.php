@@ -70,18 +70,6 @@
                                     </div>
                                 </div>
                                 <!-- Conatct Info Item End -->
-
-                                <!-- Conatct Info Item Start -->
-                                <div class="contact-info-item">
-                                    <div class="icon-box">
-                                        <i class="fa-solid fa-location-dot"></i>
-                                    </div>
-                                    <div class="contact-info-content">
-                                        <h3>Find Us At</h3>
-                                        <p>7 Dove Road, SG1 3YJ, United Kingdom</p>
-                                    </div>
-                                </div>
-                                <!-- Conatct Info Item End -->
                             </div>
                             <!-- Contact Info List End -->
                         </div>
