@@ -86,4 +86,16 @@ return [
     'contact.find_us_here' => 'Find Us Here',
 
     'form.required_message' => 'Please fill out this field.',
+
+    'about.section_label' => 'About Us',
+    'about.title' => 'Thoughtfully Curated For Everyday Living',
+    'about.category_cta' => 'Shop by Category',
+    'about.why_choose_title' => 'Why Choose Us',
+    'about.why_choose_intro' => 'We bring together home, kitchen, fashion, beauty and grocery essentials in one place, so everyday living feels a little more graceful.',
+    'about.feature_1_title' => 'Carefully Curated',
+    'about.feature_1_desc' => 'Every product is chosen to combine style, quality and affordability.',
+    'about.feature_2_title' => 'Easy Returns',
+    'about.feature_2_desc' => 'Not quite right? Return it within %d days, no hassle.',
+    'about.feature_3_title' => 'Fast & Secure Delivery',
+    'about.feature_3_desc' => 'Reliable delivery and secure checkout on every order.',
 ];

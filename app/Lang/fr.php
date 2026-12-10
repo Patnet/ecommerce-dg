@@ -86,4 +86,16 @@ return [
     'contact.find_us_here' => 'Retrouvez-nous Ici',
 
     'form.required_message' => 'Veuillez renseigner ce champ.',
+
+    'about.section_label' => 'À propos de nous',
+    'about.title' => 'Une sélection pensée pour le quotidien',
+    'about.category_cta' => 'Découvrir par catégorie',
+    'about.why_choose_title' => 'Pourquoi nous choisir',
+    'about.why_choose_intro' => 'Nous réunissons en un seul endroit des essentiels pour la maison, la cuisine, la mode, la beauté et l\'épicerie, pour que le quotidien soit un peu plus élégant.',
+    'about.feature_1_title' => 'Une sélection soignée',
+    'about.feature_1_desc' => 'Chaque produit est choisi pour allier style, qualité et prix accessible.',
+    'about.feature_2_title' => 'Retours faciles',
+    'about.feature_2_desc' => 'Pas tout à fait convaincu(e) ? Retournez votre article sous %d jours, sans tracas.',
+    'about.feature_3_title' => 'Livraison rapide et sécurisée',
+    'about.feature_3_desc' => 'Une livraison fiable et un paiement sécurisé pour chaque commande.',
 ];
