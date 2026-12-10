@@ -63,12 +63,6 @@
                 <div class="col-xl-3">
                     <!-- Footer Header Start -->
 		            <div class="about-footer">
-                        <!-- Footer Logo Start -->
-                        <div class="footer-logo">
-                            <img src="/assets/images/logo-dg.png" alt="The Grace Collections by D&amp;G">
-                        </div>
-                        <!-- Footer Logo End -->
-
                         <!-- About Footer Content Start -->
                         <div class="about-footer-content">
                             <p><?= htmlspecialchars(\App\Core\Lang::t('footer.about_text')) ?></p>
