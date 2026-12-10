@@ -143,6 +143,8 @@ return [
     'product.full_name_placeholder' => 'Nom complet',
     'product.email_placeholder' => 'E-mail',
     'product.save_info_label' => 'Enregistrer mon nom, e-mail dans ce navigateur pour mon prochain commentaire.',
+    'product.your_rating' => 'Votre note',
+    'product.review_error' => 'Veuillez renseigner votre nom, votre avis et une note avant de valider.',
     'product.you_may_also_like' => 'Vous pourriez aussi aimer',
     'product.related_products' => 'Produits similaires',
 ];

@@ -7,6 +7,7 @@ use App\Core\Auth;
 use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Review;
 use App\Models\User;
 use App\Models\Wishlist;
 use App\Services\CartService;
@@ -354,6 +355,69 @@ class RoutesTest extends TestCase
         $response = $this->router()->dispatch(Request::fromArray('POST', '/panier/ajouter', [], [
             'product_id' => (string) $productId,
             'qty' => '1',
+            'csrf_token' => 'wrong-token',
+        ]));
+
+        $this->assertSame(419, $response->status());
+    }
+
+    public function test_submit_review_creates_a_pending_review_and_redirects_to_product(): void
+    {
+        $productId = $this->seedProduct(null, 'traditional-handmade-trays');
+        $token = Csrf::token();
+
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/produit/traditional-handmade-trays/avis', [], [
+            'name' => 'Grace Customer',
+            'rating' => '4',
+            'review' => 'Lovely tray, exactly as pictured.',
+            'csrf_token' => $token,
+        ]));
+
+        $this->assertSame(302, $response->status());
+        $this->assertSame('/en/produit/traditional-handmade-trays', $response->header('Location'));
+
+        $pdo = \App\Core\Database::connection();
+        $stmt = $pdo->prepare('SELECT * FROM reviews WHERE product_id = :id');
+        $stmt->execute(['id' => $productId]);
+        $review = $stmt->fetch();
+
+        $this->assertNotFalse($review);
+        $this->assertSame('pending', $review['status']);
+        $this->assertSame('Grace Customer', $review['author_name']);
+        $this->assertSame(4, (int) $review['rating']);
+        $this->assertCount(0, Review::approvedForProduct($productId));
+    }
+
+    public function test_submit_review_rejects_missing_fields_without_creating_a_row(): void
+    {
+        $productId = $this->seedProduct(null, 'traditional-handmade-trays');
+        $token = Csrf::token();
+
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/produit/traditional-handmade-trays/avis', [], [
+            'name' => '',
+            'rating' => '4',
+            'review' => 'Lovely tray.',
+            'csrf_token' => $token,
+        ]));
+
+        $this->assertSame(302, $response->status());
+        $this->assertSame('/en/produit/traditional-handmade-trays?erreur=avis', $response->header('Location'));
+
+        $pdo = \App\Core\Database::connection();
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM reviews WHERE product_id = :id');
+        $stmt->execute(['id' => $productId]);
+        $this->assertSame(0, (int) $stmt->fetchColumn());
+    }
+
+    public function test_submit_review_requires_csrf_token(): void
+    {
+        $this->seedProduct(null, 'traditional-handmade-trays');
+        Csrf::token();
+
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/produit/traditional-handmade-trays/avis', [], [
+            'name' => 'Grace Customer',
+            'rating' => '4',
+            'review' => 'Lovely tray.',
             'csrf_token' => 'wrong-token',
         ]));
 

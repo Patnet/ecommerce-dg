@@ -143,6 +143,8 @@ return [
     'product.full_name_placeholder' => 'Full Name',
     'product.email_placeholder' => 'Email',
     'product.save_info_label' => 'Save my name, email & website in this browser for the next time I comment.',
+    'product.your_rating' => 'Your rating',
+    'product.review_error' => 'Please fill in your name, your review and a rating before submitting.',
     'product.you_may_also_like' => 'You may also like',
     'product.related_products' => 'Related Products',
 ];

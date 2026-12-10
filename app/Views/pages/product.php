@@ -297,26 +297,30 @@ if ($defaultCheckedVariantId === null && $variants !== []) {
                                                 <h3><?= htmlspecialchars(\App\Core\Lang::t('product.add_review_title')) ?></h3>
                                                 <p><?= htmlspecialchars(\App\Core\Lang::t('product.add_review_note')) ?></p>
                                             </div>
-                                            <form id="reviewForm" action="#" method="POST" data-toggle="validator">
+                                            <?php if (($reviewError ?? false)): ?>
+                                            <p class="text-danger"><?= htmlspecialchars(\App\Core\Lang::t('product.review_error')) ?></p>
+                                            <?php endif; ?>
+                                            <form id="reviewForm" method="POST" action="<?= \App\Core\Lang::url('/produit/' . $product['slug'] . '/avis') ?>">
+                                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token()) ?>">
                                                 <div class="row">
+                                                    <div class="form-group col-md-12 mb-4">
+                                                        <label class="form-label"><?= htmlspecialchars(\App\Core\Lang::t('product.your_rating')) ?></label>
+                                                        <div class="review-form-rating">
+                                                            <?php for ($i = 5; $i >= 1; $i--): ?>
+                                                            <input type="radio" id="rating-<?= $i ?>" name="rating" value="<?= $i ?>" <?= $i === 5 ? 'checked' : '' ?>>
+                                                            <label for="rating-<?= $i ?>"><i class="fa-solid fa-star"></i></label>
+                                                            <?php endfor; ?>
+                                                        </div>
+                                                    </div>
+
                                                     <div class="form-group col-md-12 mb-4">
                                                         <input type="text" name="review" class="form-control" id="review" placeholder="<?= htmlspecialchars(\App\Core\Lang::t('product.review_placeholder')) ?>" required>
                                                         <div class="help-block with-errors"></div>
                                                     </div>
 
-                                                    <div class="form-group col-md-6 mb-4">
+                                                    <div class="form-group col-md-12 mb-4">
                                                         <input type="text" name="name" class="form-control" id="name" placeholder="<?= htmlspecialchars(\App\Core\Lang::t('product.full_name_placeholder')) ?>" required>
                                                         <div class="help-block with-errors"></div>
-                                                    </div>
-
-                                                    <div class="form-group col-md-6 mb-4">
-                                                        <input type="email" name ="email" class="form-control" id="email" placeholder="<?= htmlspecialchars(\App\Core\Lang::t('product.email_placeholder')) ?>" required>
-                                                        <div class="help-block with-errors"></div>
-                                                    </div>
-
-                                                    <div class="form-group review-form-note">
-                                                        <input type="checkbox" id="note" name="note">
-                                                        <label for="note" class="form-label"><?= htmlspecialchars(\App\Core\Lang::t('product.save_info_label')) ?></label>
                                                     </div>
 
                                                     <div class="col-md-12">

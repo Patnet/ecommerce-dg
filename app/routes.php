@@ -13,6 +13,7 @@ use App\Models\ProductImage;
 use App\Models\BlogPost;
 use App\Models\Category;
 use App\Models\ProductVariant;
+use App\Models\Review;
 use App\Models\User;
 use App\Models\Wishlist;
 use App\Services\CartService;
@@ -146,6 +147,7 @@ $productPageData = function (Request $request, array $params) {
             ? array_column(Wishlist::forUser((int) $currentUser['id']), 'id')
             : [],
         'cartVariantError' => $request->query('erreur') === 'variant',
+        'reviewError' => $request->query('erreur') === 'avis',
     ];
 };
 
@@ -153,6 +155,44 @@ $registerPage('/produit/{slug}', 'pages/product', [
     'en' => 'Product',
     'fr' => 'Produit',
 ], $productPageData);
+
+$registerReviewPost = function (string $fullPath, string $lang) use ($router, $renderNotFound) {
+    $router->post($fullPath, function (Request $request, array $params) use ($lang, $renderNotFound) {
+        Lang::set($lang);
+
+        if (!Csrf::verify((string) $request->input('csrf_token', ''))) {
+            return Response::html('', 419);
+        }
+
+        $product = Product::findBySlug($params['slug'] ?? '');
+        if ($product === null) {
+            return $renderNotFound($lang);
+        }
+
+        $redirectTo = Lang::url('/produit/' . $product['slug']);
+        $name = trim((string) $request->input('name', ''));
+        $body = trim((string) $request->input('review', ''));
+        $rating = (int) $request->input('rating', 0);
+
+        if ($name === '' || $body === '' || $rating < 1 || $rating > 5) {
+            return Response::redirect($redirectTo . '?erreur=avis');
+        }
+
+        $currentUser = Auth::user();
+        Review::submit(
+            (int) $product['id'],
+            $currentUser !== null ? (int) $currentUser['id'] : null,
+            $name,
+            $rating,
+            $body
+        );
+
+        return Response::redirect($redirectTo);
+    });
+};
+$registerReviewPost('/produit/{slug}/avis', 'en');
+$registerReviewPost('/en/produit/{slug}/avis', 'en');
+$registerReviewPost('/fr/produit/{slug}/avis', 'fr');
 
 // Transitional redirect: keeps every still-static "/produit" link on the
 // site (shop grid, cart teasers, home sections not yet wired to the real
