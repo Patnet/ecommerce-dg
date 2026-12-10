@@ -100,6 +100,8 @@
                                 <li><a href="<?= \App\Core\Lang::url('/a-propos') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.about')) ?></a></li>
                                 <li><a href="<?= \App\Core\Lang::url('/boutique') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.shop')) ?></a></li>
                                 <li><a href="<?= \App\Core\Lang::url('/blog') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.blog')) ?></a></li>
+                                <li><a href="<?= \App\Core\Lang::url('/temoignages') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.testimonials')) ?></a></li>
+                                <li><a href="<?= \App\Core\Lang::url('/faq') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.faq')) ?></a></li>
                                 <li><a href="<?= \App\Core\Lang::url('/contact') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.contact_us')) ?></a></li>
                             </ul>
                         </div>

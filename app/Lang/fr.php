@@ -6,7 +6,7 @@ return [
     'nav.blog' => 'Blog',
     'nav.collection' => 'Collection',
     'nav.my_account' => 'Mon compte',
-    'nav.pages' => 'Pages',
+    'nav.pages' => 'Liens rapides',
     'nav.best_sellers' => 'Meilleures ventes',
     'nav.contact_us' => 'Contact',
     'nav.about' => 'À propos',
@@ -16,6 +16,22 @@ return [
     'nav.privacy' => 'Confidentialité',
     'nav.delivery' => 'Livraison',
     'nav.refund' => 'Retours & remboursements',
+
+    'nav.shop_by_category' => 'Acheter par catégorie',
+    'nav.view_all_products' => 'Voir tous les produits',
+    'nav.special_offer' => 'Offre spéciale',
+    'nav.big_sale' => 'Grande promo',
+    'nav.big_sale_discount' => "Jusqu'à -50%",
+
+    'category.cuisine-table' => 'Cuisine & Table',
+    'category.hygiene-soins' => 'Hygiène & Soins',
+    'category.epicerie' => 'Épicerie',
+    'category.mode' => 'Mode',
+    'category.electronique' => 'Électronique & Plein air',
+    'category.maison-decoration' => 'Maison & Décoration',
+
+    'category.cuisine-table.blurb' => 'Des essentiels du quotidien pour la cuisine et la table.',
+    'category.maison-decoration.blurb' => 'Des pièces pensées pour décorer chaque pièce.',
 
     'lang.switch' => 'EN',
     'lang.switch_label' => 'English',

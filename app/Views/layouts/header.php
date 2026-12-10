@@ -99,80 +99,64 @@
                                         <ul class="dropdown-menu">
                                             <!-- Mega Menu Box Start -->
                                             <li class="mega-menu-box">
+                                                <?php $categories = \App\Models\Category::tree(); ?>
                                                 <div class="mega-menu-links-box">
                                                     <!-- Mega Menu Link Start -->
                                                     <div class="mega-menu-link">
-                                                        <h2>Shop By Collection</h2>
+                                                        <h2><?= htmlspecialchars(\App\Core\Lang::t('nav.shop_by_category')) ?></h2>
                                                         <ul>
-                                                            <li><a href="<?= \App\Core\Lang::url('/boutique') ?>">Handmade Pottery</a></li>
-                                                            <li><a href="<?= \App\Core\Lang::url('/boutique') ?>">Wooden Crafts</a></li>
-                                                            <li><a href="<?= \App\Core\Lang::url('/boutique') ?>">Brass Artifacts</a></li>
-                                                            <li><a href="<?= \App\Core\Lang::url('/boutique') ?>">Home Decor</a></li>
-                                                            <li><a href="<?= \App\Core\Lang::url('/boutique') ?>">Wall Art</a></li>
-                                                            <li><a href="<?= \App\Core\Lang::url('/boutique') ?>">Handmade Bags</a></li>
-                                                        </ul>
-                                                    </div>
-                                                    <!-- Mega Menu Link End -->
-    
-                                                    <!-- Mega Menu Link Start -->
-                                                    <div class="mega-menu-link">
-                                                        <h2>Shop Categories</h2>
-                                                        <ul>
-                                                            <li><a href="<?= \App\Core\Lang::url('/boutique') ?>">Clay Pots</a></li>
-                                                            <li><a href="<?= \App\Core\Lang::url('/boutique') ?>">Ceramic Vases</a></li>
-                                                            <li><a href="<?= \App\Core\Lang::url('/boutique') ?>">Decorative Trays</a></li>
-                                                            <li><a href="<?= \App\Core\Lang::url('/boutique') ?>">Candle Holders</a></li>
-                                                            <li><a href="<?= \App\Core\Lang::url('/boutique') ?>">Woven Baskets</a></li>
-                                                            <li><a href="<?= \App\Core\Lang::url('/boutique') ?>">Gift Collections</a></li>
+                                                            <?php foreach ($categories as $category): ?>
+                                                            <li><a href="<?= \App\Core\Lang::url('/boutique') ?>?categorie=<?= urlencode($category['slug']) ?>"><?= htmlspecialchars(\App\Core\Lang::t('category.' . $category['slug'])) ?></a></li>
+                                                            <?php endforeach; ?>
                                                         </ul>
                                                     </div>
                                                     <!-- Mega Menu Link End -->
                                                 </div>
-    
+
                                                 <!-- Mega Menu Items List Start -->
                                                 <div class="mega-menu-items-list">
                                                     <!-- Mega Menu Item Start -->
                                                     <div class="mega-menu-item">
                                                         <!-- Mega Menu Item Image Start -->
                                                         <div class="mega-menu-item-image">
-                                                            <a href="<?= \App\Core\Lang::url('/boutique') ?>" data-cursor-text="View">
+                                                            <a href="<?= \App\Core\Lang::url('/boutique') ?>?categorie=cuisine-table" data-cursor-text="View">
                                                                 <figure class="image-anime">
                                                                     <img src="/assets/images/mega-menu-item-image-1.jpg" alt="">
                                                                 </figure>
                                                             </a>
                                                         </div>
                                                         <!-- Mega Menu Item Image End -->
-    
+
                                                         <!-- Mega Menu Item Content Start -->
                                                         <div class="mega-menu-item-content">
-                                                            <h2><a href="<?= \App\Core\Lang::url('/boutique') ?>">Rustic Pottery</a></h2>
-                                                            <p>Handcrafted ceramic pieces with natural warmth.</p>
+                                                            <h2><a href="<?= \App\Core\Lang::url('/boutique') ?>?categorie=cuisine-table"><?= htmlspecialchars(\App\Core\Lang::t('category.cuisine-table')) ?></a></h2>
+                                                            <p><?= htmlspecialchars(\App\Core\Lang::t('category.cuisine-table.blurb')) ?></p>
                                                         </div>
                                                         <!-- Mega Menu Item Content End -->
                                                     </div>
                                                     <!-- Mega Menu Item End -->
-    
+
                                                     <!-- Mega Menu Item Start -->
                                                     <div class="mega-menu-item">
                                                         <!-- Mega Menu Item Image Start -->
                                                         <div class="mega-menu-item-image">
-                                                            <a href="<?= \App\Core\Lang::url('/boutique') ?>" data-cursor-text="View">
+                                                            <a href="<?= \App\Core\Lang::url('/boutique') ?>?categorie=maison-decoration" data-cursor-text="View">
                                                                 <figure class="image-anime">
                                                                     <img src="/assets/images/mega-menu-item-image-2.jpg" alt="">
                                                                 </figure>
                                                             </a>
                                                         </div>
                                                         <!-- Mega Menu Item Image End -->
-    
+
                                                         <!-- Mega Menu Item Content Start -->
                                                         <div class="mega-menu-item-content">
-                                                            <h2><a href="<?= \App\Core\Lang::url('/boutique') ?>">Artisan Home Decor</a></h2>
-                                                            <p>Elegant handmade decor by artisans for interiors.</p>
+                                                            <h2><a href="<?= \App\Core\Lang::url('/boutique') ?>?categorie=maison-decoration"><?= htmlspecialchars(\App\Core\Lang::t('category.maison-decoration')) ?></a></h2>
+                                                            <p><?= htmlspecialchars(\App\Core\Lang::t('category.maison-decoration.blurb')) ?></p>
                                                         </div>
                                                         <!-- Mega Menu Item Content End -->
                                                     </div>
                                                     <!-- Mega Menu Item End -->
-    
+
                                                     <!-- Mega Menu Item Start -->
                                                     <div class="mega-menu-item big-offer-box">
                                                         <!-- Mega Menu Item Image Start -->
@@ -182,12 +166,12 @@
                                                             </figure>
                                                         </div>
                                                         <!-- Mega Menu Item Image End -->
-    
+
                                                         <!-- Mega Menu Item Content Start -->
                                                         <div class="mega-menu-item-content">
-                                                            <span>-Special Offer-</span>
-                                                            <h2>Big Sale</h2>
-                                                            <h3>50% Off</h3>
+                                                            <span>-<?= htmlspecialchars(\App\Core\Lang::t('nav.special_offer')) ?>-</span>
+                                                            <h2><?= htmlspecialchars(\App\Core\Lang::t('nav.big_sale')) ?></h2>
+                                                            <h3><?= htmlspecialchars(\App\Core\Lang::t('nav.big_sale_discount')) ?></h3>
                                                         </div>
                                                         <!-- Mega Menu Item Content End -->
                                                     </div>
@@ -199,38 +183,9 @@
                                         </ul>
                                         <!-- Dropdown Menu End -->
                                     </li>
-                                    <li class="nav-item"><a class="nav-link" href="<?= \App\Core\Lang::url('/blog') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.blog')) ?></a></li>
-                                    <li class="nav-item submenu"><a class="nav-link" href="#"><?= htmlspecialchars(\App\Core\Lang::t('nav.collection')) ?></a>
-                                        <ul>
-                                            <li class="nav-item"><a class="nav-link" href="<?= \App\Core\Lang::url('/boutique') ?>">Handmade Pottery</a></li>
-                                            <li class="nav-item"><a class="nav-link" href="<?= \App\Core\Lang::url('/boutique') ?>">Wooden Crafts</a></li>
-                                            <li class="nav-item"><a class="nav-link" href="<?= \App\Core\Lang::url('/boutique') ?>">Brass Artifacts</a></li>
-                                            <li class="nav-item"><a class="nav-link" href="<?= \App\Core\Lang::url('/boutique') ?>">Home Decor</a></li>
-                                            <li class="nav-item"><a class="nav-link" href="<?= \App\Core\Lang::url('/boutique') ?>">Wall Art</a></li>
-                                            <li class="nav-item"><a class="nav-link" href="<?= \App\Core\Lang::url('/boutique') ?>">Handmade Bags</a></li>
-                                        </ul>
-                                    </li>
-                                    <li class="nav-item submenu"><a class="nav-link" href="#"><?= htmlspecialchars(\App\Core\Lang::t('nav.my_account')) ?></a>
-                                        <ul>
-                                            <li class="nav-item"><a class="nav-link" href="<?= \App\Core\Lang::url('/compte/connexion') ?>">Login / Register</a></li>
-                                            <li class="nav-item"><a class="nav-link" href="<?= \App\Core\Lang::url('/compte/mot-de-passe-oublie') ?>">Forgot Password</a></li>
-                                            <li class="nav-item"><a class="nav-link" href="<?= \App\Core\Lang::url('/compte') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.my_account')) ?></a></li>
-                                            <li class="nav-item"><a class="nav-link" href="<?= \App\Core\Lang::url('/compte/commandes') ?>">My Order</a></li>
-                                            <li class="nav-item"><a class="nav-link" href="<?= \App\Core\Lang::url('/compte/telechargements') ?>">My Download</a></li>
-                                        </ul>
-                                    </li>
-                                    <li class="nav-item submenu"><a class="nav-link" href="#"><?= htmlspecialchars(\App\Core\Lang::t('nav.pages')) ?></a>
-                                        <ul>
-                                            <li class="nav-item"><a class="nav-link" href="<?= \App\Core\Lang::url('/compte/liste-envies') ?>">Wishlist</a></li>
-                                            <li class="nav-item"><a class="nav-link" href="<?= \App\Core\Lang::url('/panier') ?>">Cart</a></li>
-                                            <li class="nav-item"><a class="nav-link" href="<?= \App\Core\Lang::url('/commande') ?>">Checkout</a></li>
-                                            <li class="nav-item"><a class="nav-link" href="<?= \App\Core\Lang::url('/commande/confirmation') ?>">Order Received</a></li>
-                                            <li class="nav-item"><a class="nav-link" href="<?= \App\Core\Lang::url('/a-propos') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.about')) ?></a></li>
-                                            <li class="nav-item"><a class="nav-link" href="<?= \App\Core\Lang::url('/temoignages') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.testimonials')) ?></a></li>
-                                            <li class="nav-item"><a class="nav-link" href="<?= \App\Core\Lang::url('/faq') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.faq')) ?></a></li>
-                                        </ul>
-                                    </li>
                                     <li class="nav-item"><a class="nav-link" href="<?= \App\Core\Lang::url('/boutique') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.best_sellers')) ?></a></li>
+                                    <li class="nav-item"><a class="nav-link" href="<?= \App\Core\Lang::url('/blog') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.blog')) ?></a></li>
+                                    <li class="nav-item"><a class="nav-link" href="<?= \App\Core\Lang::url('/a-propos') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.about')) ?></a></li>
                                     <li class="nav-item"><a class="nav-link" href="<?= \App\Core\Lang::url('/contact') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.contact_us')) ?></a></li>
                                 </ul>
                             </div>

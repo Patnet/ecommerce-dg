@@ -6,7 +6,7 @@ return [
     'nav.blog' => 'Blog',
     'nav.collection' => 'Collection',
     'nav.my_account' => 'My Account',
-    'nav.pages' => 'Pages',
+    'nav.pages' => 'Quick Links',
     'nav.best_sellers' => 'Best Sellers',
     'nav.contact_us' => 'Contact Us',
     'nav.about' => 'About Us',
@@ -16,6 +16,22 @@ return [
     'nav.privacy' => 'Privacy Policy',
     'nav.delivery' => 'Delivery Policy',
     'nav.refund' => 'Refund & Return',
+
+    'nav.shop_by_category' => 'Shop by Category',
+    'nav.view_all_products' => 'View All Products',
+    'nav.special_offer' => 'Special Offer',
+    'nav.big_sale' => 'Big Sale',
+    'nav.big_sale_discount' => 'Up to 50% Off',
+
+    'category.cuisine-table' => 'Kitchen & Dining',
+    'category.hygiene-soins' => 'Health & Beauty',
+    'category.epicerie' => 'Grocery',
+    'category.mode' => 'Fashion',
+    'category.electronique' => 'Electronics & Outdoor',
+    'category.maison-decoration' => 'Home & Decor',
+
+    'category.cuisine-table.blurb' => 'Everyday essentials for the kitchen and table.',
+    'category.maison-decoration.blurb' => 'Thoughtful pieces to decorate every room.',
 
     'lang.switch' => 'FR',
     'lang.switch_label' => 'Français',
