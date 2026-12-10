@@ -645,9 +645,11 @@ a:focus{
 
 .lang-flag{
 	display: inline-flex;
-	border-radius: 2px;
-	opacity: 0.45;
-	transition: opacity 0.3s ease, box-shadow 0.3s ease;
+	position: relative;
+	opacity: 0.5;
+	transform: scale(0.85);
+	z-index: 1;
+	transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
 .lang-flag img{
@@ -660,7 +662,8 @@ a:focus{
 .lang-flag.active,
 .lang-flag:hover{
 	opacity: 1;
-	box-shadow: 0 0 0 2px var(--accent-color);
+	transform: scale(1);
+	z-index: 2;
 }
 
 .header-action-details .modal{
