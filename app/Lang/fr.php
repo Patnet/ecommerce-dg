@@ -48,6 +48,8 @@ return [
     'footer.legal' => 'Mentions légales',
     'footer.track_order' => 'Suivre ma commande',
     'footer.copyright' => 'Copyright © %d The Grace Collections by D&G. Tous droits réservés.',
+    'footer.newsletter_placeholder' => 'Votre adresse e-mail',
+    'footer.newsletter_submit' => "S'abonner",
 
     'home.hero_tagline_1' => 'Des essentiels pour une vie élégante',
     'home.hero_tagline_2' => 'Sélectionné avec soin, pensé pour vous',

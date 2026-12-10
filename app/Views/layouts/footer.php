@@ -75,6 +75,17 @@
                         </div>
                         <!-- About Footer Content End -->
 
+                        <!-- Footer Newsletter Form Start -->
+                        <div class="footer-newsletter-form">
+                            <form id="newslettersForm" action="#" method="POST">
+                                <div class="form-group">
+                                    <input type="email" name="mail" class="form-control" id="mail" placeholder="<?= htmlspecialchars(\App\Core\Lang::t('footer.newsletter_placeholder')) ?>" required>
+                                    <button type="submit" class="btn-default btn-highlighted btn-accent"><?= htmlspecialchars(\App\Core\Lang::t('footer.newsletter_submit')) ?></button>
+                                </div>
+                            </form>
+                        </div>
+                        <!-- Footer Newsletter Form End -->
+
                         <!-- Footer Socials Links Start -->
                         <div class="footer-social-links">
                             <ul>
@@ -96,10 +107,6 @@
                         <div class="footer-links">
                             <h2><?= htmlspecialchars(\App\Core\Lang::t('nav.pages')) ?></h2>
                             <ul>
-                                <li><a href="<?= \App\Core\Lang::url('/') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.home')) ?></a></li>
-                                <li><a href="<?= \App\Core\Lang::url('/a-propos') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.about')) ?></a></li>
-                                <li><a href="<?= \App\Core\Lang::url('/boutique') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.shop')) ?></a></li>
-                                <li><a href="<?= \App\Core\Lang::url('/blog') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.blog')) ?></a></li>
                                 <li><a href="<?= \App\Core\Lang::url('/temoignages') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.testimonials')) ?></a></li>
                                 <li><a href="<?= \App\Core\Lang::url('/faq') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.faq')) ?></a></li>
                                 <li><a href="<?= \App\Core\Lang::url('/contact') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.contact_us')) ?></a></li>
@@ -146,17 +153,6 @@
                 <div class="col-lg-12">
                     <!-- Footer Body Start -->
                     <div class="footer-body">
-                        <!-- Footer Newsletter Form Start -->
-                        <div class="footer-newsletter-form">
-                            <form id="newslettersForm" action="#" method="POST">
-                                <div class="form-group">
-                                    <input type="email" name="mail" class="form-control" id="mail" placeholder="Enter Your Email" required>
-                                    <button type="submit" class="btn-default btn-highlighted btn-accent">Subscribe Now</button>
-                                </div>
-                            </form>
-                        </div>
-                        <!-- Footer Newsletter Form End -->
-
                         <!-- Footer Payment Options Start -->
                         <div class="footer-payment-options">
                             <ul>
