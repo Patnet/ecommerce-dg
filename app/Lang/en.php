@@ -16,6 +16,7 @@ return [
     'nav.privacy' => 'Privacy Policy',
     'nav.delivery' => 'Delivery Policy',
     'nav.refund' => 'Refund & Return',
+    'nav.logout' => 'Logout',
 
     'nav.shop_by_category' => 'Shop by Category',
     'nav.view_all_products' => 'View All Products',
@@ -66,6 +67,9 @@ return [
 
     'auth.invalid_credentials' => 'Incorrect email or password.',
     'auth.email_already_used' => 'An account already exists with this email.',
+    'auth.welcome_back' => 'Welcome back!',
+    'auth.account_created' => 'Account created — welcome!',
+    'auth.logged_out' => 'You have been logged out.',
 
     'home.brand_story_1' => 'The Grace Collections by D&G is a modern lifestyle brand offering thoughtfully curated products across home essentials, fashion, kitchenware, and food items. We believe everyday living should feel elegant, comfortable, and inspiring.',
     'home.brand_story_2' => 'Our collections are carefully selected to combine style, functionality, and affordability, helping customers create beautiful homes, express personal style, and enjoy quality everyday essentials all in one place.',
@@ -109,6 +113,10 @@ return [
     'wishlist.empty' => 'Your wishlist is empty. Browse the shop and tap the heart icon on any product to save it here.',
     'wishlist.back_to_shop' => 'Back to Shop',
     'wishlist.remove' => 'Remove from wishlist',
+    'wishlist.added_toast' => 'Added to your wishlist.',
+    'wishlist.removed_toast' => 'Removed from your wishlist.',
+    'wishlist.add_tooltip' => 'Add to wishlist',
+    'wishlist.remove_tooltip' => 'Remove from wishlist',
 
     'blog.read_more' => 'Read More',
     'blog.by' => 'By',
@@ -147,4 +155,8 @@ return [
     'product.review_error' => 'Please fill in your name, your review and a rating before submitting.',
     'product.you_may_also_like' => 'You may also like',
     'product.related_products' => 'Related Products',
+    'product.added_to_cart_toast' => 'Added to your cart.',
+    'product.review_submitted_toast' => 'Thank you — your review has been submitted and is awaiting approval.',
+    'product.quick_view_tooltip' => 'Quick view',
+    'product.view_product_tooltip' => 'View product',
 ];

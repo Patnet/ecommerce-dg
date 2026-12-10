@@ -9,7 +9,12 @@
                             <li><a href="/compte/adresses"><img src="/assets/images/icon-location-primary.svg" alt="">Addresses</a></li>
                             <li><a href="/compte/details"><img src="/assets/images/icon-user-primary.svg" alt="">Account details</a></li>
                             <li><a href="/compte/liste-envies"><img src="/assets/images/icon-wishlist-primary.svg" alt="">Wishlist</a></li>
-                            <li><a href="/compte/deconnexion"><img src="/assets/images/icon-logout-primary.svg" alt="">Logout</a></li>
+                            <li>
+                                <form method="post" action="<?= \App\Core\Lang::url('/compte/deconnexion') ?>" class="account-sidebar-logout-form">
+                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token()) ?>">
+                                    <button type="submit"><img src="/assets/images/icon-logout-primary.svg" alt=""><?= htmlspecialchars(\App\Core\Lang::t('nav.logout')) ?></button>
+                                </form>
+                            </li>
                         </ul>
                     </div>
                     <!-- My Account Sidebar Item End -->

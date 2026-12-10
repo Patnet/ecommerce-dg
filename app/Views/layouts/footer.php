@@ -232,3 +232,8 @@
         }, true);
     })();
     </script>
+
+    <?php $flash = \App\Core\Flash::consume(); ?>
+    <?php if ($flash !== null): ?>
+    <script>window.__flash = <?= json_encode($flash, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;</script>
+    <?php endif; ?>

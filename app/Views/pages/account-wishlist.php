@@ -85,12 +85,12 @@
                                         <p><?= htmlspecialchars(\App\Core\Lang::t($inStock ? 'wishlist.in_stock' : 'wishlist.out_of_stock')) ?></p>
                                     </div>
                                     <div class="wishlist-item-action">
-                                        <form method="post" action="<?= \App\Core\Lang::url('/compte/liste-envies/basculer') ?>">
-                                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token()) ?>">
-                                            <input type="hidden" name="product_id" value="<?= (int) $item['id'] ?>">
-                                            <input type="hidden" name="redirect" value="<?= htmlspecialchars(\App\Core\Lang::url('/compte/liste-envies')) ?>">
-                                            <button type="submit" aria-label="<?= htmlspecialchars(\App\Core\Lang::t('wishlist.remove')) ?>"><i class="fa-regular fa-trash-can"></i></button>
-                                        </form>
+                                        <?= tooltip(\App\Core\Lang::t('wishlist.remove_tooltip'), '<form method="post" action="' . \App\Core\Lang::url('/compte/liste-envies/basculer') . '">
+                                            <input type="hidden" name="csrf_token" value="' . htmlspecialchars(\App\Core\Csrf::token()) . '">
+                                            <input type="hidden" name="product_id" value="' . (int) $item['id'] . '">
+                                            <input type="hidden" name="redirect" value="' . htmlspecialchars(\App\Core\Lang::url('/compte/liste-envies')) . '">
+                                            <button type="submit" aria-label="' . htmlspecialchars(\App\Core\Lang::t('wishlist.remove')) . '"><i class="fa-regular fa-trash-can"></i></button>
+                                        </form>') ?>
                                     </div>
                                 </div>
                             </div>

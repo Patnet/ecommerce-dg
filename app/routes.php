@@ -2,6 +2,7 @@
 
 use App\Core\Auth;
 use App\Core\Csrf;
+use App\Core\Flash;
 use App\Core\Lang;
 use App\Core\Request;
 use App\Core\Response;
@@ -146,8 +147,6 @@ $productPageData = function (Request $request, array $params) {
         'wishlistedProductIds' => $currentUser !== null
             ? array_column(Wishlist::forUser((int) $currentUser['id']), 'id')
             : [],
-        'cartVariantError' => $request->query('erreur') === 'variant',
-        'reviewError' => $request->query('erreur') === 'avis',
     ];
 };
 
@@ -175,7 +174,9 @@ $registerReviewPost = function (string $fullPath, string $lang) use ($router, $r
         $rating = (int) $request->input('rating', 0);
 
         if ($name === '' || $body === '' || $rating < 1 || $rating > 5) {
-            return Response::redirect($redirectTo . '?erreur=avis');
+            Flash::error(Lang::t('product.review_error'));
+
+            return Response::redirect($redirectTo);
         }
 
         $currentUser = Auth::user();
@@ -186,6 +187,8 @@ $registerReviewPost = function (string $fullPath, string $lang) use ($router, $r
             $rating,
             $body
         );
+
+        Flash::success(Lang::t('product.review_submitted_toast'));
 
         return Response::redirect($redirectTo);
     });
@@ -235,10 +238,12 @@ $registerAddToCartPost = function (string $fullPath, string $lang) use ($router)
         try {
             CartService::addItem($productId, $variantId, $qty);
         } catch (\InvalidArgumentException $e) {
-            $separator = str_contains($redirectTo, '?') ? '&' : '?';
+            Flash::error(Lang::t('product.variant_required'));
 
-            return Response::redirect($redirectTo . $separator . 'erreur=variant');
+            return Response::redirect($redirectTo);
         }
+
+        Flash::success(Lang::t('product.added_to_cart_toast'));
 
         return Response::redirect($redirectTo);
     });
@@ -281,6 +286,8 @@ $registerLoginPost = function (string $fullPath, string $lang) use ($router) {
         $returnTo = $request->input('return_to');
 
         if (Auth::attempt((string) $request->input('email', ''), (string) $request->input('password', ''))) {
+            Flash::success(Lang::t('auth.welcome_back'));
+
             return Response::redirect(Auth::safeRedirectTarget($returnTo, Lang::url('/compte')));
         }
 
@@ -332,6 +339,7 @@ $registerRegisterPost = function (string $fullPath, string $lang) use ($router) 
             (string) $request->input('last_name', '')
         );
         Auth::loginAs($userId);
+        Flash::success(Lang::t('auth.account_created'));
 
         return Response::redirect(Auth::safeRedirectTarget($returnTo, Lang::url('/compte')));
     });
@@ -340,6 +348,25 @@ $registerRegisterPost = function (string $fullPath, string $lang) use ($router) 
 $registerRegisterPost('/compte/inscription', 'en');
 $registerRegisterPost('/en/compte/inscription', 'en');
 $registerRegisterPost('/fr/compte/inscription', 'fr');
+
+$registerLogoutPost = function (string $fullPath, string $lang) use ($router) {
+    $router->post($fullPath, function (Request $request) use ($lang) {
+        Lang::set($lang);
+
+        if (!Csrf::verify((string) $request->input('csrf_token', ''))) {
+            return Response::html('', 419);
+        }
+
+        Auth::logout();
+        Flash::success(Lang::t('auth.logged_out'));
+
+        return Response::redirect(Lang::url('/'));
+    });
+};
+
+$registerLogoutPost('/compte/deconnexion', 'en');
+$registerLogoutPost('/en/compte/deconnexion', 'en');
+$registerLogoutPost('/fr/compte/deconnexion', 'fr');
 
 $registerPage('/compte/mot-de-passe-oublie', 'pages/forgot-password', [
     'en' => 'Forgot Password',
@@ -396,8 +423,10 @@ $registerWishlistTogglePost = function (string $fullPath, string $lang) use ($ro
 
         if (Wishlist::contains($userId, $productId)) {
             Wishlist::remove($userId, $productId);
+            Flash::success(Lang::t('wishlist.removed_toast'));
         } else {
             Wishlist::add($userId, $productId);
+            Flash::success(Lang::t('wishlist.added_toast'));
         }
 
         return Response::redirect($redirectTo);

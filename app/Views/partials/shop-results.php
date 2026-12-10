@@ -64,17 +64,21 @@ $buildUrl = function (array $overrides) use ($selectedCategorySlug, $sort) {
                     </a>
                 </div>
                 <div class="product-item-action">
+                    <?php
+                        $isWishlisted = in_array($product['id'], $wishlistedProductIds, true);
+                        $wishlistTooltipLabel = \App\Core\Lang::t($isWishlisted ? 'wishlist.remove_tooltip' : 'wishlist.add_tooltip');
+                    ?>
                     <ul>
                         <li>
-                            <form method="post" action="<?= \App\Core\Lang::url('/compte/liste-envies/basculer') ?>">
-                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token()) ?>">
-                                <input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
-                                <input type="hidden" name="redirect" value="<?= htmlspecialchars(\App\Core\Lang::url('/boutique')) ?>">
-                                <button type="submit" class="<?= in_array($product['id'], $wishlistedProductIds, true) ? 'active' : '' ?>"><img src="/assets/images/icon-wishlist-primary.svg" alt=""></button>
-                            </form>
+                            <?= tooltip($wishlistTooltipLabel, '<form method="post" action="' . \App\Core\Lang::url('/compte/liste-envies/basculer') . '">
+                                <input type="hidden" name="csrf_token" value="' . htmlspecialchars(\App\Core\Csrf::token()) . '">
+                                <input type="hidden" name="product_id" value="' . (int) $product['id'] . '">
+                                <input type="hidden" name="redirect" value="' . htmlspecialchars(\App\Core\Lang::url('/boutique')) . '">
+                                <button type="submit" class="' . ($isWishlisted ? 'active' : '') . '"><img src="/assets/images/icon-wishlist-primary.svg" alt=""></button>
+                            </form>') ?>
                         </li>
-                        <li><a href="<?= $productUrl ?>"><img src="/assets/images/icon-preview-primary.svg" alt=""></a></li>
-                        <li><a href="<?= $productUrl ?>"><img src="/assets/images/icon-cart-primary.svg" alt=""></a></li>
+                        <li><?= tooltip(\App\Core\Lang::t('product.quick_view_tooltip'), '<a href="' . $productUrl . '"><img src="/assets/images/icon-preview-primary.svg" alt=""></a>') ?></li>
+                        <li><?= tooltip(\App\Core\Lang::t('product.view_product_tooltip'), '<a href="' . $productUrl . '"><img src="/assets/images/icon-cart-primary.svg" alt=""></a>') ?></li>
                     </ul>
                 </div>
             </div>

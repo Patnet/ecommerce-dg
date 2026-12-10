@@ -148,9 +148,6 @@ if ($defaultCheckedVariantId === null && $variants !== []) {
                                 <?php endforeach; ?>
 
                                 <!-- Product Single Content Body Start -->
-                                <?php if (($cartVariantError ?? false)): ?>
-                                <p class="text-danger"><?= htmlspecialchars(\App\Core\Lang::t('product.variant_required')) ?></p>
-                                <?php endif; ?>
                                 <div class="product-single-content-body wow fadeInUp" data-wow-delay="0.4s">
                                     <form id="add-to-cart-form" method="post" action="<?= \App\Core\Lang::url('/panier/ajouter') ?>">
                                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token()) ?>">
@@ -167,13 +164,17 @@ if ($defaultCheckedVariantId === null && $variants !== []) {
                                     </form>
                                     <div class="product-single-action">
                                         <ul>
+                                            <?php
+                                                $isWishlisted = in_array($product['id'], $wishlistedProductIds, true);
+                                                $wishlistTooltipLabel = \App\Core\Lang::t($isWishlisted ? 'wishlist.remove_tooltip' : 'wishlist.add_tooltip');
+                                            ?>
                                             <li>
-                                                <form method="post" action="<?= \App\Core\Lang::url('/compte/liste-envies/basculer') ?>">
-                                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token()) ?>">
-                                                    <input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
-                                                    <input type="hidden" name="redirect" value="<?= htmlspecialchars(\App\Core\Lang::url('/produit/' . $product['slug'])) ?>">
-                                                    <button type="submit" class="<?= in_array($product['id'], $wishlistedProductIds, true) ? 'active' : '' ?>"><img src="/assets/images/icon-wishlist-primary.svg" alt=""></button>
-                                                </form>
+                                                <?= tooltip($wishlistTooltipLabel, '<form method="post" action="' . \App\Core\Lang::url('/compte/liste-envies/basculer') . '">
+                                                    <input type="hidden" name="csrf_token" value="' . htmlspecialchars(\App\Core\Csrf::token()) . '">
+                                                    <input type="hidden" name="product_id" value="' . (int) $product['id'] . '">
+                                                    <input type="hidden" name="redirect" value="' . htmlspecialchars(\App\Core\Lang::url('/produit/' . $product['slug'])) . '">
+                                                    <button type="submit" class="' . ($isWishlisted ? 'active' : '') . '"><img src="/assets/images/icon-wishlist-primary.svg" alt=""></button>
+                                                </form>') ?>
                                             </li>
                                             <li><a href="#"><img src="/assets/images/icon-compare-primary.svg" alt=""></a></li>
                                         </ul>
@@ -297,9 +298,6 @@ if ($defaultCheckedVariantId === null && $variants !== []) {
                                                 <h3><?= htmlspecialchars(\App\Core\Lang::t('product.add_review_title')) ?></h3>
                                                 <p><?= htmlspecialchars(\App\Core\Lang::t('product.add_review_note')) ?></p>
                                             </div>
-                                            <?php if (($reviewError ?? false)): ?>
-                                            <p class="text-danger"><?= htmlspecialchars(\App\Core\Lang::t('product.review_error')) ?></p>
-                                            <?php endif; ?>
                                             <form id="reviewForm" method="POST" action="<?= \App\Core\Lang::url('/produit/' . $product['slug'] . '/avis') ?>">
                                                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token()) ?>">
                                                 <div class="row">
@@ -384,17 +382,22 @@ if ($defaultCheckedVariantId === null && $variants !== []) {
                                     </a>
                                 </div>
                                 <div class="product-item-action">
+                                    <?php
+                                        $relatedIsWishlisted = in_array($related['id'], $wishlistedProductIds, true);
+                                        $relatedWishlistTooltipLabel = \App\Core\Lang::t($relatedIsWishlisted ? 'wishlist.remove_tooltip' : 'wishlist.add_tooltip');
+                                        $relatedUrl = \App\Core\Lang::url('/produit/' . $related['slug']);
+                                    ?>
                                     <ul>
                                         <li>
-                                            <form method="post" action="<?= \App\Core\Lang::url('/compte/liste-envies/basculer') ?>">
-                                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token()) ?>">
-                                                <input type="hidden" name="product_id" value="<?= (int) $related['id'] ?>">
-                                                <input type="hidden" name="redirect" value="<?= htmlspecialchars(\App\Core\Lang::url('/produit/' . $product['slug'])) ?>">
-                                                <button type="submit" class="<?= in_array($related['id'], $wishlistedProductIds, true) ? 'active' : '' ?>"><img src="/assets/images/icon-wishlist-primary.svg" alt=""></button>
-                                            </form>
+                                            <?= tooltip($relatedWishlistTooltipLabel, '<form method="post" action="' . \App\Core\Lang::url('/compte/liste-envies/basculer') . '">
+                                                <input type="hidden" name="csrf_token" value="' . htmlspecialchars(\App\Core\Csrf::token()) . '">
+                                                <input type="hidden" name="product_id" value="' . (int) $related['id'] . '">
+                                                <input type="hidden" name="redirect" value="' . htmlspecialchars(\App\Core\Lang::url('/produit/' . $product['slug'])) . '">
+                                                <button type="submit" class="' . ($relatedIsWishlisted ? 'active' : '') . '"><img src="/assets/images/icon-wishlist-primary.svg" alt=""></button>
+                                            </form>') ?>
                                         </li>
-                                        <li><a href="<?= \App\Core\Lang::url('/produit/' . $related['slug']) ?>"><img src="/assets/images/icon-preview-primary.svg" alt=""></a></li>
-                                        <li><a href="<?= \App\Core\Lang::url('/produit/' . $related['slug']) ?>"><img src="/assets/images/icon-cart-primary.svg" alt=""></a></li>
+                                        <li><?= tooltip(\App\Core\Lang::t('product.quick_view_tooltip'), '<a href="' . $relatedUrl . '"><img src="/assets/images/icon-preview-primary.svg" alt=""></a>') ?></li>
+                                        <li><?= tooltip(\App\Core\Lang::t('product.view_product_tooltip'), '<a href="' . $relatedUrl . '"><img src="/assets/images/icon-cart-primary.svg" alt=""></a>') ?></li>
                                     </ul>
                                 </div>
                             </div>

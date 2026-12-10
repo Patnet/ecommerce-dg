@@ -60,3 +60,10 @@ if (!function_exists('config')) {
         return $value;
     }
 }
+
+if (!function_exists('tooltip')) {
+    function tooltip(string $label, string $html): string
+    {
+        return '<span class="tooltip">' . $html . '<span role="tooltip">' . htmlspecialchars($label) . '</span></span>';
+    }
+}

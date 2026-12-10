@@ -1,6 +1,7 @@
 <?php
 
 use App\Core\Csrf;
+use App\Core\Flash;
 use App\Core\Request;
 use App\Core\Router;
 use App\Core\Auth;
@@ -37,6 +38,7 @@ class RoutesTest extends TestCase
 
         $this->assertSame(302, $response->status());
         $this->assertSame('/commande', $response->header('Location'));
+        $this->assertSame(['type' => 'success', 'message' => 'Welcome back!'], Flash::consume());
     }
 
     public function test_post_login_redirects_to_account_by_default(): void
@@ -118,6 +120,7 @@ class RoutesTest extends TestCase
         $this->assertSame(302, $response->status());
         $this->assertSame('/commande', $response->header('Location'));
         $this->assertNotNull(User::findByEmail('new-user@example.test'));
+        $this->assertSame(['type' => 'success', 'message' => 'Account created — welcome!'], Flash::consume());
     }
 
     public function test_product_detail_page_renders_real_product(): void
@@ -282,6 +285,7 @@ class RoutesTest extends TestCase
         $this->assertSame(302, $addResponse->status());
         $this->assertSame('/produit/traditional-handmade-trays', $addResponse->header('Location'));
         $this->assertTrue(Wishlist::contains($userId, $productId));
+        $this->assertSame(['type' => 'success', 'message' => 'Added to your wishlist.'], Flash::consume());
 
         $removeResponse = $this->router()->dispatch(Request::fromArray('POST', '/compte/liste-envies/basculer', [], [
             'product_id' => (string) $productId,
@@ -290,6 +294,7 @@ class RoutesTest extends TestCase
         ]));
         $this->assertSame(302, $removeResponse->status());
         $this->assertFalse(Wishlist::contains($userId, $productId));
+        $this->assertSame(['type' => 'success', 'message' => 'Removed from your wishlist.'], Flash::consume());
     }
 
     public function test_add_to_cart_adds_a_simple_product_and_redirects_to_cart(): void
@@ -308,6 +313,7 @@ class RoutesTest extends TestCase
         $items = CartService::items();
         $this->assertCount(1, $items);
         $this->assertSame(2, $items[0]['quantity']);
+        $this->assertSame(['type' => 'success', 'message' => 'Added to your cart.'], Flash::consume());
     }
 
     public function test_add_to_cart_respects_the_chosen_variant(): void
@@ -343,8 +349,12 @@ class RoutesTest extends TestCase
         ]));
 
         $this->assertSame(302, $response->status());
-        $this->assertSame('/produit/traditional-handmade-trays?erreur=variant', $response->header('Location'));
+        $this->assertSame('/produit/traditional-handmade-trays', $response->header('Location'));
         $this->assertCount(0, CartService::items());
+        $this->assertSame(
+            ['type' => 'error', 'message' => 'Please choose an option before adding this product to your cart.'],
+            Flash::consume()
+        );
     }
 
     public function test_add_to_cart_requires_csrf_token(): void
@@ -386,6 +396,10 @@ class RoutesTest extends TestCase
         $this->assertSame('Grace Customer', $review['author_name']);
         $this->assertSame(4, (int) $review['rating']);
         $this->assertCount(0, Review::approvedForProduct($productId));
+        $this->assertSame(
+            ['type' => 'success', 'message' => 'Thank you — your review has been submitted and is awaiting approval.'],
+            Flash::consume()
+        );
     }
 
     public function test_submit_review_rejects_missing_fields_without_creating_a_row(): void
@@ -401,12 +415,16 @@ class RoutesTest extends TestCase
         ]));
 
         $this->assertSame(302, $response->status());
-        $this->assertSame('/en/produit/traditional-handmade-trays?erreur=avis', $response->header('Location'));
+        $this->assertSame('/en/produit/traditional-handmade-trays', $response->header('Location'));
 
         $pdo = \App\Core\Database::connection();
         $stmt = $pdo->prepare('SELECT COUNT(*) FROM reviews WHERE product_id = :id');
         $stmt->execute(['id' => $productId]);
         $this->assertSame(0, (int) $stmt->fetchColumn());
+        $this->assertSame(
+            ['type' => 'error', 'message' => 'Please fill in your name, your review and a rating before submitting.'],
+            Flash::consume()
+        );
     }
 
     public function test_submit_review_requires_csrf_token(): void
@@ -422,5 +440,21 @@ class RoutesTest extends TestCase
         ]));
 
         $this->assertSame(419, $response->status());
+    }
+
+    public function test_logout_logs_the_user_out_and_redirects_home(): void
+    {
+        $userId = User::create('logout-test@example.test', 'pw', 'L', 'T');
+        Auth::loginAs($userId);
+        $token = Csrf::token();
+
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/compte/deconnexion', [], [
+            'csrf_token' => $token,
+        ]));
+
+        $this->assertSame(302, $response->status());
+        $this->assertSame('/en', $response->header('Location'));
+        $this->assertFalse(Auth::check());
+        $this->assertSame(['type' => 'success', 'message' => 'You have been logged out.'], Flash::consume());
     }
 }

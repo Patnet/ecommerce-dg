@@ -375,3 +375,51 @@
 
 
 })(jQuery);
+
+/* Site-wide toast notifications */
+(function () {
+	function showToast(message, type) {
+		type = type === 'error' ? 'error' : 'success';
+
+		var toast = document.createElement('div');
+		toast.className = 'site-toast';
+		toast.setAttribute('data-type', type);
+
+		var status = document.createElement('div');
+		status.setAttribute('role', type === 'error' ? 'alert' : 'status');
+
+		var icon = document.createElement('i');
+		icon.className = 'fa-solid ' + (type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check');
+		status.appendChild(icon);
+
+		var text = document.createElement('span');
+		text.textContent = message;
+		status.appendChild(text);
+
+		var closeBtn = document.createElement('button');
+		closeBtn.type = 'button';
+		closeBtn.setAttribute('aria-label', 'Close');
+		closeBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+
+		toast.appendChild(status);
+		toast.appendChild(closeBtn);
+		document.body.appendChild(toast);
+
+		var timeout = window.setTimeout(remove, type === 'error' ? 9000 : 6000);
+
+		function remove() {
+			window.clearTimeout(timeout);
+			toast.remove();
+		}
+
+		closeBtn.addEventListener('click', remove);
+	}
+
+	window.showToast = showToast;
+
+	document.addEventListener('DOMContentLoaded', function () {
+		if (window.__flash && window.__flash.message) {
+			showToast(window.__flash.message, window.__flash.type);
+		}
+	});
+})();

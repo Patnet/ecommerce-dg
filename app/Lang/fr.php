@@ -16,6 +16,7 @@ return [
     'nav.privacy' => 'Confidentialité',
     'nav.delivery' => 'Livraison',
     'nav.refund' => 'Retours & remboursements',
+    'nav.logout' => 'Déconnexion',
 
     'nav.shop_by_category' => 'Acheter par catégorie',
     'nav.view_all_products' => 'Voir tous les produits',
@@ -66,6 +67,9 @@ return [
 
     'auth.invalid_credentials' => 'Email ou mot de passe incorrect.',
     'auth.email_already_used' => 'Un compte existe déjà avec cet email.',
+    'auth.welcome_back' => 'Ravis de vous revoir !',
+    'auth.account_created' => 'Compte créé — bienvenue !',
+    'auth.logged_out' => 'Vous avez été déconnecté.',
 
     'home.brand_story_1' => 'The Grace Collections by D&G est une marque lifestyle moderne proposant une sélection pensée avec soin d\'essentiels pour la maison, de mode, d\'ustensiles de cuisine et de produits alimentaires. Nous croyons que le quotidien mérite d\'être élégant, confortable et inspirant.',
     'home.brand_story_2' => 'Nos collections sont choisies avec soin pour allier style, fonctionnalité et prix accessibles, afin d\'aider nos clients à créer de beaux intérieurs, exprimer leur style personnel et profiter d\'essentiels du quotidien de qualité, le tout au même endroit.',
@@ -109,6 +113,10 @@ return [
     'wishlist.empty' => 'Votre liste d\'envies est vide. Parcourez la boutique et cliquez sur le cœur d\'un produit pour l\'ajouter ici.',
     'wishlist.back_to_shop' => 'Retour à la boutique',
     'wishlist.remove' => 'Retirer de la liste d\'envies',
+    'wishlist.added_toast' => 'Ajouté à votre liste d\'envies.',
+    'wishlist.removed_toast' => 'Retiré de votre liste d\'envies.',
+    'wishlist.add_tooltip' => 'Ajouter à la liste d\'envies',
+    'wishlist.remove_tooltip' => 'Retirer de la liste d\'envies',
 
     'blog.read_more' => 'Lire la suite',
     'blog.by' => 'Par',
@@ -147,4 +155,8 @@ return [
     'product.review_error' => 'Veuillez renseigner votre nom, votre avis et une note avant de valider.',
     'product.you_may_also_like' => 'Vous pourriez aussi aimer',
     'product.related_products' => 'Produits similaires',
+    'product.added_to_cart_toast' => 'Ajouté à votre panier.',
+    'product.review_submitted_toast' => 'Merci — votre avis a été envoyé et est en attente de validation.',
+    'product.quick_view_tooltip' => 'Aperçu rapide',
+    'product.view_product_tooltip' => 'Voir le produit',
 ];
