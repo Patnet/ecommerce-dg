@@ -40,7 +40,7 @@
                             <!-- Contact Us Image Start -->
                             <div class="contact-us-image">
                                 <figure class="image-anime">
-                                    <img src="/assets/images/banner.avif" alt="The Grace Collections by D&amp;G">
+                                    <img src="<?= htmlspecialchars(\App\Models\Setting::get('contact_image', '/assets/images/banner.avif')) ?>" alt="The Grace Collections by D&amp;G">
                                 </figure>
                             </div>
                             <!-- Contact Us Image End -->
