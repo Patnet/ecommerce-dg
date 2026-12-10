@@ -2513,23 +2513,23 @@ h2.product-item-title a{
 .footer-benefit-item-list{
 	display: flex;
 	flex-wrap: wrap;
-	gap: 20px 4.167vw;
+	gap: 20px 24px;
 }
 
 .footer-benefit-item{
 	position: relative;
-	width: calc(25% - 3.125vw);
+	flex: 0 1 auto;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 15px;
+	gap: 10px;
 }
 
 .footer-benefit-item::before{
 	content: '';
 	position: absolute;
 	top: 0;
-	right: -2.083vw;
+	right: -12px;
 	background-color: var(--divider-color);
 	width: 1px;
 	height: 100%;
@@ -2542,16 +2542,13 @@ h2.product-item-title a{
 
 .footer-benefit-item .icon-box img{
 	width: 100%;
-	max-width: 50px;
-}
-
-.footer-benefit-item-content{
-	width: calc(100% - 65px);
+	max-width: 40px;
 }
 
 .footer-benefit-item-content h2{
-	font-size: 18px;
+	font-size: 16px;
 	line-height: normal;
+	white-space: nowrap;
 }
 
 .footer-benefit-item-content h2 a{
