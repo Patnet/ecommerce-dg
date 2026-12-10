@@ -15,7 +15,7 @@
                     <!-- Topbar Social List Start -->
                     <div class="topbar-info-list">
                         <ul>
-                            <li><a href="tel:+447466548996"><img src="/assets/images/icon-phone-primary.svg" alt="">07466 548996</a></li>
+                            <li><a href="tel:<?= htmlspecialchars(\App\Models\Setting::get('contact_phone_tel', '+447466548996')) ?>"><img src="/assets/images/icon-phone-primary.svg" alt=""><?= htmlspecialchars(\App\Models\Setting::get('contact_phone_display', '07466 548996')) ?></a></li>
                         </ul>
                     </div>
                     <!-- Topbar Social List End --> 

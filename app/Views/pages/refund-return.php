@@ -44,8 +44,9 @@
                         <div class="sidebar-cta-box wow fadeInUp" data-wow-delay="0.2s">
                             <h2 class="sidebar-cta-title">Need some help or want to chat</h2>
                             <ul>
-                                <li><a href="tel:+447466548996"><img src="/assets/images/icon-phone-primary.svg" alt="">07466 548996</a></li>
-                                <li><a href="mailto:thegracecollectionsbydg@gmail.com"><img src="/assets/images/icon-mail-primary.svg" alt="">thegracecollectionsbydg@gmail.com</a></li>
+                                <?php $legalEmail = \App\Models\Setting::get('contact_email', 'thegracecollectionsbydg@gmail.com'); $returnDays = (int) \App\Models\Setting::get('return_policy_days', '14'); ?>
+                                <li><a href="tel:<?= htmlspecialchars(\App\Models\Setting::get('contact_phone_tel', '+447466548996')) ?>"><img src="/assets/images/icon-phone-primary.svg" alt=""><?= htmlspecialchars(\App\Models\Setting::get('contact_phone_display', '07466 548996')) ?></a></li>
+                                <li><a href="mailto:<?= htmlspecialchars($legalEmail) ?>"><img src="/assets/images/icon-mail-primary.svg" alt=""><?= htmlspecialchars($legalEmail) ?></a></li>
                             </ul>
                         </div>
                         <!-- Sidebar CTA Box End -->
@@ -59,14 +60,14 @@
                         <!-- Privacy Policy Entry Header Start -->
                         <div class="privacy-policy-entry-header wow fadeInUp">
                             <h3>Return Policy</h3>
-                            <p>We want you to be happy with your purchase from <a href="/">The Grace Collections by D&amp;G</a>. If you are not completely satisfied, you may return eligible items within <span>14 days</span> of delivery for a refund or exchange.</p>
+                            <p>We want you to be happy with your purchase from <a href="/">The Grace Collections by D&amp;G</a>. If you are not completely satisfied, you may return eligible items within <span><?= $returnDays ?> days</span> of delivery for a refund or exchange.</p>
                         </div>
                         <!-- Privacy Policy Entry Header End -->
 
                         <div class="privacy-policy-entry-item" id="refund_1">
                             <div class="section-title">
                                 <h2 class="text-anime-style-3" data-cursor="-opaque">1. Return policy</h2>
-                                <p class="wow fadeInUp">Eligible items may be returned within 14 days of delivery for a refund or exchange, subject to the conditions below.</p>
+                                <p class="wow fadeInUp">Eligible items may be returned within <?= $returnDays ?> days of delivery for a refund or exchange, subject to the conditions below.</p>
                             </div>
                         </div>
 
@@ -102,7 +103,7 @@
 
                             <div class="privacy-policy-entry-item-content-box number-list wow fadeInUp">
                                 <ul>
-                                    <li>Contact our customer support within 14 days of receiving your order</li>
+                                    <li>Contact our customer support within <?= $returnDays ?> days of receiving your order</li>
                                     <li>Provide your order number and reason for return</li>
                                     <li>Once approved, return instructions will be provided</li>
                                 </ul>
@@ -131,8 +132,8 @@
                             <div class="privacy-policy-entry-item-content-box wow fadeInUp" data-wow-delay="0.2s">
                                 <ul class="contact-list-box">
                                     <li>For return and refund queries, contact us:</li>
-                                    <li><b>E-mail:</b> <a href="mailto:thegracecollectionsbydg@gmail.com"> thegracecollectionsbydg@gmail.com</a></li>
-                                    <li><b>Phone:</b> <a href="tel:+447466548996"> 07466 548996</a></li>
+                                    <li><b>E-mail:</b> <a href="mailto:<?= htmlspecialchars($legalEmail) ?>"> <?= htmlspecialchars($legalEmail) ?></a></li>
+                                    <li><b>Phone:</b> <a href="tel:<?= htmlspecialchars(\App\Models\Setting::get('contact_phone_tel', '+447466548996')) ?>"> <?= htmlspecialchars(\App\Models\Setting::get('contact_phone_display', '07466 548996')) ?></a></li>
                                 </ul>
                             </div>
                         </div>

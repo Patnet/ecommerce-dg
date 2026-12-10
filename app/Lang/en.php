@@ -41,7 +41,7 @@ return [
 
     'footer.benefit_1' => 'Safe And Secure Checkout',
     'footer.benefit_2' => 'Premium Quality Guaranteed',
-    'footer.benefit_3' => 'Easy 7 days return policy',
+    'footer.benefit_3' => 'Easy %d days return policy',
     'footer.benefit_4' => 'Enjoy fast & reliable delivery',
     'footer.about_text' => 'Thoughtfully curated home essentials, fashion, kitchenware and food — bringing grace to everyday living.',
     'footer.customer_support' => 'Customer Support',

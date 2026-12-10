@@ -33,7 +33,7 @@
                                 <img src="/assets/images/icon-footer-benefit-3.svg" alt="">
                             </div>
                             <div class="footer-benefit-item-content">
-                                <h2><a href="<?= \App\Core\Lang::url('/retours') ?>"><?= htmlspecialchars(\App\Core\Lang::t('footer.benefit_3')) ?></a></h2>
+                                <h2><a href="<?= \App\Core\Lang::url('/retours') ?>"><?= htmlspecialchars(sprintf(\App\Core\Lang::t('footer.benefit_3'), (int) \App\Models\Setting::get('return_policy_days', '7'))) ?></a></h2>
                             </div>
                         </div>
                         <!-- Footer Benefit Item End -->

@@ -54,7 +54,7 @@
                                     </div>
                                     <div class="contact-info-content">
                                         <h3><?= htmlspecialchars(\App\Core\Lang::t('contact.call_us_on')) ?></h3>
-                                        <p><a href="tel:+447466548996">07466 548996</a></p>
+                                        <p><a href="tel:<?= htmlspecialchars(\App\Models\Setting::get('contact_phone_tel', '+447466548996')) ?>"><?= htmlspecialchars(\App\Models\Setting::get('contact_phone_display', '07466 548996')) ?></a></p>
                                     </div>
                                 </div>
                                 <!-- Conatct Info Item End --> 
@@ -66,7 +66,8 @@
                                     </div>
                                     <div class="contact-info-content">
                                         <h3><?= htmlspecialchars(\App\Core\Lang::t('contact.email_us_on')) ?></h3>
-                                        <p><a href="mailto:thegracecollectionsbydg@gmail.com">thegracecollectionsbydg@gmail.com</a></p>
+                                        <?php $contactEmail = \App\Models\Setting::get('contact_email', 'thegracecollectionsbydg@gmail.com'); ?>
+                                        <p><a href="mailto:<?= htmlspecialchars($contactEmail) ?>"><?= htmlspecialchars($contactEmail) ?></a></p>
                                     </div>
                                 </div>
                                 <!-- Conatct Info Item End -->
@@ -150,7 +151,7 @@
                 <div class="col-lg-12">
                     <!-- Google Map IFrame Start -->
                     <div class="google-map-iframe wow fadeInUp" data-wow-delay="0.4s">
-                        <iframe src="https://www.google.com/maps?q=7+Dove+Road,+SG1+3YJ,+United+Kingdom&output=embed" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        <iframe src="https://www.google.com/maps?q=<?= urlencode(\App\Models\Setting::get('contact_address', '7 Dove Road, SG1 3YJ, United Kingdom')) ?>&output=embed" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
                     </div>
                     <!-- Google Map IFrame End -->
                 </div>

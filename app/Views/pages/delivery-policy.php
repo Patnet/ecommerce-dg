@@ -48,8 +48,9 @@
                         <div class="sidebar-cta-box wow fadeInUp" data-wow-delay="0.2s">
                             <h2 class="sidebar-cta-title">Need some help or want to chat</h2>
                             <ul>
-                                <li><a href="tel:+447466548996"><img src="/assets/images/icon-phone-primary.svg" alt="">07466 548996</a></li>
-                                <li><a href="mailto:thegracecollectionsbydg@gmail.com"><img src="/assets/images/icon-mail-primary.svg" alt="">thegracecollectionsbydg@gmail.com</a></li>
+                                <?php $legalEmail = \App\Models\Setting::get('contact_email', 'thegracecollectionsbydg@gmail.com'); ?>
+                                <li><a href="tel:<?= htmlspecialchars(\App\Models\Setting::get('contact_phone_tel', '+447466548996')) ?>"><img src="/assets/images/icon-phone-primary.svg" alt=""><?= htmlspecialchars(\App\Models\Setting::get('contact_phone_display', '07466 548996')) ?></a></li>
+                                <li><a href="mailto:<?= htmlspecialchars($legalEmail) ?>"><img src="/assets/images/icon-mail-primary.svg" alt=""><?= htmlspecialchars($legalEmail) ?></a></li>
                             </ul>
                         </div>
                         <!-- Sidebar CTA Box End -->
@@ -193,8 +194,8 @@
                             <div class="privacy-policy-entry-item-content-box wow fadeInUp" data-wow-delay="0.2s">
                                 <ul class="contact-list-box">
                                     <li>Questions? Contact our team:</li>
-                                    <li><b>E-mail:</b> <a href="mailto:thegracecollectionsbydg@gmail.com"> thegracecollectionsbydg@gmail.com</a></li>
-                                    <li><b>Phone:</b> <a href="tel:+447466548996"> 07466 548996</a></li>
+                                    <li><b>E-mail:</b> <a href="mailto:<?= htmlspecialchars($legalEmail) ?>"> <?= htmlspecialchars($legalEmail) ?></a></li>
+                                    <li><b>Phone:</b> <a href="tel:<?= htmlspecialchars(\App\Models\Setting::get('contact_phone_tel', '+447466548996')) ?>"> <?= htmlspecialchars(\App\Models\Setting::get('contact_phone_display', '07466 548996')) ?></a></li>
                                 </ul>
                             </div>
                         </div>

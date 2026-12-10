@@ -5,6 +5,7 @@
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
+DROP TABLE IF EXISTS settings;
 DROP TABLE IF EXISTS contact_messages;
 DROP TABLE IF EXISTS blog_posts;
 DROP TABLE IF EXISTS wishlists;
@@ -188,4 +189,9 @@ CREATE TABLE contact_messages (
     email VARCHAR(190) NOT NULL,
     message TEXT NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE settings (
+    setting_key VARCHAR(100) PRIMARY KEY,
+    setting_value TEXT NOT NULL
 ) ENGINE=InnoDB;
