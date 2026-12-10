@@ -129,6 +129,17 @@ return [
     'wishlist.add_tooltip' => 'Ajouter à la liste d\'envies',
     'wishlist.remove_tooltip' => 'Retirer de la liste d\'envies',
 
+    'whatsapp.tooltip' => 'Contactez-nous sur WhatsApp',
+    'whatsapp.modal_title' => 'Une question sur ce produit ?',
+    'whatsapp.modal_intro' => 'Nous vous contacterons sur WhatsApp au sujet de :',
+    'whatsapp.name_label' => 'Votre nom',
+    'whatsapp.phone_label' => 'Votre numéro WhatsApp',
+    'whatsapp.submit' => 'Me contacter sur WhatsApp',
+    'whatsapp.form_error' => 'Merci de renseigner votre nom et votre numéro WhatsApp.',
+    'whatsapp.sent' => 'Merci ! Nous allons vous contacter sur WhatsApp sous peu.',
+    'whatsapp.fallback' => 'Cliquez sur le bouton ci-dessous pour nous écrire directement sur WhatsApp.',
+    'whatsapp.fallback_button' => 'Ouvrir WhatsApp',
+
     'blog.read_more' => 'Lire la suite',
     'blog.by' => 'Par',
     'blog.tags' => 'Mots-clés :',

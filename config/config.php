@@ -48,6 +48,10 @@ if (!function_exists('config')) {
                     'api_key' => $env('BREVO_API_KEY'),
                     'from_address' => $env('MAIL_FROM_ADDRESS'),
                 ],
+                'ultramsg' => [
+                    'instance_id' => $env('ULTRAMSG_INSTANCE_ID'),
+                    'token' => $env('ULTRAMSG_TOKEN'),
+                ],
             ];
 
         $value = $items;

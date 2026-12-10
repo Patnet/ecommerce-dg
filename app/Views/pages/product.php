@@ -177,9 +177,46 @@ if ($defaultCheckedVariantId === null && $variants !== []) {
                                                 </form>') ?>
                                             </li>
                                             <li><?= tooltip(\App\Core\Lang::t('product.compare_tooltip'), '<a href="#"><i class="fa-solid fa-code-compare"></i></a>') ?></li>
+                                            <li><?= tooltip(\App\Core\Lang::t('whatsapp.tooltip'), '<a href="#" data-bs-toggle="modal" data-bs-target="#whatsappModal"><i class="fa-brands fa-whatsapp"></i></a>') ?></li>
                                         </ul>
                                     </div>
                                 </div>
+
+                                <!-- WhatsApp Inquiry Modal Start -->
+                                <div class="modal fade whatsapp-modal" id="whatsappModal" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title"><?= htmlspecialchars(\App\Core\Lang::t('whatsapp.modal_title')) ?></h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <form method="post" class="js-ajax-whatsapp" action="<?= \App\Core\Lang::url('/produit/whatsapp') ?>">
+                                                <div class="modal-body">
+                                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token()) ?>">
+                                                    <input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
+                                                    <p class="whatsapp-modal-product">
+                                                        <?= htmlspecialchars(\App\Core\Lang::t('whatsapp.modal_intro')) ?>
+                                                        <strong><?= htmlspecialchars($product['name']) ?></strong>
+                                                    </p>
+                                                    <div class="form-group">
+                                                        <label><?= htmlspecialchars(\App\Core\Lang::t('whatsapp.name_label')) ?></label>
+                                                        <input type="text" name="name" required>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label><?= htmlspecialchars(\App\Core\Lang::t('whatsapp.phone_label')) ?></label>
+                                                        <input type="tel" name="phone" required>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="submit" class="btn-default btn-accent w-100">
+                                                        <i class="fa-brands fa-whatsapp"></i> <?= htmlspecialchars(\App\Core\Lang::t('whatsapp.submit')) ?>
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- WhatsApp Inquiry Modal End -->
                                 <!-- Product Single Content Body End -->
 
                                 <?php if (false): // Payment icons hidden for now, pending final decision (matches footer) ?>

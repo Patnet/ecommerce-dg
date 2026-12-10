@@ -114,6 +114,28 @@
 					form.reset();
 				}
 			});
+			return;
+		}
+
+		if (form.classList.contains('js-ajax-whatsapp')) {
+			e.preventDefault();
+			postForm(form, function (data) {
+				notify(data.message, data.success);
+				if (!data.success) {
+					return;
+				}
+
+				var modalEl = form.closest('.modal');
+				if (modalEl && window.bootstrap) {
+					var modal = window.bootstrap.Modal.getOrCreateInstance(modalEl);
+					modal.hide();
+				}
+				form.reset();
+
+				if (data.fallbackLink) {
+					window.open(data.fallbackLink, '_blank');
+				}
+			});
 		}
 	});
 })();

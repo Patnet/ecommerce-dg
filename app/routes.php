@@ -22,6 +22,7 @@ use App\Models\Wishlist;
 use App\Services\CartService;
 use App\Services\MailService;
 use App\Services\StripeService;
+use App\Services\WhatsAppService;
 
 /** @var App\Core\Router $router */
 
@@ -580,6 +581,43 @@ $registerWishlistTogglePost = function (string $fullPath, string $lang) use ($ro
 $registerWishlistTogglePost('/compte/liste-envies/basculer', 'en');
 $registerWishlistTogglePost('/en/compte/liste-envies/basculer', 'en');
 $registerWishlistTogglePost('/fr/compte/liste-envies/basculer', 'fr');
+
+$registerWhatsAppInquiryPost = function (string $fullPath, string $lang) use ($router) {
+    $router->post($fullPath, function (Request $request) use ($lang) {
+        Lang::set($lang);
+
+        if (!Csrf::verify((string) $request->input('csrf_token', ''))) {
+            return Response::html('', 419);
+        }
+
+        $name = trim((string) $request->input('name', ''));
+        $phone = trim((string) $request->input('phone', ''));
+        $product = Product::find((int) $request->input('product_id', 0));
+
+        if ($name === '' || $phone === '' || $product === null) {
+            return Response::json(['success' => false, 'message' => Lang::t('whatsapp.form_error')], 422);
+        }
+
+        $whatsapp = WhatsAppService::make();
+        $sent = $whatsapp->sendProductInquiry($name, $phone, (string) $product['name']);
+
+        if ($sent) {
+            return Response::json(['success' => true, 'message' => Lang::t('whatsapp.sent')]);
+        }
+
+        $shopPhone = (string) Setting::get('contact_phone_tel', '+447466548996');
+
+        return Response::json([
+            'success' => true,
+            'message' => Lang::t('whatsapp.fallback'),
+            'fallbackLink' => $whatsapp->fallbackLink($shopPhone, $name, (string) $product['name']),
+        ]);
+    });
+};
+
+$registerWhatsAppInquiryPost('/produit/whatsapp', 'en');
+$registerWhatsAppInquiryPost('/en/produit/whatsapp', 'en');
+$registerWhatsAppInquiryPost('/fr/produit/whatsapp', 'fr');
 
 $registerPage('/compte/details', 'pages/account-details', [
     'en' => 'Account Details',

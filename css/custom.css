@@ -9047,3 +9047,69 @@ ul.view-order-product-info-list li span{
 	display: flex;
 	width: 100%;
 }
+
+.product-single-action ul li a .fa-whatsapp{
+	color: #25D366;
+}
+
+.product-single-action ul li a:hover .fa-whatsapp{
+	color: #fff;
+}
+
+/* WhatsApp inquiry modal */
+.whatsapp-modal .modal-content{
+	border: none;
+	border-radius: 16px;
+	overflow: hidden;
+}
+
+.whatsapp-modal .modal-header{
+	background: var(--primary-color);
+	border: none;
+	padding: 20px 24px;
+}
+
+.whatsapp-modal .modal-header .modal-title{
+	color: #fff;
+	font-size: 20px;
+}
+
+.whatsapp-modal .modal-header .btn-close{
+	filter: brightness(0) invert(1);
+}
+
+.whatsapp-modal .modal-body{
+	padding: 24px;
+}
+
+.whatsapp-modal-product{
+	margin-bottom: 20px;
+	color: var(--primary-color);
+}
+
+.whatsapp-modal .form-group{
+	margin-bottom: 16px;
+}
+
+.whatsapp-modal .form-group label{
+	display: block;
+	margin-bottom: 6px;
+	font-weight: 500;
+}
+
+.whatsapp-modal .form-group input{
+	width: 100%;
+	border: 1px solid var(--divider-color);
+	border-radius: 10px;
+	padding: 10px 16px;
+}
+
+.whatsapp-modal .modal-footer{
+	border: none;
+	padding: 0 24px 24px;
+}
+
+.whatsapp-modal .modal-footer .btn-default{
+	justify-content: center;
+	gap: 8px;
+}

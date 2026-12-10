@@ -129,6 +129,17 @@ return [
     'wishlist.add_tooltip' => 'Add to wishlist',
     'wishlist.remove_tooltip' => 'Remove from wishlist',
 
+    'whatsapp.tooltip' => 'Ask us on WhatsApp',
+    'whatsapp.modal_title' => 'Ask us about this product',
+    'whatsapp.modal_intro' => 'We\'ll reach out to you on WhatsApp about:',
+    'whatsapp.name_label' => 'Your name',
+    'whatsapp.phone_label' => 'Your WhatsApp number',
+    'whatsapp.submit' => 'Contact me on WhatsApp',
+    'whatsapp.form_error' => 'Please enter your name and WhatsApp number.',
+    'whatsapp.sent' => 'Thanks! We\'ll message you on WhatsApp shortly.',
+    'whatsapp.fallback' => 'Tap the button below to message us on WhatsApp directly.',
+    'whatsapp.fallback_button' => 'Open WhatsApp',
+
     'blog.read_more' => 'Read More',
     'blog.by' => 'By',
     'blog.tags' => 'Tags:',

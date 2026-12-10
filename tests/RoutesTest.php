@@ -15,6 +15,7 @@ use App\Services\CartService;
 use App\Services\HttpClientInterface;
 use App\Services\HttpResponse;
 use App\Services\MailService;
+use App\Services\WhatsAppService;
 use Tests\TestCase;
 
 class RoutesTest extends TestCase
@@ -232,6 +233,78 @@ class RoutesTest extends TestCase
         $this->assertTrue($data['wishlisted']);
         $this->assertSame(1, $data['wishlistCount']);
         $this->assertSame($productId, $data['productId']);
+    }
+
+    public function test_whatsapp_inquiry_requires_name_and_phone(): void
+    {
+        $productId = $this->seedProduct(null, 'traditional-handmade-trays');
+        $token = Csrf::token();
+
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/produit/whatsapp', [], [
+            'csrf_token' => $token,
+            'product_id' => (string) $productId,
+            'name' => '',
+            'phone' => '',
+        ]));
+
+        $this->assertSame(422, $response->status());
+        $this->assertFalse(json_decode($response->body(), true)['success']);
+    }
+
+    public function test_whatsapp_inquiry_sends_via_whatsapp_service_when_configured(): void
+    {
+        $productId = $this->seedProduct(null, 'traditional-handmade-trays');
+        $token = Csrf::token();
+        $sentTo = [];
+
+        WhatsAppService::setFactoryForTests(function () use (&$sentTo) {
+            $http = $this->createMock(HttpClientInterface::class);
+            $http->method('postForm')->willReturnCallback(function ($url, $body) use (&$sentTo) {
+                $sentTo[] = $body;
+                return new HttpResponse(200);
+            });
+            putenv('ULTRAMSG_INSTANCE_ID=instance123');
+            putenv('ULTRAMSG_TOKEN=tok123');
+            return new WhatsAppService($http);
+        });
+
+        try {
+            $response = $this->router()->dispatch(Request::fromArray('POST', '/produit/whatsapp', [], [
+                'csrf_token' => $token,
+                'product_id' => (string) $productId,
+                'name' => 'Jane',
+                'phone' => '+447466548996',
+            ]));
+        } finally {
+            WhatsAppService::setFactoryForTests(null);
+            putenv('ULTRAMSG_INSTANCE_ID');
+            putenv('ULTRAMSG_TOKEN');
+        }
+
+        $this->assertSame(200, $response->status());
+        $data = json_decode($response->body(), true);
+        $this->assertTrue($data['success']);
+        $this->assertArrayNotHasKey('fallbackLink', $data);
+        $this->assertCount(1, $sentTo);
+        $this->assertSame('447466548996', $sentTo[0]['to']);
+    }
+
+    public function test_whatsapp_inquiry_returns_fallback_link_when_not_configured(): void
+    {
+        $productId = $this->seedProduct(null, 'traditional-handmade-trays');
+        $token = Csrf::token();
+
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/produit/whatsapp', [], [
+            'csrf_token' => $token,
+            'product_id' => (string) $productId,
+            'name' => 'Jane',
+            'phone' => '+447466548996',
+        ]));
+
+        $this->assertSame(200, $response->status());
+        $data = json_decode($response->body(), true);
+        $this->assertTrue($data['success']);
+        $this->assertStringStartsWith('https://wa.me/', $data['fallbackLink']);
     }
 
     public function test_shop_page_lists_real_products(): void
