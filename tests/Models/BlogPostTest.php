@@ -91,4 +91,12 @@ class BlogPostTest extends TestCase
         $this->assertCount(1, $related);
         $this->assertNotSame('post-1', $related[0]['slug']);
     }
+
+    public function test_all_published_slugs_excludes_unpublished_posts(): void
+    {
+        $this->seedBlogPost('published-post', '2026-01-01 09:00:00');
+        $this->seedBlogPost('draft-post', null);
+
+        $this->assertSame(['published-post'], BlogPost::allPublishedSlugs());
+    }
 }

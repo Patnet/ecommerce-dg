@@ -566,4 +566,23 @@ class RoutesTest extends TestCase
 
         $this->assertSame(419, $response->status());
     }
+
+    public function test_sitemap_lists_static_pages_products_categories_and_blog_posts_in_both_languages(): void
+    {
+        $categoryId = $this->seedCategory('Kitchen', 'kitchen');
+        $this->seedProduct($categoryId, 'traditional-tray');
+        $this->seedBlogPost('test-post');
+
+        $response = $this->router()->dispatch(Request::fromArray('GET', '/sitemap.xml'));
+
+        $this->assertSame(200, $response->status());
+        $body = $response->body();
+        $this->assertStringContainsString('<urlset', $body);
+        $this->assertStringContainsString('https://thegracecollectionsbydg.co.uk/en</loc>', $body);
+        $this->assertStringContainsString('https://thegracecollectionsbydg.co.uk/fr</loc>', $body);
+        $this->assertStringContainsString('https://thegracecollectionsbydg.co.uk/en/boutique</loc>', $body);
+        $this->assertStringContainsString('https://thegracecollectionsbydg.co.uk/en/produit/traditional-tray</loc>', $body);
+        $this->assertStringContainsString('https://thegracecollectionsbydg.co.uk/en/boutique?categorie=kitchen</loc>', $body);
+        $this->assertStringContainsString('https://thegracecollectionsbydg.co.uk/en/blog/article/test-post</loc>', $body);
+    }
 }

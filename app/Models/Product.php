@@ -16,6 +16,13 @@ class Product
         return $product === false ? null : $product;
     }
 
+    public static function allSlugs(): array
+    {
+        $pdo = Database::connection();
+
+        return $pdo->query('SELECT slug FROM products ORDER BY id ASC')->fetchAll(\PDO::FETCH_COLUMN);
+    }
+
     public static function find(int $id): ?array
     {
         $pdo = Database::connection();

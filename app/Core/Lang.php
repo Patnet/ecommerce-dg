@@ -43,6 +43,15 @@ class Lang
         return preg_replace('#^/(en|fr)(?=/|$)#', '/' . $targetLang, $path, 1);
     }
 
+    public static function canonicalPath(string $path): string
+    {
+        if (self::languageFromPath($path) !== null) {
+            return $path;
+        }
+
+        return $path === '/' ? '/en' : '/en' . $path;
+    }
+
     public static function languageFromPath(string $path): ?string
     {
         if (preg_match('#^/(en|fr)(?:/|$)#', $path, $matches)) {

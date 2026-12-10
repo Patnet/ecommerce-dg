@@ -16,6 +16,11 @@ class Response
         return new self($body, $status, ['Content-Type' => 'text/html; charset=utf-8']);
     }
 
+    public static function xml(string $body, int $status = 200): self
+    {
+        return new self($body, $status, ['Content-Type' => 'application/xml; charset=utf-8']);
+    }
+
     public static function notFound(): self
     {
         return self::html('', 404);

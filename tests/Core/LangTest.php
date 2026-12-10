@@ -83,4 +83,20 @@ class LangTest extends TestCase
         Lang::set('fr');
         $this->assertSame('3 novembre 2026', Lang::formatDate('2026-11-03 09:00:00'));
     }
+
+    public function test_canonical_path_keeps_an_already_prefixed_path_unchanged(): void
+    {
+        $this->assertSame('/fr/boutique', Lang::canonicalPath('/fr/boutique'));
+        $this->assertSame('/en/boutique', Lang::canonicalPath('/en/boutique'));
+    }
+
+    public function test_canonical_path_adds_the_english_prefix_to_a_bare_path(): void
+    {
+        $this->assertSame('/en/boutique', Lang::canonicalPath('/boutique'));
+    }
+
+    public function test_canonical_path_adds_the_english_prefix_to_the_bare_homepage(): void
+    {
+        $this->assertSame('/en', Lang::canonicalPath('/'));
+    }
 }

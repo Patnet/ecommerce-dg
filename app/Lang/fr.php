@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'meta.default_description' => "Achetez des essentiels maison, cuisine, beauté, mode et épicerie chez The Grace Collections by D&G — sélectionnés avec soin, livrés partout au Royaume-Uni.",
     'nav.home' => 'Accueil',
     'nav.shop' => 'Boutique',
     'nav.blog' => 'Blog',

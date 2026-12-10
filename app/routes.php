@@ -30,6 +30,7 @@ $renderNotFound = function (string $lang) {
 
     return Response::html(View::render('layouts/base', [
         'title' => Lang::t('error404.title') . ' - The Grace Collections by D&G',
+        'robots' => 'noindex, follow',
         'content' => $content,
     ]), 404);
 };
@@ -64,11 +65,19 @@ $registerPage = function (string $path, string $view, array $titles, ?callable $
             }
 
             $pageTitle = $data['_pageTitle'] ?? $title;
-            unset($data['_pageTitle']);
+            $metaDescription = $data['_metaDescription'] ?? Lang::t('meta.default_description');
+            $metaImage = $data['_metaImage'] ?? '/assets/images/banner.avif';
+            unset($data['_pageTitle'], $data['_metaDescription'], $data['_metaImage']);
             $content = View::render($view, $data);
+            $canonicalPath = Lang::canonicalPath($request->path());
 
             return Response::html(View::render('layouts/base', [
                 'title' => $pageTitle . ' - The Grace Collections by D&G',
+                'metaDescription' => $metaDescription,
+                'metaImage' => $metaImage,
+                'canonicalPath' => $canonicalPath,
+                'alternatePathEn' => Lang::switchUrl($canonicalPath, 'en'),
+                'alternatePathFr' => Lang::switchUrl($canonicalPath, 'fr'),
                 'content' => $content,
             ]));
         });
@@ -138,11 +147,14 @@ $productPageData = function (Request $request, array $params) {
     }
 
     $currentUser = Auth::user();
+    $images = ProductImage::forProduct($product['id']);
 
     return [
         '_pageTitle' => $product['name'],
+        '_metaDescription' => mb_strimwidth((string) $product['description'], 0, 155, '...'),
+        '_metaImage' => $images[0]['url'] ?? '/assets/images/banner.avif',
         'product' => $product,
-        'images' => ProductImage::forProduct($product['id']),
+        'images' => $images,
         'variants' => ProductVariant::forProduct($product['id']),
         'reviews' => Product::approvedReviews($product['id']),
         'relatedProducts' => Product::related($product['category_id'], $product['id']),
@@ -473,6 +485,8 @@ $blogSinglePageData = function (Request $request, array $params) {
 
     return [
         '_pageTitle' => $post['title'],
+        '_metaDescription' => mb_strimwidth((string) $post['excerpt'], 0, 155, '...'),
+        '_metaImage' => $post['featured_image'] ?? '/assets/images/banner.avif',
         'post' => $post,
         'relatedPosts' => BlogPost::related((int) $post['id']),
     ];
@@ -486,7 +500,7 @@ $registerPage('/blog/article/{slug}', 'pages/blog-single', [
 $registerPage('/a-propos', 'pages/about', [
     'en' => 'About Us',
     'fr' => 'À propos',
-]);
+], fn () => ['_metaDescription' => Lang::t('about.why_choose_intro')]);
 
 $registerPage('/temoignages', 'pages/testimonials', [
     'en' => 'Testimonials',
@@ -501,7 +515,7 @@ $registerPage('/faq', 'pages/faqs', [
 $registerPage('/contact', 'pages/contact', [
     'en' => 'Contact Us',
     'fr' => 'Contact',
-]);
+], fn () => ['_metaDescription' => Lang::t('contact.intro')]);
 
 $registerContactPost = function (string $fullPath, string $lang) use ($router) {
     $router->post($fullPath, function (Request $request) use ($lang) {
@@ -598,3 +612,43 @@ $registerConfirmation = function (string $fullPath, string $lang) use ($router) 
 $registerConfirmation('/commande/confirmation', 'en');
 $registerConfirmation('/en/commande/confirmation', 'en');
 $registerConfirmation('/fr/commande/confirmation', 'fr');
+
+$router->get('/sitemap.xml', function () {
+    $baseUrl = config('app.url');
+    $staticPaths = [
+        '/', '/boutique', '/a-propos', '/temoignages', '/faq', '/contact',
+        '/blog', '/cgv', '/confidentialite', '/livraison', '/retours',
+    ];
+
+    $urls = [];
+    foreach ($staticPaths as $path) {
+        $urls[] = $baseUrl . Lang::switchUrl(Lang::canonicalPath($path), 'en');
+        $urls[] = $baseUrl . Lang::switchUrl(Lang::canonicalPath($path), 'fr');
+    }
+
+    foreach (Category::tree() as $category) {
+        $urls[] = $baseUrl . '/en/boutique?categorie=' . urlencode($category['slug']);
+        $urls[] = $baseUrl . '/fr/boutique?categorie=' . urlencode($category['slug']);
+    }
+
+    foreach (Product::allSlugs() as $slug) {
+        $urls[] = $baseUrl . '/en/produit/' . urlencode($slug);
+        $urls[] = $baseUrl . '/fr/produit/' . urlencode($slug);
+    }
+
+    foreach (BlogPost::allPublishedSlugs() as $slug) {
+        $urls[] = $baseUrl . '/en/blog/article/' . urlencode($slug);
+        $urls[] = $baseUrl . '/fr/blog/article/' . urlencode($slug);
+    }
+
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
+        . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+
+    foreach ($urls as $url) {
+        $xml .= '<url><loc>' . htmlspecialchars($url) . '</loc></url>' . "\n";
+    }
+
+    $xml .= '</urlset>';
+
+    return Response::xml($xml);
+});

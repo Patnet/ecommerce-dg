@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'meta.default_description' => 'Shop home, kitchen, beauty, fashion and grocery essentials at The Grace Collections by D&G — curated with care, delivered across the UK.',
     'nav.home' => 'Home',
     'nav.shop' => 'Shop',
     'nav.blog' => 'Blog',

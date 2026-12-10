@@ -31,6 +31,16 @@ class BlogPost
         return $stmt->fetchAll();
     }
 
+    public static function allPublishedSlugs(): array
+    {
+        $pdo = Database::connection();
+        $stmt = $pdo->query(
+            'SELECT slug FROM blog_posts WHERE published_at IS NOT NULL AND published_at <= NOW() ORDER BY id ASC'
+        );
+
+        return $stmt->fetchAll(\PDO::FETCH_COLUMN);
+    }
+
     public static function countPublished(): int
     {
         $pdo = Database::connection();

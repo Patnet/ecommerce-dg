@@ -73,4 +73,12 @@ class ProductTest extends TestCase
         $this->assertSame('cheap', $ascending[0]['slug']);
         $this->assertSame('expensive', $descending[0]['slug']);
     }
+
+    public function test_all_slugs_returns_every_product_slug(): void
+    {
+        $this->seedProduct(null, 'tray-one');
+        $this->seedProduct(null, 'tray-two');
+
+        $this->assertSame(['tray-one', 'tray-two'], Product::allSlugs());
+    }
 }

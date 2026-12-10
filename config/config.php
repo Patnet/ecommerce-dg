@@ -31,6 +31,7 @@ if (!function_exists('config')) {
                 'app' => [
                     'name' => $env('APP_NAME', 'Grace Collections'),
                     'env' => $env('APP_ENV', 'local'),
+                    'url' => rtrim((string) $env('APP_URL', 'https://thegracecollectionsbydg.co.uk'), '/'),
                 ],
                 'database' => [
                     'host' => $env('DB_HOST', '127.0.0.1'),

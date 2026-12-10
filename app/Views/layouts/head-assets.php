@@ -2,9 +2,29 @@
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
-	<meta name="description" content="">
-	<meta name="keywords" content="">
-	<meta name="author" content="AwaikenThemes">
+	<meta name="description" content="<?= htmlspecialchars($metaDescription ?? \App\Core\Lang::t('meta.default_description')) ?>">
+	<meta name="robots" content="<?= htmlspecialchars($robots ?? 'index, follow') ?>">
+	<meta name="author" content="The Grace Collections by D&amp;G">
+	<?php if (isset($canonicalPath)): ?>
+	<link rel="canonical" href="<?= htmlspecialchars(config('app.url') . $canonicalPath) ?>">
+	<link rel="alternate" hreflang="en" href="<?= htmlspecialchars(config('app.url') . ($alternatePathEn ?? '/en')) ?>">
+	<link rel="alternate" hreflang="fr" href="<?= htmlspecialchars(config('app.url') . ($alternatePathFr ?? '/fr')) ?>">
+	<link rel="alternate" hreflang="x-default" href="<?= htmlspecialchars(config('app.url') . ($alternatePathEn ?? '/en')) ?>">
+	<?php endif; ?>
+	<!-- Open Graph / Social -->
+	<meta property="og:site_name" content="The Grace Collections by D&amp;G">
+	<meta property="og:type" content="website">
+	<meta property="og:title" content="<?= htmlspecialchars($title ?? config('app.name')) ?>">
+	<meta property="og:description" content="<?= htmlspecialchars($metaDescription ?? \App\Core\Lang::t('meta.default_description')) ?>">
+	<meta property="og:locale" content="<?= \App\Core\Lang::current() === 'fr' ? 'fr_FR' : 'en_GB' ?>">
+	<?php if (isset($canonicalPath)): ?>
+	<meta property="og:url" content="<?= htmlspecialchars(config('app.url') . $canonicalPath) ?>">
+	<?php endif; ?>
+	<meta property="og:image" content="<?= htmlspecialchars(config('app.url') . ($metaImage ?? '/assets/images/banner.avif')) ?>">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:title" content="<?= htmlspecialchars($title ?? config('app.name')) ?>">
+	<meta name="twitter:description" content="<?= htmlspecialchars($metaDescription ?? \App\Core\Lang::t('meta.default_description')) ?>">
+	<meta name="twitter:image" content="<?= htmlspecialchars(config('app.url') . ($metaImage ?? '/assets/images/banner.avif')) ?>">
 	<!-- Favicon Icon -->
 	<link rel="shortcut icon" type="image/x-icon" href="/assets/images/favicon.png">
     <!-- Google Fonts Css-->
