@@ -43,4 +43,34 @@ class ProductTest extends TestCase
 
         $this->assertCount(3, $related);
     }
+
+    public function test_count_with_no_filters_counts_every_product(): void
+    {
+        $this->seedProduct(null, 'product-1');
+        $this->seedProduct(null, 'product-2');
+
+        $this->assertSame(2, Product::count());
+    }
+
+    public function test_count_respects_category_filter(): void
+    {
+        $categoryId = $this->seedCategory();
+        $this->seedProduct($categoryId, 'in-category');
+        $this->seedProduct($this->seedCategory('Other', 'other'), 'other-category');
+
+        $this->assertSame(1, Product::count(['category_id' => $categoryId]));
+    }
+
+    public function test_paginate_sorts_by_price_ascending_and_descending(): void
+    {
+        $categoryId = $this->seedCategory();
+        $this->seedProduct($categoryId, 'expensive', 2000);
+        $this->seedProduct($categoryId, 'cheap', 500);
+
+        $ascending = Product::paginate([], 'price_asc', 1, 10);
+        $descending = Product::paginate([], 'price_desc', 1, 10);
+
+        $this->assertSame('cheap', $ascending[0]['slug']);
+        $this->assertSame('expensive', $descending[0]['slug']);
+    }
 }

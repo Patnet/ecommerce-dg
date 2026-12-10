@@ -117,4 +117,12 @@ return [
     'blog.empty' => 'Aucun article publié pour le moment - revenez bientôt.',
     'blog.home_section_label' => 'Derniers articles',
     'blog.home_section_title' => 'Sur notre blog',
+
+    'shop.filter_by' => 'Filtrer par',
+    'shop.clear_all' => 'Tout effacer',
+    'shop.showing_results' => '%d résultats',
+    'shop.sort_default' => 'Tri par défaut',
+    'shop.sort_price_asc' => 'Prix croissant',
+    'shop.sort_price_desc' => 'Prix décroissant',
+    'shop.empty' => 'Aucun produit trouvé. Essayez de réinitialiser le filtre.',
 ];

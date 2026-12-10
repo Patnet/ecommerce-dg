@@ -11,6 +11,7 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\BlogPost;
+use App\Models\Category;
 use App\Models\ProductVariant;
 use App\Models\User;
 use App\Models\Wishlist;
@@ -79,10 +80,35 @@ $registerPage('', 'pages/home', [
     'fr' => 'Essentiels artisanaux pour une vie élégante',
 ], fn () => ['latestPosts' => BlogPost::paginate(1, 3)]);
 
+$shopPerPage = 9;
+$shopPageData = function (Request $request) use ($shopPerPage) {
+    $categorySlug = (string) $request->query('categorie', '');
+    $category = $categorySlug !== '' ? Category::findBySlug($categorySlug) : null;
+    $filters = $category !== null ? ['category_id' => (int) $category['id']] : [];
+
+    $sort = (string) $request->query('sort', 'default');
+    if (!in_array($sort, ['price_asc', 'price_desc'], true)) {
+        $sort = 'default';
+    }
+
+    $page = max(1, (int) $request->query('page', '1'));
+    $total = Product::count($filters);
+
+    return [
+        'products' => Product::paginate($filters, $sort, $page, $shopPerPage),
+        'categories' => Category::tree(),
+        'selectedCategorySlug' => $categorySlug,
+        'sort' => $sort,
+        'currentPage' => $page,
+        'totalPages' => max(1, (int) ceil($total / $shopPerPage)),
+        'totalResults' => $total,
+    ];
+};
+
 $registerPage('/boutique', 'pages/shop', [
     'en' => 'Shop',
     'fr' => 'Boutique',
-]);
+], $shopPageData);
 
 $productPageData = function (Request $request, array $params) {
     $product = Product::findBySlug($params['slug'] ?? '');

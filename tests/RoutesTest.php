@@ -190,6 +190,42 @@ class RoutesTest extends TestCase
         $this->assertStringContainsString('/compte/connexion?return_to=', $response->header('Location'));
     }
 
+    public function test_shop_page_lists_real_products(): void
+    {
+        $this->seedProduct(null, 'traditional-handmade-trays');
+
+        $response = $this->router()->dispatch(Request::fromArray('GET', '/boutique'));
+
+        $this->assertSame(200, $response->status());
+        $this->assertStringContainsString('Traditional Handmade Trays', $response->body());
+    }
+
+    public function test_shop_page_filters_by_category(): void
+    {
+        $categoryId = $this->seedCategory('Kitchen', 'cuisine-table');
+        $this->seedProduct($categoryId, 'in-category');
+        $this->seedProduct($this->seedCategory('Other', 'other'), 'other-category');
+
+        $response = $this->router()->dispatch(Request::fromArray('GET', '/boutique', ['categorie' => 'cuisine-table']));
+
+        $this->assertStringContainsString('in-category', $response->body());
+        $this->assertStringNotContainsString('other-category', $response->body());
+    }
+
+    public function test_shop_page_paginates_results(): void
+    {
+        for ($i = 1; $i <= 10; $i++) {
+            $this->seedProduct(null, "product-{$i}");
+        }
+
+        $pageOne = $this->router()->dispatch(Request::fromArray('GET', '/boutique'));
+        $pageTwo = $this->router()->dispatch(Request::fromArray('GET', '/boutique', ['page' => '2']));
+
+        $this->assertStringContainsString('product-10', $pageOne->body());
+        $this->assertStringNotContainsString('>product-1<', $pageOne->body());
+        $this->assertStringContainsString('page=2', $pageOne->body());
+    }
+
     public function test_wishlist_toggle_adds_then_removes_the_product(): void
     {
         $userId = User::create('wishtoggle@example.test', 'pw', 'W', 'L');

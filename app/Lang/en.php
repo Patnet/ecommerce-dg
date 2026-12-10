@@ -117,4 +117,12 @@ return [
     'blog.empty' => 'No articles published yet - check back soon.',
     'blog.home_section_label' => 'Latest Blog',
     'blog.home_section_title' => 'From Our Blog',
+
+    'shop.filter_by' => 'Filter By',
+    'shop.clear_all' => 'Clear All',
+    'shop.showing_results' => 'Showing %d results',
+    'shop.sort_default' => 'Default Sorting',
+    'shop.sort_price_asc' => 'Price: Low to High',
+    'shop.sort_price_desc' => 'Price: High to Low',
+    'shop.empty' => 'No products found. Try clearing the filter.',
 ];

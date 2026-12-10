@@ -41,9 +41,9 @@ class Product
         }
 
         $orderBy = match ($sort) {
-            'price_asc' => 'price_cents ASC',
-            'price_desc' => 'price_cents DESC',
-            default => 'created_at DESC',
+            'price_asc' => 'price_cents ASC, id ASC',
+            'price_desc' => 'price_cents DESC, id ASC',
+            default => 'created_at DESC, id DESC',
         };
 
         $sql = 'SELECT * FROM products';
@@ -61,6 +61,31 @@ class Product
         $stmt->execute();
 
         return $stmt->fetchAll();
+    }
+
+    /**
+     * @param array{category_id?:int} $filters
+     */
+    public static function count(array $filters = []): int
+    {
+        $pdo = Database::connection();
+        $where = [];
+        $params = [];
+
+        if (!empty($filters['category_id'])) {
+            $where[] = 'category_id = :category_id';
+            $params['category_id'] = $filters['category_id'];
+        }
+
+        $sql = 'SELECT COUNT(*) FROM products';
+        if ($where !== []) {
+            $sql .= ' WHERE ' . implode(' AND ', $where);
+        }
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
+
+        return (int) $stmt->fetchColumn();
     }
 
     public static function approvedReviews(int $productId): array
