@@ -15,7 +15,7 @@
                     <!-- Topbar Social List Start -->
                     <div class="topbar-info-list">
                         <ul>
-                            <li><a href="tel:123456789"><img src="/assets/images/icon-phone-primary.svg" alt="">123-456-789</a></li>
+                            <li><a href="tel:+447466548996"><img src="/assets/images/icon-phone-primary.svg" alt="">07466 548996</a></li>
                         </ul>
                     </div>
                     <!-- Topbar Social List End --> 
@@ -35,9 +35,14 @@
                         <ul>
                             <li class="lang-switch-item">
                                 <?php $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/'; ?>
-                                <a href="<?= htmlspecialchars(\App\Core\Lang::switchUrl($currentPath, \App\Core\Lang::current() === 'fr' ? 'en' : 'fr')) ?>">
-                                    <?= htmlspecialchars(\App\Core\Lang::t('lang.switch')) ?>
-                                </a>
+                                <div class="lang-flags">
+                                    <a href="<?= htmlspecialchars(\App\Core\Lang::switchUrl($currentPath, 'en')) ?>" class="lang-flag<?= \App\Core\Lang::current() === 'en' ? ' active' : '' ?>" aria-label="English" title="English">
+                                        <img src="/assets/images/flag-gb.svg" alt="English">
+                                    </a>
+                                    <a href="<?= htmlspecialchars(\App\Core\Lang::switchUrl($currentPath, 'fr')) ?>" class="lang-flag<?= \App\Core\Lang::current() === 'fr' ? ' active' : '' ?>" aria-label="Français" title="Français">
+                                        <img src="/assets/images/flag-fr.svg" alt="Français">
+                                    </a>
+                                </div>
                             </li>
                             <li>
                                 <button type="button" data-bs-toggle="modal" data-bs-target="#exampleModal">

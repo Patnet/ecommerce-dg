@@ -54,7 +54,7 @@
                                     </div>
                                     <div class="contact-info-content">
                                         <h3>Call Us On</h3>
-                                        <p><a href="tel:123456789">123 456 789</a></p>
+                                        <p><a href="tel:+447466548996">07466 548996</a></p>
                                     </div>
                                 </div>
                                 <!-- Conatct Info Item End --> 
@@ -66,7 +66,7 @@
                                     </div>
                                     <div class="contact-info-content">
                                         <h3>Email Us On</h3>
-                                        <p><a href="mailto:info@domain.com">info@domain.com</a></p>
+                                        <p><a href="mailto:thegracecollectionsbydg@gmail.com">thegracecollectionsbydg@gmail.com</a></p>
                                     </div>
                                 </div>
                                 <!-- Conatct Info Item End -->
@@ -150,7 +150,7 @@
                 <div class="col-lg-12">
                     <!-- Google Map IFrame Start -->
                     <div class="google-map-iframe wow fadeInUp" data-wow-delay="0.4s">
-                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d96737.10562045308!2d-74.08535042841811!3d40.739265258395164!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c24fa5d33f083b%3A0xc80b8f06e177fe62!2sNew%20York%2C%20NY%2C%20USA!5e0!3m2!1sen!2sin!4v1703158537552!5m2!1sen!2sin" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        <iframe src="https://www.google.com/maps?q=SG1+3YJ,+Stevenage,+United+Kingdom&output=embed" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
                     </div>
                     <!-- Google Map IFrame End -->
                 </div>

@@ -58,11 +58,12 @@
 /*****************************************/
 
 :root{
-	--primary-color				: #624c3f;
-	--secondary-color			: #F9F5ED;
-	--bg-color					: #FFFFFF;
-	--text-color				: #525252;
-	--accent-color				: #009e5b;
+	--primary-color				: #7A6350; /* Brun taupe - 5% */
+	--secondary-color			: #EFE6D6; /* Beige lin - 20% */
+	--bg-color					: #FBF8F0; /* Ivoire - 60% */
+	--text-color				: #2E2A26; /* Noir ébène - 2% */
+	--accent-color				: #C8A463; /* Or champagne - 10% */
+	--sage-color				: #A3B08C; /* Vert sauge - 3% */
 	--white-color				: #FFFFFF;
 	--divider-color				: #1C1C1C1A;
 	--dark-divider-color		: #FFFFFF1A;
@@ -634,6 +635,32 @@ a:focus{
 
 .header-action-details ul li button:hover{
 	background: transparent;
+}
+
+.lang-flags{
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.lang-flag{
+	display: inline-flex;
+	border-radius: 2px;
+	opacity: 0.45;
+	transition: opacity 0.3s ease, box-shadow 0.3s ease;
+}
+
+.lang-flag img{
+	display: block;
+	width: 22px;
+	height: auto;
+	border-radius: 2px;
+}
+
+.lang-flag.active,
+.lang-flag:hover{
+	opacity: 1;
+	box-shadow: 0 0 0 2px var(--accent-color);
 }
 
 .header-action-details .modal{

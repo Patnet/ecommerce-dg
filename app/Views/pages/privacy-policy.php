@@ -30,15 +30,19 @@
                         <!-- Page Category List Start -->
                         <div class="page-category-list privacy-policy-sidebar-list wow fadeInUp">
                             <ul>
-                                <li><a href="#privacy_1">1. Information we Collect</a></li>
-                                <li><a href="#privacy_2">2. How we use Information</a></li>
-                                <li><a href="#privacy_3">3. Cookies and Tracking</a></li>
-                                <li><a href="#privacy_4">4. Sharing Your Information</a></li>
-                                <li><a href="#privacy_5">5. Data Security</a></li>
-                                <li><a href="#privacy_6">6. Your Rights</a></li>
-                                <li><a href="#privacy_7">7. Third Party Links</a></li>
-                                <li><a href="#privacy_8">8. Changes to Policy</a></li>
-                                <li><a href="#privacy_9">9. Contact Us</a></li>
+                                <li><a href="#privacy_1">1. Personal information we collect</a></li>
+                                <li><a href="#privacy_2">2. Personal information sources</a></li>
+                                <li><a href="#privacy_3">3. How we use your information</a></li>
+                                <li><a href="#privacy_4">4. How we disclose information</a></li>
+                                <li><a href="#privacy_5">5. Relationship with Shopify</a></li>
+                                <li><a href="#privacy_6">6. Third-party websites</a></li>
+                                <li><a href="#privacy_7">7. Children's data</a></li>
+                                <li><a href="#privacy_8">8. Security and retention</a></li>
+                                <li><a href="#privacy_9">9. Your rights and choices</a></li>
+                                <li><a href="#privacy_10">10. Complaints</a></li>
+                                <li><a href="#privacy_11">11. International transfers</a></li>
+                                <li><a href="#privacy_12">12. Changes to this policy</a></li>
+                                <li><a href="#privacy_13">13. Contact us</a></li>
                             </ul>
                         </div>
                         <!-- Page Category List End -->
@@ -47,212 +51,187 @@
                         <div class="sidebar-cta-box wow fadeInUp" data-wow-delay="0.2s">
                             <h2 class="sidebar-cta-title">Need some help or want to chat</h2>
                             <ul>
-                                <li><a href="tel:123456789"><img src="/assets/images/icon-phone-primary.svg" alt="">+000(123)4567</a></li>
-                                <li><a href="mailto:info@example.com"><img src="/assets/images/icon-mail-primary.svg" alt="">info@example.com</a></li>
+                                <li><a href="tel:+447466548996"><img src="/assets/images/icon-phone-primary.svg" alt="">07466 548996</a></li>
+                                <li><a href="mailto:thegracecollectionsbydg@gmail.com"><img src="/assets/images/icon-mail-primary.svg" alt="">thegracecollectionsbydg@gmail.com</a></li>
                             </ul>
                         </div>
                         <!-- Sidebar CTA Box End -->
                     </div>
                     <!-- Page Single Sidebar Start -->
-                </div>  
-                
+                </div>
+
                 <div class="col-lg-8">
                     <!-- Privacy Policy Entry Start -->
                     <div class="privacy-policy-entry">
                         <!-- Privacy Policy Entry Header Start -->
                         <div class="privacy-policy-entry-header wow fadeInUp">
-                            <h3>Effective Date: 3rd July, 2026</h3>
-                            <p>Welcome to <a href="/">The Grace Collections by D&G</a>. Your privacy is important to us, and we are committed to protecting your personal information. This Privacy Policy explains how we collect, use, and safeguard your data when you visit our website.</p>
+                            <h3>Last updated: 8th December, 2026</h3>
+                            <p>The Grace Collections by D&amp;G operates this store and website, including all related information, content, features, tools, products and services, in order to provide you, the customer, with a curated shopping experience (the "Services"). The Grace Collections by D&amp;G is powered by Shopify, which enables us to provide the Services to you. This Privacy Policy describes how we collect, use, and disclose your personal information when you visit, use, or make a purchase or other transaction using the Services or otherwise communicate with us.</p>
+                            <p>Please read this Privacy Policy carefully. By using and accessing any of the Services, you acknowledge that you have read this Privacy Policy and understand the collection, use, and disclosure of your information as described in it.</p>
                         </div>
                         <!-- Privacy Policy Entry Header End -->
 
-                        <!-- Privacy Policy Entry Item Start -->
                         <div class="privacy-policy-entry-item" id="privacy_1">
-                            <!-- Section Title Start -->
                             <div class="section-title">
-                                <h2 class="text-anime-style-3" data-cursor="-opaque">1. Information we collect</h2>
-                                <p class="wow fadeInUp">We may collect the following types of information:</p>
+                                <h2 class="text-anime-style-3" data-cursor="-opaque">1. Personal information we collect</h2>
+                                <p class="wow fadeInUp">We may collect or process the following categories of personal information, depending on how you interact with the Services, where you live, and as permitted or required by applicable law:</p>
                             </div>
-                            <!-- Section Title End -->
 
-                            <!-- Privacy Policy Entry Item Content Start -->
                             <div class="privacy-policy-entry-item-content ">
-                                <!-- Privacy Policy Entry Item Content Box Start -->
                                 <div class="privacy-policy-entry-item-content-box wow fadeInUp">
-                                    <h3>a. Personal Information</h3>
-                                    <ul>
-                                        <li>Name</li>
-                                        <li>Email address</li>
-                                        <li>Phone number</li>
-                                        <li>Billing and shipping address</li>
-                                    </ul>
+                                    <h3>Contact details</h3>
+                                    <p>Your name, address, billing address, shipping address, phone number, and email address.</p>
                                 </div>
-                                <!-- Privacy Policy Entry Item Content Box End -->
-                                
-                                <!-- Privacy Policy Entry Item Content Box Start -->
                                 <div class="privacy-policy-entry-item-content-box wow fadeInUp" data-wow-delay="0.2s">
-                                    <h3>b. Payment Information</h3>
-                                    <p>We do not store your payment details. All transactions are processed securely through trusted payment gateways.</p>
+                                    <h3>Financial information</h3>
+                                    <p>Payment card information, financial account information, transaction details, form of payment, and payment confirmation. We do not store your full payment details ourselves &mdash; all transactions are processed securely through Shopify's trusted payment gateways.</p>
                                 </div>
-                                <!-- Privacy Policy Entry Item Content Box End -->
-
-                                <!-- Privacy Policy Entry Item Content Box Start -->
                                 <div class="privacy-policy-entry-item-content-box wow fadeInUp" data-wow-delay="0.4s">
-                                    <h3>c. Non Personal Information</h3>
+                                    <h3>Account, transaction, communications, device and usage information</h3>
                                     <ul>
-                                        <li>Browser type</li>
-                                        <li>IP address</li>
-                                        <li>Device information</li>
-                                        <li>Website usage data</li>
+                                        <li>Account information, including your username, password, and preferences</li>
+                                        <li>Transaction information, including items you view, cart, wishlist, purchase, return or cancel</li>
+                                        <li>Communications you send us, for example a customer support inquiry</li>
+                                        <li>Device information, including your device, browser, network connection and IP address</li>
+                                        <li>Usage information about how and when you interact with the Services</li>
                                     </ul>
-                                </div> 
-                                <!-- Privacy Policy Entry Item Content Box End -->
+                                </div>
                             </div>
-                            <!-- Privacy Policy Entry Item Content End -->
                         </div>
-                        <!-- Privacy Policy Entry Item End -->
 
-                        <!-- Privacy Policy Entry Item Start -->
                         <div class="privacy-policy-entry-item" id="privacy_2">
-                            <!-- Section Title Start -->
                             <div class="section-title">
-                                <h2 class="text-anime-style-3" data-cursor="-opaque">2. How we use your information</h2>
-                                <p class="wow fadeInUp">We use your information to:</p>
+                                <h2 class="text-anime-style-3" data-cursor="-opaque">2. Personal information sources</h2>
+                                <p class="wow fadeInUp">We may collect personal information:</p>
                             </div>
-                            <!-- Section Title End -->
 
-                            <!-- Privacy Policy Entry Item Content Box Start -->
                             <div class="privacy-policy-entry-item-content-box wow fadeInUp" data-wow-delay="0.2s">
                                 <ul>
-                                    <li>Process and deliver your orders</li>
-                                    <li>Communicate with you regarding purchases</li>
-                                    <li>Improve our website and services</li>
-                                    <li>Send promotional emails (only if you opt-in)</li>
-                                    <li>Prevent fraud and enhance security</li>
+                                    <li>Directly from you, when you create an account, use the Services, or communicate with us</li>
+                                    <li>Automatically through the Services, including through cookies and similar technologies</li>
+                                    <li>From our service providers, when they collect or process information on our behalf</li>
+                                    <li>From our partners or other third parties</li>
                                 </ul>
                             </div>
-                            <!-- Privacy Policy Entry Item Content Box End -->
                         </div>
-                        <!-- Privacy Policy Entry Item End -->
 
-                        <!-- Privacy Policy Entry Item Start -->
                         <div class="privacy-policy-entry-item" id="privacy_3">
-                            <!-- Section Title Start -->
                             <div class="section-title">
-                                <h2 class="text-anime-style-3" data-cursor="-opaque">3. Cookies & tracking technologies</h2>
-                                <p class="wow fadeInUp">We use cookies to:</p>
+                                <h2 class="text-anime-style-3" data-cursor="-opaque">3. How we use your information</h2>
+                                <p class="wow fadeInUp">Depending on how you interact with us, we may use your personal information to:</p>
                             </div>
-                            <!-- Section Title End -->
 
-                            <!-- Privacy Policy Entry Item Content Box Start -->
                             <div class="privacy-policy-entry-item-content-box wow fadeInUp" data-wow-delay="0.2s">
                                 <ul>
-                                    <li>Enhance user experience</li>
-                                    <li>Remember your preferences</li>
-                                    <li>Analyze website traffic</li>
+                                    <li>Provide, tailor and improve the Services &mdash; process payments, fulfil orders, manage your account, arrange shipping, facilitate returns and exchanges, and recommend products</li>
+                                    <li>Send marketing, advertising and promotional communications by email, text message or post, and show you relevant advertising</li>
+                                    <li>Authenticate your account, provide a secure payment experience, and detect or prevent fraudulent or malicious activity</li>
+                                    <li>Provide you with customer support and maintain our business relationship with you</li>
+                                    <li>Comply with applicable law or respond to valid legal process</li>
+                                    <li>Send you text messages, if you have opted in to receive them</li>
                                 </ul>
-                                <p>You can choose to disable cookies through your browser settings.</p>
                             </div>
-                            <!-- Privacy Policy Entry Item Content Box End -->
                         </div>
-                        <!-- Privacy Policy Entry Item End -->
 
-                        <!-- Privacy Policy Entry Item Start -->
                         <div class="privacy-policy-entry-item" id="privacy_4">
-                            <!-- Section Title Start -->
                             <div class="section-title">
-                                <h2 class="text-anime-style-3" data-cursor="-opaque">4. Sharing your information</h2>
-                                <p class="wow fadeInUp">We do not sell or rent your personal data. We may share your information with:</p>
+                                <h2 class="text-anime-style-3" data-cursor="-opaque">4. How we disclose information</h2>
+                                <p class="wow fadeInUp">In certain circumstances, we may disclose your personal information to third parties for legitimate purposes, including:</p>
                             </div>
-                            <!-- Section Title End -->
 
-                            <!-- Privacy Policy Entry Item Content Box Start -->
                             <div class="privacy-policy-entry-item-content-box wow fadeInUp" data-wow-delay="0.2s">
                                 <ul>
-                                    <li>Payment gateways</li>
-                                    <li>Shipping partners</li>
-                                    <li>Service providers assisting in operations</li>
+                                    <li>With Shopify, vendors and other third parties who perform services on our behalf, such as payment processing, data analytics, customer support, cloud storage, and fulfilment and shipping</li>
+                                    <li>With business and marketing partners to provide marketing services and advertise to you</li>
+                                    <li>When you direct or consent to our disclosure to a third party</li>
+                                    <li>With our affiliates or otherwise within our corporate group</li>
+                                    <li>In connection with a business transaction, to comply with legal obligations, or to protect or defend the Services and our rights</li>
                                 </ul>
-                                <p>All partners are obligated to keep your data secure.</p>
+                                <p>Depending on where you reside, you may have a right to direct us not to share your information to show you targeted advertisements based on your activity across different merchants and websites.</p>
                             </div>
-                            <!-- Privacy Policy Entry Item Content Box End -->
                         </div>
-                        <!-- Privacy Policy Entry Item End -->
 
-                        <!-- Privacy Policy Entry Item Start -->
                         <div class="privacy-policy-entry-item" id="privacy_5">
-                            <!-- Section Title Start -->
                             <div class="section-title">
-                                <h2 class="text-anime-style-3" data-cursor="-opaque">5. Data security</h2>
-                                <p class="wow fadeInUp">We implement appropriate security measures to protect your personal information from unauthorized access, alteration, or disclosure.</p>
+                                <h2 class="text-anime-style-3" data-cursor="-opaque">5. Relationship with Shopify</h2>
+                                <p class="wow fadeInUp">The Services are hosted by Shopify, which collects and processes personal information about your access to and use of the Services in order to provide and improve them for you. Information you submit to the Services will be transmitted to and shared with Shopify, as well as third parties that may be located in other countries than where you reside. To learn more about how Shopify uses your personal information, you can visit Shopify's own Consumer Privacy Policy.</p>
                             </div>
-                            <!-- Section Title End -->
                         </div>
-                        <!-- Privacy Policy Entry Item End -->
 
-                        <!-- Privacy Policy Entry Item Start -->
                         <div class="privacy-policy-entry-item" id="privacy_6">
-                            <!-- Section Title Start -->
                             <div class="section-title">
-                                <h2 class="text-anime-style-3" data-cursor="-opaque">6. Your rights</h2>
-                                <p class="wow fadeInUp">You have the right to:</p>
+                                <h2 class="text-anime-style-3" data-cursor="-opaque">6. Third-party websites</h2>
+                                <p class="wow fadeInUp">The Services may provide links to websites or other online platforms operated by third parties. If you follow such links, you should review their own privacy and security policies. We do not guarantee and are not responsible for the privacy or security of third-party sites, and our inclusion of a link does not imply any endorsement of its content.</p>
                             </div>
-                            <!-- Section Title End -->
+                        </div>
 
-                            <!-- Privacy Policy Entry Item Content Box Start -->
+                        <div class="privacy-policy-entry-item" id="privacy_7">
+                            <div class="section-title">
+                                <h2 class="text-anime-style-3" data-cursor="-opaque">7. Children's data</h2>
+                                <p class="wow fadeInUp">The Services are not intended to be used by children, and we do not knowingly collect personal information about children under the age of majority in your jurisdiction. If you are the parent or guardian of a child who has provided us with their personal information, you may contact us to request that it be deleted.</p>
+                            </div>
+                        </div>
+
+                        <div class="privacy-policy-entry-item" id="privacy_8">
+                            <div class="section-title">
+                                <h2 class="text-anime-style-3" data-cursor="-opaque">8. Security and retention</h2>
+                                <p class="wow fadeInUp">No security measures are perfect or impenetrable, and we cannot guarantee "perfect security"; any information you send to us may not be secure while in transit, so we recommend you do not use unsecure channels to communicate sensitive information. How long we retain your personal information depends on factors such as whether we need it to maintain your account, provide the Services, comply with legal obligations, or resolve disputes.</p>
+                            </div>
+                        </div>
+
+                        <div class="privacy-policy-entry-item" id="privacy_9">
+                            <div class="section-title">
+                                <h2 class="text-anime-style-3" data-cursor="-opaque">9. Your rights and choices</h2>
+                                <p class="wow fadeInUp">Depending on where you live, you may have some or all of the following rights, although they are not absolute and may apply only in certain circumstances:</p>
+                            </div>
+
                             <div class="privacy-policy-entry-item-content-box wow fadeInUp" data-wow-delay="0.2s">
                                 <ul>
-                                    <li>Access your personal data</li>
-                                    <li>Request correction or deletion</li>
-                                    <li>Opt-out of marketing communications</li>
-                                </ul> 
+                                    <li><b>Right to access / know</b> &mdash; request access to personal information we hold about you</li>
+                                    <li><b>Right to delete</b> &mdash; request that we delete personal information we maintain about you</li>
+                                    <li><b>Right to correct</b> &mdash; request that we correct inaccurate personal information</li>
+                                    <li><b>Right of portability</b> &mdash; receive a copy of your personal information, in certain circumstances</li>
+                                    <li><b>Managing communication preferences</b> &mdash; unsubscribe from promotional emails at any time</li>
+                                </ul>
+                                <p>If you reside in the UK or European Economic Area, you may also have the right to object to or restrict our processing of your personal information, and the right to withdraw consent where we rely on it. You may exercise any of these rights by contacting us using the details below.</p>
                             </div>
-                            <!-- Privacy Policy Entry Item Content Box End -->
                         </div>
-                        <!-- Privacy Policy Entry Item End -->
 
-                        <!-- Privacy Policy Entry Item Start -->
-                        <div class="privacy-policy-entry-item" id="privacy_7">
-                            <!-- Section Title Start -->
+                        <div class="privacy-policy-entry-item" id="privacy_10">
                             <div class="section-title">
-                                <h2 class="text-anime-style-3" data-cursor="-opaque">7. Third-party links</h2>
-                                <p class="wow fadeInUp">Our website may contain links to third-party websites. We are not responsible for their privacy practices.</p>
+                                <h2 class="text-anime-style-3" data-cursor="-opaque">10. Complaints</h2>
+                                <p class="wow fadeInUp">If you have complaints about how we process your personal information, please contact us using the details below. Depending on where you live, you may have the right to appeal our decision, or to lodge your complaint with your local data protection authority.</p>
                             </div>
-                            <!-- Section Title End -->
                         </div>
-                        <!-- Privacy Policy Entry Item End -->
 
-                        <!-- Privacy Policy Entry Item Start -->
-                        <div class="privacy-policy-entry-item" id="privacy_8">
-                            <!-- Section Title Start -->
+                        <div class="privacy-policy-entry-item" id="privacy_11">
                             <div class="section-title">
-                                <h2 class="text-anime-style-3" data-cursor="-opaque">8. Changes to this policy</h2>
-                                <p class="wow fadeInUp">We may update this Privacy Policy from time to time. Changes will be posted on this page with an updated effective date.</p>
+                                <h2 class="text-anime-style-3" data-cursor="-opaque">11. International transfers</h2>
+                                <p class="wow fadeInUp">We may transfer, store and process your personal information outside the country you live in. If we transfer your personal information out of the European Economic Area or the United Kingdom, we rely on recognised transfer mechanisms such as the European Commission's Standard Contractual Clauses, or equivalent contracts issued by the relevant UK authority, unless the destination country has been determined to provide an adequate level of protection.</p>
                             </div>
-                            <!-- Section Title End -->
                         </div>
-                        <!-- Privacy Policy Entry Item End -->
 
-                        <!-- Privacy Policy Entry Item Start -->
-                        <div class="privacy-policy-entry-item" id="privacy_9">
-                            <!-- Section Title Start -->
+                        <div class="privacy-policy-entry-item" id="privacy_12">
                             <div class="section-title">
-                                <h2 class="text-anime-style-3" data-cursor="-opaque">9. Contact us</h2>
-                                <p class="wow fadeInUp">If you have any questions about this Privacy Policy, please contact us:</p>
+                                <h2 class="text-anime-style-3" data-cursor="-opaque">12. Changes to this policy</h2>
+                                <p class="wow fadeInUp">We may update this Privacy Policy from time to time, including to reflect changes to our practices or for other operational, legal, or regulatory reasons. We will post the revised Privacy Policy on this website and update the "Last updated" date.</p>
                             </div>
-                            <!-- Section Title End -->
+                        </div>
 
-                            <!-- Privacy Policy Entry Item Content Box Start -->
+                        <div class="privacy-policy-entry-item" id="privacy_13">
+                            <div class="section-title">
+                                <h2 class="text-anime-style-3" data-cursor="-opaque">13. Contact us</h2>
+                                <p class="wow fadeInUp">Should you have any questions about our privacy practices or this Privacy Policy, or wish to exercise any of the rights available to you, please contact us:</p>
+                            </div>
+
                             <div class="privacy-policy-entry-item-content-box wow fadeInUp" data-wow-delay="0.2s">
                                 <ul class="contact-list-box">
-                                    <li><b>Phone:</b> <a href="tel:123456789"> +000(123) 456789</a></li>
-                                    <li><b>E-mail:</b> <a href="mailto:info@dominname.com">info@dominname.com</a></li>
-                                    <li><b>Address:</b> 123 Lorem Street, Ipsum Nagar, Dolor City, 360001</li>
+                                    <li><b>Phone:</b> <a href="tel:+447466548996"> 07466 548996</a></li>
+                                    <li><b>E-mail:</b> <a href="mailto:thegracecollectionsbydg@gmail.com">thegracecollectionsbydg@gmail.com</a></li>
+                                    <li><b>Address:</b> 7 Dove Road, SG1 3YJ, United Kingdom</li>
                                 </ul>
                             </div>
-                            <!-- Privacy Policy Entry Item Content Box End -->
                         </div>
-                        <!-- Privacy Policy Entry Item End -->
                     </div>
                     <!-- Privacy Policy Entry End -->
                 </div>
@@ -260,4 +239,3 @@
         </div>
     </div>
     <!-- Page Privacy Policy End -->
-

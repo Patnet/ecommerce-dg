@@ -42,8 +42,8 @@
                         <div class="sidebar-cta-box wow fadeInUp" data-wow-delay="0.25s">
                             <h2 class="sidebar-cta-title">Need some help or want to chat</h2>
                             <ul>
-                                <li><a href="tel:123456789"><img src="/assets/images/icon-phone-primary.svg" alt="">+0(123) 456789</a></li>
-                                <li><a href="mailto:info@example.com"><img src="/assets/images/icon-mail-primary.svg" alt="">info@example.com</a></li>
+                                <li><a href="tel:+447466548996"><img src="/assets/images/icon-phone-primary.svg" alt="">07466 548996</a></li>
+                                <li><a href="mailto:thegracecollectionsbydg@gmail.com"><img src="/assets/images/icon-mail-primary.svg" alt="">thegracecollectionsbydg@gmail.com</a></li>
                             </ul>
                         </div>
                         <!-- Sidebar CTA Box End -->
