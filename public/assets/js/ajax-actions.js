@@ -2,6 +2,21 @@
    of a normal form POST, so these CTAs never reload the page. Each form
    opts in with a js-ajax-* class; everything else keeps submitting normally. */
 (function () {
+	// The header search modal (#exampleModal) uses a transparent blurred
+	// backdrop (see custom.css). That styling must not leak onto other
+	// modals (e.g. the WhatsApp inquiry modal), so it's gated behind this
+	// body class instead of applying to every .modal-backdrop.
+	document.addEventListener('show.bs.modal', function (e) {
+		if (e.target.id === 'exampleModal') {
+			document.body.classList.add('search-modal-open');
+		}
+	});
+	document.addEventListener('hidden.bs.modal', function (e) {
+		if (e.target.id === 'exampleModal') {
+			document.body.classList.remove('search-modal-open');
+		}
+	});
+
 	function notify(message, success) {
 		if (window.showToast && message) {
 			window.showToast(message, success ? 'success' : 'error');

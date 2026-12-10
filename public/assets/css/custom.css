@@ -694,7 +694,12 @@ a:focus{
 	overflow: hidden;
 }
 
-.modal-backdrop.show{
+/* Scoped to the header search modal only (body.search-modal-open, toggled
+   in ajax-actions.js). Unscoped, this made EVERY modal's backdrop (incl.
+   the WhatsApp inquiry modal) transparent while open, then revert to
+   Bootstrap's default opaque black for the ~150ms fade-out once .show is
+   removed — a visible flash on close. */
+body.search-modal-open .modal-backdrop.show{
 	background: transparent;
 }
 
@@ -710,11 +715,11 @@ a:focus{
 	padding: 0;
 }
 
-.modal-open{
+body.search-modal-open.modal-open{
 	padding: 0 !important;
 }
 
-.modal-backdrop{
+body.search-modal-open .modal-backdrop{
 	z-index: 0;
 }
 
