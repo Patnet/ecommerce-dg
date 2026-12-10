@@ -109,4 +109,12 @@ return [
     'wishlist.empty' => 'Votre liste d\'envies est vide. Parcourez la boutique et cliquez sur le cœur d\'un produit pour l\'ajouter ici.',
     'wishlist.back_to_shop' => 'Retour à la boutique',
     'wishlist.remove' => 'Retirer de la liste d\'envies',
+
+    'blog.read_more' => 'Lire la suite',
+    'blog.by' => 'Par',
+    'blog.tags' => 'Mots-clés :',
+    'blog.related' => 'Vous aimerez aussi',
+    'blog.empty' => 'Aucun article publié pour le moment - revenez bientôt.',
+    'blog.home_section_label' => 'Derniers articles',
+    'blog.home_section_title' => 'Sur notre blog',
 ];

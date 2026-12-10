@@ -109,4 +109,12 @@ return [
     'wishlist.empty' => 'Your wishlist is empty. Browse the shop and tap the heart icon on any product to save it here.',
     'wishlist.back_to_shop' => 'Back to Shop',
     'wishlist.remove' => 'Remove from wishlist',
+
+    'blog.read_more' => 'Read More',
+    'blog.by' => 'By',
+    'blog.tags' => 'Tags:',
+    'blog.related' => 'You Might Also Like',
+    'blog.empty' => 'No articles published yet - check back soon.',
+    'blog.home_section_label' => 'Latest Blog',
+    'blog.home_section_title' => 'From Our Blog',
 ];

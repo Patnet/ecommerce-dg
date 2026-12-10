@@ -10,6 +10,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductImage;
+use App\Models\BlogPost;
 use App\Models\ProductVariant;
 use App\Models\User;
 use App\Models\Wishlist;
@@ -76,7 +77,7 @@ $registerPage = function (string $path, string $view, array $titles, ?callable $
 $registerPage('', 'pages/home', [
     'en' => 'Handcrafted Lifestyle Essentials',
     'fr' => 'Essentiels artisanaux pour une vie élégante',
-]);
+], fn () => ['latestPosts' => BlogPost::paginate(1, 3)]);
 
 $registerPage('/boutique', 'pages/shop', [
     'en' => 'Shop',
@@ -304,15 +305,39 @@ $registerPage('/compte/telechargements', 'pages/account-downloads', [
     'fr' => 'Mes téléchargements',
 ]);
 
+$blogPerPage = 6;
+$blogPageData = function (Request $request) use ($blogPerPage) {
+    $page = max(1, (int) $request->query('page', '1'));
+
+    return [
+        'posts' => BlogPost::paginate($page, $blogPerPage),
+        'currentPage' => $page,
+        'totalPages' => max(1, (int) ceil(BlogPost::countPublished() / $blogPerPage)),
+    ];
+};
+
 $registerPage('/blog', 'pages/blog', [
     'en' => 'Blog',
     'fr' => 'Blog',
-]);
+], $blogPageData);
 
-$registerPage('/blog/article', 'pages/blog-single', [
-    'en' => 'Transform Your Home with Timeless Handmade Decor',
-    'fr' => 'Transform Your Home with Timeless Handmade Decor',
-]);
+$blogSinglePageData = function (Request $request, array $params) {
+    $post = BlogPost::findBySlug($params['slug'] ?? '');
+    if ($post === null) {
+        return null;
+    }
+
+    return [
+        '_pageTitle' => $post['title'],
+        'post' => $post,
+        'relatedPosts' => BlogPost::related((int) $post['id']),
+    ];
+};
+
+$registerPage('/blog/article/{slug}', 'pages/blog-single', [
+    'en' => 'Blog Post',
+    'fr' => 'Article de blog',
+], $blogSinglePageData);
 
 $registerPage('/a-propos', 'pages/about', [
     'en' => 'About Us',

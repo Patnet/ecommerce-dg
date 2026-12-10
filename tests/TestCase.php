@@ -50,6 +50,23 @@ abstract class TestCase extends BaseTestCase
         return (int) $pdo->lastInsertId();
     }
 
+    protected function seedBlogPost(string $slug = 'test-post', ?string $publishedAt = '2026-01-01 09:00:00'): int
+    {
+        $pdo = Database::connection();
+        $pdo->prepare(
+            'INSERT INTO blog_posts (slug, title, excerpt, body, featured_image, tags, published_at) VALUES (:slug, :title, :excerpt, :body, :featured_image, :tags, :published_at)'
+        )->execute([
+            'slug' => $slug,
+            'title' => 'Test Post Title',
+            'excerpt' => 'Test post excerpt.',
+            'body' => '<p>Test post body.</p>',
+            'featured_image' => '/assets/images/post-1.jpg',
+            'tags' => 'Test,Post',
+            'published_at' => $publishedAt,
+        ]);
+        return (int) $pdo->lastInsertId();
+    }
+
     protected function seedVariant(?int $productId = null, int $stockQty = 5): int
     {
         $productId ??= $this->seedProduct();

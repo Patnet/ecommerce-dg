@@ -72,4 +72,15 @@ class LangTest extends TestCase
         $this->assertSame('en', Lang::languageFromPath('/en/boutique'));
         $this->assertNull(Lang::languageFromPath('/boutique'));
     }
+
+    public function test_format_date_uses_english_month_name_by_default(): void
+    {
+        $this->assertSame('3 November 2026', Lang::formatDate('2026-11-03 09:00:00'));
+    }
+
+    public function test_format_date_uses_french_month_name_when_set(): void
+    {
+        Lang::set('fr');
+        $this->assertSame('3 novembre 2026', Lang::formatDate('2026-11-03 09:00:00'));
+    }
 }

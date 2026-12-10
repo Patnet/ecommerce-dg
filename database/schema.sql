@@ -179,7 +179,11 @@ CREATE TABLE blog_posts (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     slug VARCHAR(190) NOT NULL UNIQUE,
     title VARCHAR(190) NOT NULL,
+    excerpt TEXT NOT NULL,
     body TEXT NOT NULL,
+    featured_image VARCHAR(255) NULL,
+    tags VARCHAR(190) NULL,
+    author_name VARCHAR(190) NOT NULL DEFAULT 'The Grace Collections Team',
     published_at DATETIME NULL
 ) ENGINE=InnoDB;
 

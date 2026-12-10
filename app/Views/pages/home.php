@@ -1156,8 +1156,8 @@
                 <div class="col-lg-12">
                     <!-- Section Title Start -->
                     <div class="section-title section-title-center">
-                        <span class="section-sub-title wow fadeInUp">Latest Blog</span>
-                        <h2 class="text-anime-style-3" data-cursor="-opaque">Explore Our Latest Craft Stories</h2>
+                        <span class="section-sub-title wow fadeInUp"><?= htmlspecialchars(\App\Core\Lang::t('blog.home_section_label')) ?></span>
+                        <h2 class="text-anime-style-3" data-cursor="-opaque"><?= htmlspecialchars(\App\Core\Lang::t('blog.home_section_title')) ?></h2>
                     </div>
                     <!-- Section Title End -->
                 </div>
@@ -1167,65 +1167,28 @@
                 <div class="col-lg-12">
                     <!-- Post Item List Start -->
                     <div class="post-item-list">
+                        <?php foreach ($latestPosts as $index => $post): ?>
+                        <?php $postUrl = \App\Core\Lang::url('/blog/article/' . $post['slug']); ?>
                         <!-- Post Item Start -->
-                        <div class="post-item wow fadeInUp">
+                        <div class="post-item wow fadeInUp" data-wow-delay="<?= $index * 0.2 ?>s">
                             <div class="post-item-image">
-                                <a href="/blog" data-cursor-text="View">
+                                <a href="<?= $postUrl ?>" data-cursor-text="View">
                                     <figure class="image-anime">
-                                        <img src="/assets/images/post-1.jpg" alt="">
-                                    </figure>
-                                </a>
-                            </div>
-                            <div class="post-item-body">                           
-                                <div class="post-item-content">
-                                    <h2><a href="/blog">Transform Your Home with Timeless Handmade Decor</a></h2>
-                                </div>
-                                <div class="post-item-btn">
-                                    <a href="/blog" class="readmore-btn">Read More</a>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- Post Item End -->
-
-                        <!-- Post Item Start -->
-                        <div class="post-item wow fadeInUp" data-wow-delay="0.2s">
-                            <div class="post-item-image">
-                                <a href="/blog" data-cursor-text="View">
-                                    <figure class="image-anime">
-                                        <img src="/assets/images/post-2.jpg" alt="">
-                                    </figure>
-                                </a>
-                            </div>
-                            <div class="post-item-body">                        
-                                <div class="post-item-content">
-                                    <h2><a href="/blog">Explore the Beauty of Traditional Artisan Pottery</a></h2>
-                                </div>
-                                <div class="post-item-btn">
-                                    <a href="/blog" class="readmore-btn">Read More</a>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- Post Item End -->
-    
-                        <!-- Post Item Start -->
-                        <div class="post-item wow fadeInUp" data-wow-delay="0.4s">
-                            <div class="post-item-image">
-                                <a href="/blog" data-cursor-text="View">
-                                    <figure class="image-anime">
-                                        <img src="/assets/images/post-3.jpg" alt="">
+                                        <img src="<?= htmlspecialchars($post['featured_image'] ?? '/assets/images/post-1.jpg') ?>" alt="">
                                     </figure>
                                 </a>
                             </div>
                             <div class="post-item-body">
                                 <div class="post-item-content">
-                                    <h2><a href="/blog">Sustainable Handmade Products for Modern Living</a></h2>
+                                    <h2><a href="<?= $postUrl ?>"><?= htmlspecialchars($post['title']) ?></a></h2>
                                 </div>
                                 <div class="post-item-btn">
-                                    <a href="/blog" class="readmore-btn">Read More</a>
+                                    <a href="<?= $postUrl ?>" class="readmore-btn"><?= htmlspecialchars(\App\Core\Lang::t('blog.read_more')) ?></a>
                                 </div>
                             </div>
                         </div>
                         <!-- Post Item End -->
+                        <?php endforeach; ?>
                     </div>
                     <!-- Post Item List End -->
                 </div>

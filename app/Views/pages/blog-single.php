@@ -1,3 +1,10 @@
+<?php
+/**
+ * @var array $post
+ * @var array $relatedPosts
+ */
+$tags = $post['tags'] !== null ? array_filter(array_map('trim', explode(',', $post['tags']))) : [];
+?>
     <!-- Page Header Start -->
     <div class="page-header dark-section parallaxie">
         <div class="container">
@@ -5,11 +12,11 @@
                 <div class="col-xl-9">
                     <!-- Page Header Box Start -->
                     <div class="page-header-box">
-                        <h1 class="text-anime-style-3" data-cursor="-opaque">Transform Your Home with Timeless Handmade Decor</h1>
+                        <h1 class="text-anime-style-3" data-cursor="-opaque"><?= htmlspecialchars($post['title']) ?></h1>
                         <div class="post-single-meta wow fadeInUp">
 							<ol class="breadcrumb">
-                                <li><i class="fa-regular fa-user"></i> Admin</li>
-								<li><i class="fa-regular fa-clock"></i> 03 August, 2026</li>
+                                <li><i class="fa-regular fa-user"></i> <?= htmlspecialchars(\App\Core\Lang::t('blog.by')) ?> <?= htmlspecialchars($post['author_name']) ?></li>
+								<li><i class="fa-regular fa-clock"></i> <?= htmlspecialchars(\App\Core\Lang::formatDate($post['published_at'])) ?></li>
                             </ol>
 						</div>
                     </div>
@@ -28,7 +35,7 @@
                     <!-- Post Featured Image Start -->
                     <div class="post-image">
                         <figure class="image-anime reveal">
-                            <img src="/assets/images/post-1.jpg" alt="">
+                            <img src="<?= htmlspecialchars($post['featured_image'] ?? '/assets/images/post-1.jpg') ?>" alt="">
                         </figure>
                     </div>
                     <!-- Post Featured Image Start -->
@@ -37,32 +44,11 @@
                     <div class="post-content">
                         <!-- Post Entry Start -->
                         <div class="post-entry">
-                            <p class="wow fadeInUp">Handmade décor is more than just a design choice-it's a celebration of artistry, tradition, and individuality. Every handcrafted piece tells a unique story through the hands of skilled artisans, bringing warmth and authenticity into modern interiors. From terracotta pottery to hand-carved wooden accents, these timeless creations effortlessly elevate any space while preserving centuries-old craftsmanship.</p>
-
-                            <p class="wow fadeInUp" data-wow-delay="0.2s">Unlike mass-produced items, handcrafted décor showcases intricate details, natural materials, and exceptional quality. Whether you're decorating a cozy apartment or a spacious home, artisan-made pieces create an inviting atmosphere that reflects your personal style and appreciation for authentic craftsmanship.</p>
-                            
-                            <blockquote class="wow fadeInUp" data-wow-delay="0.4s">
-                                <p>"A handcrafted home isn't built with trends alone-it is shaped by stories, tradition, and timeless artistry that bring warmth, character, and meaning to every room, making each corner feel deeply personal and beautifully lived in for years to come."</p>
-                            </blockquote>
-
-                            <p class="wow fadeInUp" data-wow-delay="0.6s">Handmade pieces also bring a sense of connection to the spaces we live in. Each item carries the touch of the maker, making your home feel more personal and meaningful. By choosing artisan décor, you not only enhance your interiors but also support creative traditions that continue to inspire beauty and originality.</p>
-
-                            <h2 class="wow fadeInUp">Why Choose Handmade Home Décor</h2>
-
-                            <p class="wow fadeInUp" data-wow-delay="0.2s">Handmade home décor brings warmth, character, and authenticity to any space. Each piece is carefully crafted by skilled artisans, making it unique in design and rich in detail. Unlike mass-produced items, handmade décor often uses natural materials and traditional techniques.</p>
-
-                            <ul class="wow fadeInUp" data-wow-delay="0.4s">
-                                <li>Authentic craftsmanship means every piece is individually crafted with exceptional attention to detail.</li>
-                                <li>Sustainable materials are often used in handmade products, including eco-friendly and sourced options.</li>
-                                <li>Timeless design keeps artisan creations beautiful beyond changing interior design trends.</li>
-                                <li>Supporting local artisans helps preserve traditional skills and empowers craft communities.</li>
-                                <li>Unique character ensures no two handmade products are exactly alike, making each item truly special.</li>
-                            </ul>
-
-                            <p class="wow fadeInUp" data-wow-delay="0.6s">Whether it's a handcrafted ceramic vase, a woven basket, or a beautifully carved wooden sculpture, artisan décor transforms ordinary spaces into meaningful homes filled with personality and elegance.</p>
+                            <?= $post['body'] ?>
                         </div>
                         <!-- Post Entry End -->
 
+                        <?php if ($tags !== []): ?>
                         <!-- Post Tag Links Start -->
                         <div class="post-tag-links">
                             <div class="row align-items-center">
@@ -70,10 +56,10 @@
                                     <!-- Post Tags Start -->
                                     <div class="post-tags wow fadeInUp" data-wow-delay="0.8s">
                                         <span class="tag-links">
-                                            Tags:
-                                            <a href="#">Handmade</a>
-                                            <a href="#">Artisan</a>
-                                            <a href="#">Décor</a>
+                                            <?= htmlspecialchars(\App\Core\Lang::t('blog.tags')) ?>
+                                            <?php foreach ($tags as $tag): ?>
+                                            <a href="#"><?= htmlspecialchars($tag) ?></a>
+                                            <?php endforeach; ?>
                                         </span>
                                     </div>
                                     <!-- Post Tags End -->
@@ -94,11 +80,44 @@
                             </div>
                         </div>
                         <!-- Post Tag Links End -->
+                        <?php endif; ?>
                     </div>
                     <!-- Post Single Content End -->
                 </div>
+
+                <?php if ($relatedPosts !== []): ?>
+                <div class="col-lg-12">
+                    <!-- Related Posts Start -->
+                    <div class="post-item-list">
+                        <div class="section-title">
+                            <h2 class="text-anime-style-3" data-cursor="-opaque"><?= htmlspecialchars(\App\Core\Lang::t('blog.related')) ?></h2>
+                        </div>
+                        <?php foreach ($relatedPosts as $index => $related): ?>
+                        <?php $relatedUrl = \App\Core\Lang::url('/blog/article/' . $related['slug']); ?>
+                        <div class="post-item wow fadeInUp" data-wow-delay="<?= $index * 0.2 ?>s">
+                            <div class="post-item-image">
+                                <a href="<?= $relatedUrl ?>" data-cursor-text="View">
+                                    <figure class="image-anime">
+                                        <img src="<?= htmlspecialchars($related['featured_image'] ?? '/assets/images/post-1.jpg') ?>" alt="">
+                                    </figure>
+                                </a>
+                            </div>
+                            <div class="post-item-body">
+                                <div class="post-item-content">
+                                    <h2><a href="<?= $relatedUrl ?>"><?= htmlspecialchars($related['title']) ?></a></h2>
+                                    <p><?= htmlspecialchars($related['excerpt']) ?></p>
+                                </div>
+                                <div class="post-item-btn">
+                                    <a href="<?= $relatedUrl ?>" class="readmore-btn"><?= htmlspecialchars(\App\Core\Lang::t('blog.read_more')) ?></a>
+                                </div>
+                            </div>
+                        </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <!-- Related Posts End -->
+                </div>
+                <?php endif; ?>
             </div>
         </div>
     </div>
     <!-- Page Single Post End -->
-

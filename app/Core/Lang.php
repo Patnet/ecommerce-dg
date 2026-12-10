@@ -51,4 +51,12 @@ class Lang
 
         return null;
     }
+
+    public static function formatDate(string $datetime): string
+    {
+        $locale = self::$current === 'fr' ? 'fr_FR' : 'en_GB';
+        $formatter = new \IntlDateFormatter($locale, \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, null, null, 'd MMMM y');
+
+        return $formatter->format(new \DateTimeImmutable($datetime));
+    }
 }
