@@ -290,4 +290,73 @@ class RoutesTest extends TestCase
         $this->assertSame(302, $removeResponse->status());
         $this->assertFalse(Wishlist::contains($userId, $productId));
     }
+
+    public function test_add_to_cart_adds_a_simple_product_and_redirects_to_cart(): void
+    {
+        $productId = $this->seedProduct(null, 'traditional-handmade-trays');
+        $token = Csrf::token();
+
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/panier/ajouter', [], [
+            'product_id' => (string) $productId,
+            'qty' => '2',
+            'csrf_token' => $token,
+        ]));
+
+        $this->assertSame(302, $response->status());
+        $this->assertSame('/en/panier', $response->header('Location'));
+        $items = CartService::items();
+        $this->assertCount(1, $items);
+        $this->assertSame(2, $items[0]['quantity']);
+    }
+
+    public function test_add_to_cart_respects_the_chosen_variant(): void
+    {
+        $productId = $this->seedProduct(null, 'traditional-handmade-trays');
+        $variantId = $this->seedVariant($productId, stockQty: 5);
+        $token = Csrf::token();
+
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/panier/ajouter', [], [
+            'product_id' => (string) $productId,
+            'variant_id' => (string) $variantId,
+            'qty' => '1',
+            'csrf_token' => $token,
+        ]));
+
+        $this->assertSame(302, $response->status());
+        $items = CartService::items();
+        $this->assertCount(1, $items);
+        $this->assertSame($variantId, (int) $items[0]['variant_id']);
+    }
+
+    public function test_add_to_cart_redirects_with_error_when_variant_required_but_missing(): void
+    {
+        $productId = $this->seedProduct(null, 'traditional-handmade-trays');
+        $this->seedVariant($productId, stockQty: 5);
+        $token = Csrf::token();
+
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/panier/ajouter', [], [
+            'product_id' => (string) $productId,
+            'qty' => '1',
+            'redirect' => '/produit/traditional-handmade-trays',
+            'csrf_token' => $token,
+        ]));
+
+        $this->assertSame(302, $response->status());
+        $this->assertSame('/produit/traditional-handmade-trays?erreur=variant', $response->header('Location'));
+        $this->assertCount(0, CartService::items());
+    }
+
+    public function test_add_to_cart_requires_csrf_token(): void
+    {
+        $productId = $this->seedProduct(null, 'traditional-handmade-trays');
+        Csrf::token();
+
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/panier/ajouter', [], [
+            'product_id' => (string) $productId,
+            'qty' => '1',
+            'csrf_token' => 'wrong-token',
+        ]));
+
+        $this->assertSame(419, $response->status());
+    }
 }

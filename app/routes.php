@@ -15,6 +15,7 @@ use App\Models\Category;
 use App\Models\ProductVariant;
 use App\Models\User;
 use App\Models\Wishlist;
+use App\Services\CartService;
 use App\Services\StripeService;
 
 /** @var App\Core\Router $router */
@@ -144,6 +145,7 @@ $productPageData = function (Request $request, array $params) {
         'wishlistedProductIds' => $currentUser !== null
             ? array_column(Wishlist::forUser((int) $currentUser['id']), 'id')
             : [],
+        'cartVariantError' => $request->query('erreur') === 'variant',
     ];
 };
 
@@ -175,6 +177,35 @@ $registerPage('/panier', 'pages/cart', [
     'en' => 'Cart',
     'fr' => 'Panier',
 ]);
+
+$registerAddToCartPost = function (string $fullPath, string $lang) use ($router) {
+    $router->post($fullPath, function (Request $request) use ($lang) {
+        Lang::set($lang);
+
+        if (!Csrf::verify((string) $request->input('csrf_token', ''))) {
+            return Response::html('', 419);
+        }
+
+        $redirectTo = Auth::safeRedirectTarget((string) $request->input('redirect', ''), Lang::url('/panier'));
+        $productId = (int) $request->input('product_id', 0);
+        $variantIdRaw = (string) $request->input('variant_id', '');
+        $variantId = $variantIdRaw !== '' ? (int) $variantIdRaw : null;
+        $qty = max(1, (int) $request->input('qty', 1));
+
+        try {
+            CartService::addItem($productId, $variantId, $qty);
+        } catch (\InvalidArgumentException $e) {
+            $separator = str_contains($redirectTo, '?') ? '&' : '?';
+
+            return Response::redirect($redirectTo . $separator . 'erreur=variant');
+        }
+
+        return Response::redirect($redirectTo);
+    });
+};
+$registerAddToCartPost('/panier/ajouter', 'en');
+$registerAddToCartPost('/en/panier/ajouter', 'en');
+$registerAddToCartPost('/fr/panier/ajouter', 'fr');
 
 $registerPage('/commande', 'pages/checkout', [
     'en' => 'Checkout',

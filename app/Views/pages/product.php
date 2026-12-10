@@ -14,6 +14,22 @@ $variantGroups = [];
 foreach ($variants as $variant) {
     $variantGroups[$variant['name']][] = $variant;
 }
+
+// Default-check the first in-stock option (falling back to the first option
+// if every option is out of stock) so a disabled "checked" radio never
+// leaves the group with nothing selected on submit.
+$defaultCheckedVariantId = null;
+foreach ($variantGroups as $options) {
+    foreach ($options as $option) {
+        if ($option['stock_qty'] > 0) {
+            $defaultCheckedVariantId = (int) $option['id'];
+            break 2;
+        }
+    }
+}
+if ($defaultCheckedVariantId === null && $variants !== []) {
+    $defaultCheckedVariantId = (int) $variants[0]['id'];
+}
 ?>
     <!-- Page Product Single Start -->
     <div class="page-product-single">
@@ -26,8 +42,8 @@ foreach ($variants as $variant) {
                         <div class="product-single-breadcrumb-list">
                             <nav class="wow fadeInUp">
                                 <ol class="breadcrumb">
-                                    <li class="breadcrumb-item"><a href="<?= \App\Core\Lang::url('/') ?>">Home</a></li>
-                                    <li class="breadcrumb-item"><a href="<?= \App\Core\Lang::url('/boutique') ?>">Shop</a></li>
+                                    <li class="breadcrumb-item"><a href="<?= \App\Core\Lang::url('/') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.home')) ?></a></li>
+                                    <li class="breadcrumb-item"><a href="<?= \App\Core\Lang::url('/boutique') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.shop')) ?></a></li>
                                     <li class="breadcrumb-item active" aria-current="page"><?= htmlspecialchars($product['name']) ?></li>
                                 </ol>
                             </nav>
@@ -93,7 +109,7 @@ foreach ($variants as $variant) {
                                         <?php for ($i = 1; $i <= 5; $i++): ?>
                                         <i class="fa-solid fa-star<?= $i > $averageRating ? '-o' : '' ?>"></i>
                                         <?php endfor; ?>
-                                    </span>(<?= count($reviews) ?> Reviews)</p>
+                                    </span><?= htmlspecialchars(sprintf(\App\Core\Lang::t('product.reviews_count'), count($reviews))) ?></p>
                                 </div>
                                 <!-- Product Single title End -->
 
@@ -111,7 +127,7 @@ foreach ($variants as $variant) {
                                         <sub>£<?= number_format($product['price_cents'] / 100, 2) ?></sub>
                                         <?php endif; ?>
                                     </h2>
-                                    <span>Inclusive of all taxes*</span>
+                                    <span><?= htmlspecialchars(\App\Core\Lang::t('product.tax_note')) ?></span>
                                 </div>
                                 <!-- Product Single Price End -->
 
@@ -120,10 +136,10 @@ foreach ($variants as $variant) {
                                 <div class="product-single-finishing-types wow fadeInUp" data-wow-delay="0.4s">
                                     <h3><?= htmlspecialchars($groupName) ?> :</h3>
                                     <ul>
-                                        <?php foreach ($options as $index => $option): ?>
+                                        <?php foreach ($options as $option): ?>
                                         <li>
-                                            <input type="radio" id="variant-<?= (int) $option['id'] ?>" name="variant-<?= htmlspecialchars($groupName) ?>" value="<?= (int) $option['id'] ?>" <?= $index === 0 ? 'checked' : '' ?> <?= $option['stock_qty'] <= 0 ? 'disabled' : '' ?>>
-                                            <label for="variant-<?= (int) $option['id'] ?>"><?= htmlspecialchars($option['value']) ?><?= $option['stock_qty'] <= 0 ? ' (Out of stock)' : '' ?></label>
+                                            <input type="radio" id="variant-<?= (int) $option['id'] ?>" name="variant_id" form="add-to-cart-form" value="<?= (int) $option['id'] ?>" <?= (int) $option['id'] === $defaultCheckedVariantId ? 'checked' : '' ?> <?= $option['stock_qty'] <= 0 ? 'disabled' : '' ?>>
+                                            <label for="variant-<?= (int) $option['id'] ?>"><?= htmlspecialchars($option['value']) ?><?= $option['stock_qty'] <= 0 ? ' ' . htmlspecialchars(\App\Core\Lang::t('product.out_of_stock')) : '' ?></label>
                                         </li>
                                         <?php endforeach; ?>
                                     </ul>
@@ -132,15 +148,23 @@ foreach ($variants as $variant) {
                                 <?php endforeach; ?>
 
                                 <!-- Product Single Content Body Start -->
+                                <?php if (($cartVariantError ?? false)): ?>
+                                <p class="text-danger"><?= htmlspecialchars(\App\Core\Lang::t('product.variant_required')) ?></p>
+                                <?php endif; ?>
                                 <div class="product-single-content-body wow fadeInUp" data-wow-delay="0.4s">
-                                    <div class="qty-box">
-                                        <button class="qty-btn minus"><i class="fa-solid fa-minus"></i></button>
-                                        <input type="text" class="qty-input" value="01" readonly>
-                                        <button class="qty-btn plus"><i class="fa-solid fa-plus"></i></button>
-                                    </div>
-                                    <div class="product-single-content-btn">
-                                        <a href="<?= \App\Core\Lang::url('/panier') ?>" class="btn-default btn-accent">Add To Cart</a>
-                                    </div>
+                                    <form id="add-to-cart-form" method="post" action="<?= \App\Core\Lang::url('/panier/ajouter') ?>">
+                                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token()) ?>">
+                                        <input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
+                                        <input type="hidden" name="redirect" value="<?= htmlspecialchars(\App\Core\Lang::url('/produit/' . $product['slug'])) ?>">
+                                        <div class="qty-box">
+                                            <button type="button" class="qty-btn minus"><i class="fa-solid fa-minus"></i></button>
+                                            <input type="text" class="qty-input" name="qty" value="01" readonly>
+                                            <button type="button" class="qty-btn plus"><i class="fa-solid fa-plus"></i></button>
+                                        </div>
+                                        <div class="product-single-content-btn">
+                                            <button type="submit" class="btn-default btn-accent"><?= htmlspecialchars(\App\Core\Lang::t('product.add_to_cart')) ?></button>
+                                        </div>
+                                    </form>
                                     <div class="product-single-action">
                                         <ul>
                                             <li>
@@ -159,7 +183,7 @@ foreach ($variants as $variant) {
 
                                 <!-- Product Single Payment Method Start -->
                                 <div class="product-single-payment-method wow fadeInUp" data-wow-delay="0.6s">
-                                    <h3>Payment Methods:</h3>
+                                    <h3><?= htmlspecialchars(\App\Core\Lang::t('product.payment_methods')) ?></h3>
                                     <ul>
                                         <li><a href="#"><img src="/assets/images/icon-payment-option-1.svg" alt=""></a></li>
                                         <li><a href="#"><img src="/assets/images/icon-payment-option-2.svg" alt=""></a></li>
@@ -183,13 +207,13 @@ foreach ($variants as $variant) {
                                 <div class="product-step-nav">
                                     <ul class="nav nav-tabs" id="mvTab" role="tablist">
                                         <li class="nav-item" role="presentation">
-                                            <button class="nav-link active" id="first-tab" data-bs-toggle="tab" data-bs-target="#first" type="button" role="tab" aria-controls="first" aria-selected="true">Product Description</button>
+                                            <button class="nav-link active" id="first-tab" data-bs-toggle="tab" data-bs-target="#first" type="button" role="tab" aria-controls="first" aria-selected="true"><?= htmlspecialchars(\App\Core\Lang::t('product.tab_description')) ?></button>
                                         </li>
                                         <li class="nav-item" role="presentation">
-                                            <button class="nav-link" id="second-tab" data-bs-toggle="tab" data-bs-target="#second" type="button" role="tab" aria-controls="second" aria-selected="false">Additional Information</button>
+                                            <button class="nav-link" id="second-tab" data-bs-toggle="tab" data-bs-target="#second" type="button" role="tab" aria-controls="second" aria-selected="false"><?= htmlspecialchars(\App\Core\Lang::t('product.tab_additional_info')) ?></button>
                                         </li>
                                         <li class="nav-item" role="presentation">
-                                            <button class="nav-link" id="third-tab" data-bs-toggle="tab" data-bs-target="#third" type="button" role="tab" aria-controls="third" aria-selected="false">Reviews (<?= count($reviews) ?>)</button>
+                                            <button class="nav-link" id="third-tab" data-bs-toggle="tab" data-bs-target="#third" type="button" role="tab" aria-controls="third" aria-selected="false"><?= htmlspecialchars(sprintf(\App\Core\Lang::t('product.tab_reviews'), count($reviews))) ?></button>
                                         </li>
                                     </ul>
                                 </div>
@@ -212,7 +236,7 @@ foreach ($variants as $variant) {
                                     <div class="product-additional-content">
                                         <!-- Product Additional Content Title Start -->
                                         <div class="product-additional-content-title">
-                                            <h2>Additional Information</h2>
+                                            <h2><?= htmlspecialchars(\App\Core\Lang::t('product.tab_additional_info')) ?></h2>
                                         </div>
                                         <!-- Product Additional Content Title End -->
 
@@ -220,7 +244,7 @@ foreach ($variants as $variant) {
                                         <div class="product-additional-info-table">
                                             <table>
                                                 <tr>
-                                                    <td><b>Price</b></td>
+                                                    <td><b><?= htmlspecialchars(\App\Core\Lang::t('product.price_label')) ?></b></td>
                                                     <td>£<?= number_format($product['price_cents'] / 100, 2) ?></td>
                                                 </tr>
                                                 <?php foreach ($variantGroups as $groupName => $options): ?>
@@ -242,7 +266,7 @@ foreach ($variants as $variant) {
                                         <!-- Customer Review List Start -->
                                         <div class="customer-review-list">
                                             <?php if ($reviews === []): ?>
-                                            <p>No reviews yet &mdash; be the first to share yours.</p>
+                                            <p><?= htmlspecialchars(\App\Core\Lang::t('product.no_reviews')) ?></p>
                                             <?php endif; ?>
                                             <?php foreach ($reviews as $review): ?>
                                             <!-- Customer Review Item Start -->
@@ -270,33 +294,33 @@ foreach ($variants as $variant) {
                                         <!-- Contact Form Start -->
                                         <div class="review-form">
                                             <div class="review-form-content">
-                                                <h3>Add a review</h3>
-                                                <p>Your email address will not be published. Required fields are marked Your rating</p>
+                                                <h3><?= htmlspecialchars(\App\Core\Lang::t('product.add_review_title')) ?></h3>
+                                                <p><?= htmlspecialchars(\App\Core\Lang::t('product.add_review_note')) ?></p>
                                             </div>
                                             <form id="reviewForm" action="#" method="POST" data-toggle="validator">
                                                 <div class="row">
                                                     <div class="form-group col-md-12 mb-4">
-                                                        <input type="text" name="review" class="form-control" id="review" placeholder="Your review" required>
+                                                        <input type="text" name="review" class="form-control" id="review" placeholder="<?= htmlspecialchars(\App\Core\Lang::t('product.review_placeholder')) ?>" required>
                                                         <div class="help-block with-errors"></div>
                                                     </div>
 
                                                     <div class="form-group col-md-6 mb-4">
-                                                        <input type="text" name="name" class="form-control" id="name" placeholder="Full Name" required>
+                                                        <input type="text" name="name" class="form-control" id="name" placeholder="<?= htmlspecialchars(\App\Core\Lang::t('product.full_name_placeholder')) ?>" required>
                                                         <div class="help-block with-errors"></div>
                                                     </div>
 
                                                     <div class="form-group col-md-6 mb-4">
-                                                        <input type="email" name ="email" class="form-control" id="email" placeholder="Email" required>
+                                                        <input type="email" name ="email" class="form-control" id="email" placeholder="<?= htmlspecialchars(\App\Core\Lang::t('product.email_placeholder')) ?>" required>
                                                         <div class="help-block with-errors"></div>
                                                     </div>
 
                                                     <div class="form-group review-form-note">
                                                         <input type="checkbox" id="note" name="note">
-                                                        <label for="note" class="form-label">Save my name, email & website in this browser for the next time I comment.</label>
+                                                        <label for="note" class="form-label"><?= htmlspecialchars(\App\Core\Lang::t('product.save_info_label')) ?></label>
                                                     </div>
 
                                                     <div class="col-md-12">
-                                                        <button type="submit" class="btn-default btn-accent">Submit Message</button>
+                                                        <button type="submit" class="btn-default btn-accent"><?= htmlspecialchars(\App\Core\Lang::t('contact.form_submit')) ?></button>
                                                         <div id="msgSubmit" class="h3 d-none mb-0"></div>
                                                     </div>
                                                 </div>
@@ -326,8 +350,8 @@ foreach ($variants as $variant) {
                 <div class="col-lg-12">
                     <!-- Section Title Start -->
                     <div class="section-title section-title-center">
-                        <span class="section-sub-title wow fadeInUp">You may also like</span>
-                        <h2 class="text-anime-style-3" data-cursor="-opaque">Related Products</h2>
+                        <span class="section-sub-title wow fadeInUp"><?= htmlspecialchars(\App\Core\Lang::t('product.you_may_also_like')) ?></span>
+                        <h2 class="text-anime-style-3" data-cursor="-opaque"><?= htmlspecialchars(\App\Core\Lang::t('product.related_products')) ?></h2>
                     </div>
                     <!-- Section Title End -->
                 </div>
@@ -342,6 +366,8 @@ foreach ($variants as $variant) {
                             $relatedImages = \App\Models\ProductImage::forProduct($related['id']);
                             $relatedImage = $relatedImages[0]['url'] ?? '/assets/images/product-image-1.jpg';
                             $relatedPrice = $related['sale_price_cents'] ?? $related['price_cents'];
+                            $relatedReviews = \App\Models\Product::approvedReviews((int) $related['id']);
+                            $relatedAverageRating = $relatedReviews === [] ? 5 : (int) round(array_sum(array_column($relatedReviews, 'rating')) / count($relatedReviews));
                         ?>
                         <!-- Product Item Start -->
                         <div class="product-item wow fadeInUp">
@@ -364,17 +390,15 @@ foreach ($variants as $variant) {
                                             </form>
                                         </li>
                                         <li><a href="<?= \App\Core\Lang::url('/produit/' . $related['slug']) ?>"><img src="/assets/images/icon-preview-primary.svg" alt=""></a></li>
-                                        <li><a href="<?= \App\Core\Lang::url('/panier') ?>"><img src="/assets/images/icon-cart-primary.svg" alt=""></a></li>
+                                        <li><a href="<?= \App\Core\Lang::url('/produit/' . $related['slug']) ?>"><img src="/assets/images/icon-cart-primary.svg" alt=""></a></li>
                                     </ul>
                                 </div>
                             </div>
                             <div class="product-item-content">
                                 <span class="product-item-rating">
-                                    <i class="fa-solid fa-star"></i>
-                                    <i class="fa-solid fa-star"></i>
-                                    <i class="fa-solid fa-star"></i>
-                                    <i class="fa-solid fa-star"></i>
-                                    <i class="fa-solid fa-star"></i>
+                                    <?php for ($i = 1; $i <= 5; $i++): ?>
+                                    <i class="fa-solid fa-star<?= $i > $relatedAverageRating ? '-o' : '' ?>"></i>
+                                    <?php endfor; ?>
                                 </span>
                                 <h2 class="product-item-title"><a href="<?= \App\Core\Lang::url('/produit/' . $related['slug']) ?>"><?= htmlspecialchars($related['name']) ?></a></h2>
                                 <h3>
