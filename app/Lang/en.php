@@ -49,7 +49,7 @@ return [
     'footer.track_order' => 'Track My Order',
     'footer.copyright' => 'Copyright © %d The Grace Collections by D&G. All Rights Reserved.',
     'footer.newsletter_placeholder' => 'Enter Your Email',
-    'footer.newsletter_submit' => 'Subscribe Now',
+    'footer.newsletter_submit' => 'Subscribe',
 
     'home.hero_tagline_1' => 'Essentials for Every Graceful Life',
     'home.hero_tagline_2' => 'Curated with Care, Chosen for You',

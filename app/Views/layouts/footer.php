@@ -87,6 +87,7 @@
                                 <li><a href="#"><i class="fa-brands fa-x-twitter"></i></a></li>
                                 <li><a href="#"><i class="fa-brands fa-facebook-f"></i></a></li>
                                 <li><a href="#"><i class="fa-brands fa-instagram"></i></a></li>
+                                <li><a href="https://wa.me/<?= htmlspecialchars(preg_replace('/\D/', '', \App\Models\Setting::get('contact_phone_tel', '+447466548996'))) ?>" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i></a></li>
                             </ul>
                         </div>
                         <!-- Footer Socials Links End -->
