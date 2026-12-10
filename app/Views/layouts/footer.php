@@ -144,6 +144,7 @@
                     <!-- Footer Links Box End -->
                 </div>
 
+                <?php if (false): // Payment icons hidden for now, pending final decision ?>
                 <div class="col-lg-12">
                     <!-- Footer Body Start -->
                     <div class="footer-body">
@@ -159,6 +160,7 @@
                     </div>
                     <!-- Footer Body End -->
                 </div>
+                <?php endif; ?>
             </div>
         </div>
 
