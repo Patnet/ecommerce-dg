@@ -143,7 +143,14 @@ foreach ($variants as $variant) {
                                     </div>
                                     <div class="product-single-action">
                                         <ul>
-                                            <li><a href="<?= \App\Core\Lang::url('/compte/liste-envies') ?>"><img src="/assets/images/icon-wishlist-primary.svg" alt=""></a></li>
+                                            <li>
+                                                <form method="post" action="<?= \App\Core\Lang::url('/compte/liste-envies/basculer') ?>">
+                                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token()) ?>">
+                                                    <input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
+                                                    <input type="hidden" name="redirect" value="<?= htmlspecialchars(\App\Core\Lang::url('/produit/' . $product['slug'])) ?>">
+                                                    <button type="submit" class="<?= in_array($product['id'], $wishlistedProductIds, true) ? 'active' : '' ?>"><img src="/assets/images/icon-wishlist-primary.svg" alt=""></button>
+                                                </form>
+                                            </li>
                                             <li><a href="#"><img src="/assets/images/icon-compare-primary.svg" alt=""></a></li>
                                         </ul>
                                     </div>
@@ -348,7 +355,14 @@ foreach ($variants as $variant) {
                                 </div>
                                 <div class="product-item-action">
                                     <ul>
-                                        <li><a href="<?= \App\Core\Lang::url('/compte/liste-envies') ?>"><img src="/assets/images/icon-wishlist-primary.svg" alt=""></a></li>
+                                        <li>
+                                            <form method="post" action="<?= \App\Core\Lang::url('/compte/liste-envies/basculer') ?>">
+                                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token()) ?>">
+                                                <input type="hidden" name="product_id" value="<?= (int) $related['id'] ?>">
+                                                <input type="hidden" name="redirect" value="<?= htmlspecialchars(\App\Core\Lang::url('/produit/' . $product['slug'])) ?>">
+                                                <button type="submit" class="<?= in_array($related['id'], $wishlistedProductIds, true) ? 'active' : '' ?>"><img src="/assets/images/icon-wishlist-primary.svg" alt=""></button>
+                                            </form>
+                                        </li>
                                         <li><a href="<?= \App\Core\Lang::url('/produit/' . $related['slug']) ?>"><img src="/assets/images/icon-preview-primary.svg" alt=""></a></li>
                                         <li><a href="<?= \App\Core\Lang::url('/panier') ?>"><img src="/assets/images/icon-cart-primary.svg" alt=""></a></li>
                                     </ul>

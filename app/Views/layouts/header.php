@@ -62,7 +62,16 @@
                                     </div>
                                 </div>
                             </li>
-                            <li><a href="<?= \App\Core\Lang::url('/compte/liste-envies') ?>"><img src="/assets/images/icon-wishlist-primary.svg" alt=""></a></li>
+                            <li class="header-action-item">
+                                <a href="<?= \App\Core\Lang::url('/compte/liste-envies') ?>"><img src="/assets/images/icon-wishlist-primary.svg" alt="">
+                                <?php $currentUser = \App\Core\Auth::user(); ?>
+                                <?php if ($currentUser !== null): $wishlistCount = \App\Models\Wishlist::countForUser((int) $currentUser['id']); ?>
+                                <?php if ($wishlistCount > 0): ?>
+                                <span class="header-action-count"><?= $wishlistCount ?></span>
+                                <?php endif; ?>
+                                <?php endif; ?>
+                                </a>
+                            </li>
                             <li><a href="<?= \App\Core\Lang::url('/compte') ?>"><img src="/assets/images/icon-user-primary.svg" alt=""></a></li>
                             <li><a href="<?= \App\Core\Lang::url('/panier') ?>"><img src="/assets/images/icon-cart-primary.svg" alt=""></a></li>
                         </ul>

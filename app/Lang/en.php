@@ -98,4 +98,15 @@ return [
     'about.feature_2_desc' => 'Not quite right? Return it within %d days, no hassle.',
     'about.feature_3_title' => 'Fast & Secure Delivery',
     'about.feature_3_desc' => 'Reliable delivery and secure checkout on every order.',
+
+    'wishlist.title' => 'Wishlist',
+    'wishlist.product' => 'Product',
+    'wishlist.unit_price' => 'Unit Price',
+    'wishlist.stock_status' => 'Stock Status',
+    'wishlist.action' => 'Action',
+    'wishlist.in_stock' => 'In Stock',
+    'wishlist.out_of_stock' => 'Out of Stock',
+    'wishlist.empty' => 'Your wishlist is empty. Browse the shop and tap the heart icon on any product to save it here.',
+    'wishlist.back_to_shop' => 'Back to Shop',
+    'wishlist.remove' => 'Remove from wishlist',
 ];

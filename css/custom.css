@@ -633,6 +633,25 @@ a:focus{
 	padding: 0;
 }
 
+.header-action-item{
+	position: relative;
+}
+
+.header-action-count{
+	position: absolute;
+	top: -8px;
+	right: -8px;
+	min-width: 16px;
+	height: 16px;
+	padding: 0 3px;
+	border-radius: 50%;
+	background: var(--accent-color);
+	color: var(--white-color);
+	font-size: 10px;
+	line-height: 16px;
+	text-align: center;
+}
+
 .header-action-details ul li button:hover{
 	background: transparent;
 }
@@ -1499,10 +1518,14 @@ header.main-header .header-sticky.active{
 	margin: 0;
 }
 
-.product-item-action ul li a{
+.product-item-action ul li a,
+.product-item-action ul li form button{
 	width: 36px;
 	height: 36px;
 	background: var(--white-color);
+	border: none;
+	padding: 0;
+	cursor: pointer;
 	border-radius: 10px;
 	display: flex;
 	justify-content: center;
@@ -1510,18 +1533,27 @@ header.main-header .header-sticky.active{
 	transition: all 0.4s ease-in-out;
 }
 
-.product-item-action ul li a:hover{
+.product-item-action ul li a:hover,
+.product-item-action ul li form button:hover,
+.product-item-action ul li form button.active{
 	background: var(--accent-color);
 }
 
-.product-item-action ul li a img{
+.product-item-action ul li a img,
+.product-item-action ul li form button img{
 	width: 100%;
 	max-width: 18px;
 	transition: all 0.4s ease-in-out;
 }
 
-.product-item-action ul li a:hover img{
+.product-item-action ul li a:hover img,
+.product-item-action ul li form button:hover img,
+.product-item-action ul li form button.active img{
 	filter: brightness(0) invert(1);
+}
+
+.product-item-action ul li form{
+	margin: 0;
 }
 
 .product-item-rating{
@@ -3887,28 +3919,41 @@ h2.product-item-title a{
 	margin: 0;
 }
 
-.product-single-action ul li a{
+.product-single-action ul li a,
+.product-single-action ul li form button{
 	position: relative;
 	display: block;
+	width: 100%;
+	background: none;
 	border: 1px solid var(--divider-color);
 	border-radius: 10px;
 	padding: 12px 20px;
+	cursor: pointer;
 	transition: all 0.4s ease-in-out;
 	overflow: hidden;
 }
 
-.product-single-action ul li a:hover{
+.product-single-action ul li a:hover,
+.product-single-action ul li form button:hover,
+.product-single-action ul li form button.active{
 	background: var(--accent-color);
 }
 
-.product-single-action ul li a img{
+.product-single-action ul li a img,
+.product-single-action ul li form button img{
 	width: 100%;
 	max-width: 24px;
 	transition: all 0.4s ease-in-out;
 }
 
-.product-single-action ul li a:hover img{
+.product-single-action ul li a:hover img,
+.product-single-action ul li form button:hover img,
+.product-single-action ul li form button.active img{
 	filter: brightness(0) invert(1);
+}
+
+.product-single-action ul li form{
+	margin: 0;
 }
 
 .product-single-payment-method{
@@ -5682,19 +5727,30 @@ ul.view-order-product-info-list li span{
     width: 20%;
 }
 
-.wishlist-item-action a{
+.wishlist-item-action a,
+.wishlist-item-action button{
     display: inline-block;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
     color: var(--error-color);
     transition: all 0.4s ease-in-out;
 }
 
-.wishlist-item-action a i{
+.wishlist-item-action a i,
+.wishlist-item-action button i{
     font-size: 24px;
     color: inherit;
 }
 
-.wishlist-item-action a:hover{
+.wishlist-item-action a:hover,
+.wishlist-item-action button:hover{
     color: var(--primary-color);
+}
+
+.wishlist-item-action form{
+    margin: 0;
 }
 
 .wishlist-content-button{

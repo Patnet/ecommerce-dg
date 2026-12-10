@@ -12,6 +12,7 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
 use App\Models\User;
+use App\Models\Wishlist;
 use App\Services\StripeService;
 
 /** @var App\Core\Router $router */
@@ -39,7 +40,8 @@ $router->setNotFoundHandler(function (Request $request) use ($renderNotFound) {
 // $extraData, when given, receives (Request, route params) and returns the
 // view's data array. It may add a '_pageTitle' key to override the page's
 // default title (used for per-record pages like a product's name), or
-// return null to render the themed 404 page instead (unknown slug, etc.).
+// return null to render the themed 404 page instead (unknown slug, etc.),
+// or a '_redirect' key to send the visitor elsewhere (e.g. to log in).
 $registerPage = function (string $path, string $view, array $titles, ?callable $extraData = null) use ($router, $renderNotFound) {
     $register = function (string $fullPath, string $lang, string $title) use ($router, $view, $extraData, $renderNotFound) {
         $router->get($fullPath, function (Request $request, array $params = []) use ($view, $lang, $title, $extraData, $renderNotFound) {
@@ -48,6 +50,10 @@ $registerPage = function (string $path, string $view, array $titles, ?callable $
 
             if ($data === null) {
                 return $renderNotFound($lang);
+            }
+
+            if (isset($data['_redirect'])) {
+                return Response::redirect($data['_redirect']);
             }
 
             $pageTitle = $data['_pageTitle'] ?? $title;
@@ -83,6 +89,8 @@ $productPageData = function (Request $request, array $params) {
         return null;
     }
 
+    $currentUser = Auth::user();
+
     return [
         '_pageTitle' => $product['name'],
         'product' => $product,
@@ -90,6 +98,9 @@ $productPageData = function (Request $request, array $params) {
         'variants' => ProductVariant::forProduct($product['id']),
         'reviews' => Product::approvedReviews($product['id']),
         'relatedProducts' => Product::related($product['category_id'], $product['id']),
+        'wishlistedProductIds' => $currentUser !== null
+            ? array_column(Wishlist::forUser((int) $currentUser['id']), 'id')
+            : [],
     ];
 };
 
@@ -236,10 +247,52 @@ $registerPage('/compte/adresses', 'pages/account-addresses', [
     'fr' => 'Mes adresses',
 ]);
 
+$wishlistPageData = function (Request $request) {
+    $currentUser = Auth::user();
+
+    if ($currentUser === null) {
+        return ['_redirect' => Lang::url('/compte/connexion') . '?return_to=' . urlencode(Lang::url('/compte/liste-envies'))];
+    }
+
+    return ['wishlistItems' => Wishlist::forUser((int) $currentUser['id'])];
+};
+
 $registerPage('/compte/liste-envies', 'pages/account-wishlist', [
     'en' => 'My Wishlist',
     'fr' => 'Ma liste d\'envies',
-]);
+], $wishlistPageData);
+
+$registerWishlistTogglePost = function (string $fullPath, string $lang) use ($router) {
+    $router->post($fullPath, function (Request $request) use ($lang) {
+        Lang::set($lang);
+
+        if (!Csrf::verify((string) $request->input('csrf_token', ''))) {
+            return Response::html('', 419);
+        }
+
+        $redirectTo = Auth::safeRedirectTarget((string) $request->input('redirect', ''), Lang::url('/compte/liste-envies'));
+        $currentUser = Auth::user();
+
+        if ($currentUser === null) {
+            return Response::redirect(Lang::url('/compte/connexion') . '?return_to=' . urlencode($redirectTo));
+        }
+
+        $productId = (int) $request->input('product_id', 0);
+        $userId = (int) $currentUser['id'];
+
+        if (Wishlist::contains($userId, $productId)) {
+            Wishlist::remove($userId, $productId);
+        } else {
+            Wishlist::add($userId, $productId);
+        }
+
+        return Response::redirect($redirectTo);
+    });
+};
+
+$registerWishlistTogglePost('/compte/liste-envies/basculer', 'en');
+$registerWishlistTogglePost('/en/compte/liste-envies/basculer', 'en');
+$registerWishlistTogglePost('/fr/compte/liste-envies/basculer', 'fr');
 
 $registerPage('/compte/details', 'pages/account-details', [
     'en' => 'Account Details',

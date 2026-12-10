@@ -3,10 +3,12 @@
 use App\Core\Csrf;
 use App\Core\Request;
 use App\Core\Router;
+use App\Core\Auth;
 use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\User;
+use App\Models\Wishlist;
 use Tests\TestCase;
 
 class RoutesTest extends TestCase
@@ -151,5 +153,65 @@ class RoutesTest extends TestCase
 
         $this->assertSame(302, $response->status());
         $this->assertSame('/produit/traditional-handmade-trays', $response->header('Location'));
+    }
+
+    public function test_wishlist_page_redirects_guests_to_login_with_return_to(): void
+    {
+        $response = $this->router()->dispatch(Request::fromArray('GET', '/compte/liste-envies'));
+
+        $this->assertSame(302, $response->status());
+        $this->assertStringContainsString('/compte/connexion?return_to=', $response->header('Location'));
+    }
+
+    public function test_wishlist_page_lists_the_logged_in_users_products(): void
+    {
+        $userId = User::create('wishpage@example.test', 'pw', 'W', 'L');
+        $productId = $this->seedProduct(null, 'traditional-handmade-trays');
+        Wishlist::add($userId, $productId);
+        Auth::loginAs($userId);
+
+        $response = $this->router()->dispatch(Request::fromArray('GET', '/compte/liste-envies'));
+
+        $this->assertSame(200, $response->status());
+        $this->assertStringContainsString('Traditional Handmade Trays', $response->body());
+    }
+
+    public function test_wishlist_toggle_requires_login(): void
+    {
+        $token = Csrf::token();
+
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/compte/liste-envies/basculer', [], [
+            'product_id' => '1',
+            'redirect' => '/produit/traditional-handmade-trays',
+            'csrf_token' => $token,
+        ]));
+
+        $this->assertSame(302, $response->status());
+        $this->assertStringContainsString('/compte/connexion?return_to=', $response->header('Location'));
+    }
+
+    public function test_wishlist_toggle_adds_then_removes_the_product(): void
+    {
+        $userId = User::create('wishtoggle@example.test', 'pw', 'W', 'L');
+        $productId = $this->seedProduct(null, 'traditional-handmade-trays');
+        Auth::loginAs($userId);
+        $token = Csrf::token();
+
+        $addResponse = $this->router()->dispatch(Request::fromArray('POST', '/compte/liste-envies/basculer', [], [
+            'product_id' => (string) $productId,
+            'redirect' => '/produit/traditional-handmade-trays',
+            'csrf_token' => $token,
+        ]));
+        $this->assertSame(302, $addResponse->status());
+        $this->assertSame('/produit/traditional-handmade-trays', $addResponse->header('Location'));
+        $this->assertTrue(Wishlist::contains($userId, $productId));
+
+        $removeResponse = $this->router()->dispatch(Request::fromArray('POST', '/compte/liste-envies/basculer', [], [
+            'product_id' => (string) $productId,
+            'redirect' => '/produit/traditional-handmade-trays',
+            'csrf_token' => $token,
+        ]));
+        $this->assertSame(302, $removeResponse->status());
+        $this->assertFalse(Wishlist::contains($userId, $productId));
     }
 }

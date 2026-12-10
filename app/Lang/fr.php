@@ -98,4 +98,15 @@ return [
     'about.feature_2_desc' => 'Pas tout à fait convaincu(e) ? Retournez votre article sous %d jours, sans tracas.',
     'about.feature_3_title' => 'Livraison rapide et sécurisée',
     'about.feature_3_desc' => 'Une livraison fiable et un paiement sécurisé pour chaque commande.',
+
+    'wishlist.title' => 'Liste d\'envies',
+    'wishlist.product' => 'Produit',
+    'wishlist.unit_price' => 'Prix unitaire',
+    'wishlist.stock_status' => 'Disponibilité',
+    'wishlist.action' => 'Action',
+    'wishlist.in_stock' => 'En stock',
+    'wishlist.out_of_stock' => 'Rupture de stock',
+    'wishlist.empty' => 'Votre liste d\'envies est vide. Parcourez la boutique et cliquez sur le cœur d\'un produit pour l\'ajouter ici.',
+    'wishlist.back_to_shop' => 'Retour à la boutique',
+    'wishlist.remove' => 'Retirer de la liste d\'envies',
 ];
