@@ -71,9 +71,10 @@
 
                         <!-- Footer Newsletter Form Start -->
                         <div class="footer-newsletter-form">
-                            <form id="newslettersForm" action="#" method="POST">
+                            <form id="newslettersForm" class="js-ajax-newsletter" action="<?= \App\Core\Lang::url('/newsletter/abonner') ?>" method="POST">
+                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token()) ?>">
                                 <div class="form-group">
-                                    <input type="email" name="mail" class="form-control" id="mail" placeholder="<?= htmlspecialchars(\App\Core\Lang::t('footer.newsletter_placeholder')) ?>" required>
+                                    <input type="email" name="email" class="form-control" id="mail" placeholder="<?= htmlspecialchars(\App\Core\Lang::t('footer.newsletter_placeholder')) ?>" required>
                                     <button type="submit" class="btn-default btn-highlighted btn-accent"><?= htmlspecialchars(\App\Core\Lang::t('footer.newsletter_submit')) ?></button>
                                 </div>
                             </form>
@@ -214,6 +215,8 @@
     <script src="/assets/js/wow.min.js"></script>
     <!-- Main Custom js file -->
     <script src="/assets/js/function.js"></script>
+    <!-- Cart, wishlist, review and newsletter forms submit over AJAX so no CTA reloads the page -->
+    <script src="/assets/js/ajax-actions.js"></script>
 
     <!-- Bilingual native form validation messages -->
     <script>

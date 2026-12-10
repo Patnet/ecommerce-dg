@@ -149,7 +149,7 @@ if ($defaultCheckedVariantId === null && $variants !== []) {
 
                                 <!-- Product Single Content Body Start -->
                                 <div class="product-single-content-body wow fadeInUp" data-wow-delay="0.4s">
-                                    <form id="add-to-cart-form" method="post" action="<?= \App\Core\Lang::url('/panier/ajouter') ?>">
+                                    <form id="add-to-cart-form" class="js-ajax-cart-add" method="post" action="<?= \App\Core\Lang::url('/panier/ajouter') ?>">
                                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token()) ?>">
                                         <input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
                                         <input type="hidden" name="redirect" value="<?= htmlspecialchars(\App\Core\Lang::url('/produit/' . $product['slug'])) ?>">
@@ -169,7 +169,7 @@ if ($defaultCheckedVariantId === null && $variants !== []) {
                                                 $wishlistTooltipLabel = \App\Core\Lang::t($isWishlisted ? 'wishlist.remove_tooltip' : 'wishlist.add_tooltip');
                                             ?>
                                             <li>
-                                                <?= tooltip($wishlistTooltipLabel, '<form method="post" action="' . \App\Core\Lang::url('/compte/liste-envies/basculer') . '">
+                                                <?= tooltip($wishlistTooltipLabel, '<form method="post" class="js-ajax-wishlist" action="' . \App\Core\Lang::url('/compte/liste-envies/basculer') . '">
                                                     <input type="hidden" name="csrf_token" value="' . htmlspecialchars(\App\Core\Csrf::token()) . '">
                                                     <input type="hidden" name="product_id" value="' . (int) $product['id'] . '">
                                                     <input type="hidden" name="redirect" value="' . htmlspecialchars(\App\Core\Lang::url('/produit/' . $product['slug'])) . '">
@@ -297,7 +297,7 @@ if ($defaultCheckedVariantId === null && $variants !== []) {
                                                 <h3><?= htmlspecialchars(\App\Core\Lang::t('product.add_review_title')) ?></h3>
                                                 <p><?= htmlspecialchars(\App\Core\Lang::t('product.add_review_note')) ?></p>
                                             </div>
-                                            <form id="reviewForm" method="POST" action="<?= \App\Core\Lang::url('/produit/' . $product['slug'] . '/avis') ?>">
+                                            <form id="reviewForm" class="js-ajax-review" method="POST" action="<?= \App\Core\Lang::url('/produit/' . $product['slug'] . '/avis') ?>">
                                                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token()) ?>">
                                                 <div class="row">
                                                     <div class="form-group col-md-12 mb-4">
@@ -388,7 +388,7 @@ if ($defaultCheckedVariantId === null && $variants !== []) {
                                     ?>
                                     <ul>
                                         <li>
-                                            <?= tooltip($relatedWishlistTooltipLabel, '<form method="post" action="' . \App\Core\Lang::url('/compte/liste-envies/basculer') . '">
+                                            <?= tooltip($relatedWishlistTooltipLabel, '<form method="post" class="js-ajax-wishlist" action="' . \App\Core\Lang::url('/compte/liste-envies/basculer') . '">
                                                 <input type="hidden" name="csrf_token" value="' . htmlspecialchars(\App\Core\Csrf::token()) . '">
                                                 <input type="hidden" name="product_id" value="' . (int) $related['id'] . '">
                                                 <input type="hidden" name="redirect" value="' . htmlspecialchars(\App\Core\Lang::url('/produit/' . $product['slug'])) . '">

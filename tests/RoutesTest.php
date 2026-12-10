@@ -198,6 +198,42 @@ class RoutesTest extends TestCase
         $this->assertStringContainsString('/compte/connexion?return_to=', $response->header('Location'));
     }
 
+    public function test_wishlist_toggle_returns_requires_auth_json_for_ajax_guests(): void
+    {
+        $token = Csrf::token();
+
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/compte/liste-envies/basculer', [], [
+            'product_id' => '1',
+            'redirect' => '/produit/traditional-handmade-trays',
+            'csrf_token' => $token,
+        ], ['X-Requested-With' => 'XMLHttpRequest']));
+
+        $this->assertSame(200, $response->status());
+        $data = json_decode($response->body(), true);
+        $this->assertTrue($data['requiresAuth']);
+        $this->assertStringContainsString('/compte/connexion?return_to=', $data['redirectUrl']);
+    }
+
+    public function test_wishlist_toggle_returns_json_with_new_state_for_ajax_requests(): void
+    {
+        $userId = User::create('wishtoggleajax@example.test', 'pw', 'W', 'L');
+        $productId = $this->seedProduct(null, 'traditional-handmade-trays');
+        Auth::loginAs($userId);
+        $token = Csrf::token();
+
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/compte/liste-envies/basculer', [], [
+            'product_id' => (string) $productId,
+            'csrf_token' => $token,
+        ], ['X-Requested-With' => 'XMLHttpRequest']));
+
+        $this->assertSame(200, $response->status());
+        $data = json_decode($response->body(), true);
+        $this->assertTrue($data['success']);
+        $this->assertTrue($data['wishlisted']);
+        $this->assertSame(1, $data['wishlistCount']);
+        $this->assertSame($productId, $data['productId']);
+    }
+
     public function test_shop_page_lists_real_products(): void
     {
         $this->seedProduct(null, 'traditional-handmade-trays');
@@ -374,6 +410,23 @@ class RoutesTest extends TestCase
         $this->assertSame(419, $response->status());
     }
 
+    public function test_add_to_cart_returns_json_with_cart_count_for_ajax_requests(): void
+    {
+        $productId = $this->seedProduct(null, 'traditional-handmade-trays');
+        $token = Csrf::token();
+
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/panier/ajouter', [], [
+            'product_id' => (string) $productId,
+            'qty' => '2',
+            'csrf_token' => $token,
+        ], ['X-Requested-With' => 'XMLHttpRequest']));
+
+        $this->assertSame(200, $response->status());
+        $data = json_decode($response->body(), true);
+        $this->assertTrue($data['success']);
+        $this->assertSame(2, $data['cartCount']);
+    }
+
     public function test_cart_page_shows_the_real_cart_contents(): void
     {
         $productId = $this->seedProduct(null, 'traditional-handmade-trays', 1500);
@@ -412,6 +465,25 @@ class RoutesTest extends TestCase
         $this->assertSame(['type' => 'success', 'message' => 'Item removed from your cart.'], Flash::consume());
     }
 
+    public function test_post_cart_remove_returns_json_with_updated_cart_html_for_ajax_requests(): void
+    {
+        $productId = $this->seedProduct(null, 'traditional-handmade-trays');
+        CartService::addItem($productId, null, 1);
+        $itemId = (int) CartService::items()[0]['id'];
+        $token = Csrf::token();
+
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/panier/retirer', [], [
+            'csrf_token' => $token,
+            'item_id' => (string) $itemId,
+        ], ['X-Requested-With' => 'XMLHttpRequest']));
+
+        $this->assertSame(200, $response->status());
+        $data = json_decode($response->body(), true);
+        $this->assertTrue($data['success']);
+        $this->assertSame(0, $data['cartCount']);
+        $this->assertStringContainsString('cart-empty', $data['cartHtml']);
+    }
+
     public function test_post_cart_remove_requires_csrf_token(): void
     {
         $response = $this->router()->dispatch(Request::fromArray('POST', '/panier/retirer', [], [
@@ -435,6 +507,23 @@ class RoutesTest extends TestCase
         $this->assertSame(302, $response->status());
         $this->assertSame('/en/panier', $response->header('Location'));
         $this->assertCount(0, CartService::items());
+    }
+
+    public function test_post_cart_clear_returns_json_for_ajax_requests(): void
+    {
+        $productId = $this->seedProduct(null, 'traditional-handmade-trays');
+        CartService::addItem($productId, null, 1);
+        $token = Csrf::token();
+
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/panier/vider', [], [
+            'csrf_token' => $token,
+        ], ['X-Requested-With' => 'XMLHttpRequest']));
+
+        $this->assertSame(200, $response->status());
+        $data = json_decode($response->body(), true);
+        $this->assertTrue($data['success']);
+        $this->assertSame(0, $data['cartCount']);
+        $this->assertStringContainsString('cart-empty', $data['cartHtml']);
     }
 
     public function test_submit_review_creates_a_pending_review_and_redirects_to_product(): void
@@ -491,6 +580,40 @@ class RoutesTest extends TestCase
             ['type' => 'error', 'message' => 'Please fill in your name, your review and a rating before submitting.'],
             Flash::consume()
         );
+    }
+
+    public function test_submit_review_returns_json_for_ajax_requests(): void
+    {
+        $this->seedProduct(null, 'traditional-handmade-trays');
+        $token = Csrf::token();
+
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/produit/traditional-handmade-trays/avis', [], [
+            'name' => 'Jane',
+            'rating' => '5',
+            'review' => 'Lovely tray.',
+            'csrf_token' => $token,
+        ], ['X-Requested-With' => 'XMLHttpRequest']));
+
+        $this->assertSame(200, $response->status());
+        $data = json_decode($response->body(), true);
+        $this->assertTrue($data['success']);
+    }
+
+    public function test_submit_review_rejects_missing_fields_via_ajax(): void
+    {
+        $this->seedProduct(null, 'traditional-handmade-trays');
+        $token = Csrf::token();
+
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/produit/traditional-handmade-trays/avis', [], [
+            'name' => '',
+            'rating' => '4',
+            'review' => 'Lovely tray.',
+            'csrf_token' => $token,
+        ], ['X-Requested-With' => 'XMLHttpRequest']));
+
+        $this->assertSame(422, $response->status());
+        $data = json_decode($response->body(), true);
+        $this->assertFalse($data['success']);
     }
 
     public function test_submit_review_requires_csrf_token(): void
@@ -647,5 +770,60 @@ class RoutesTest extends TestCase
         $this->assertStringContainsString('https://thegracecollectionsbydg.co.uk/en/produit/traditional-tray</loc>', $body);
         $this->assertStringContainsString('https://thegracecollectionsbydg.co.uk/en/boutique?categorie=kitchen</loc>', $body);
         $this->assertStringContainsString('https://thegracecollectionsbydg.co.uk/en/blog/article/test-post</loc>', $body);
+    }
+
+    public function test_post_newsletter_subscribe_returns_json_for_ajax_requests(): void
+    {
+        $token = Csrf::token();
+
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/newsletter/abonner', [], [
+            'csrf_token' => $token,
+            'email' => 'grace@example.test',
+        ], ['X-Requested-With' => 'XMLHttpRequest']));
+
+        $this->assertSame(200, $response->status());
+        $data = json_decode($response->body(), true);
+        $this->assertTrue($data['success']);
+        $this->assertSame('Thanks for subscribing!', $data['message']);
+
+        $pdo = \App\Core\Database::connection();
+        $count = (int) $pdo->query('SELECT COUNT(*) FROM newsletter_subscribers')->fetchColumn();
+        $this->assertSame(1, $count);
+    }
+
+    public function test_post_newsletter_subscribe_rejects_an_invalid_email_via_ajax(): void
+    {
+        $token = Csrf::token();
+
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/newsletter/abonner', [], [
+            'csrf_token' => $token,
+            'email' => 'not-an-email',
+        ], ['X-Requested-With' => 'XMLHttpRequest']));
+
+        $this->assertSame(422, $response->status());
+        $data = json_decode($response->body(), true);
+        $this->assertFalse($data['success']);
+    }
+
+    public function test_post_newsletter_subscribe_redirects_for_non_ajax_requests(): void
+    {
+        $token = Csrf::token();
+
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/newsletter/abonner', [], [
+            'csrf_token' => $token,
+            'email' => 'grace2@example.test',
+        ]));
+
+        $this->assertSame(302, $response->status());
+    }
+
+    public function test_post_newsletter_subscribe_requires_a_valid_csrf_token(): void
+    {
+        $response = $this->router()->dispatch(Request::fromArray('POST', '/newsletter/abonner', [], [
+            'csrf_token' => 'invalid',
+            'email' => 'grace@example.test',
+        ], ['X-Requested-With' => 'XMLHttpRequest']));
+
+        $this->assertSame(419, $response->status());
     }
 }

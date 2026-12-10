@@ -5,6 +5,7 @@
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
+DROP TABLE IF EXISTS newsletter_subscribers;
 DROP TABLE IF EXISTS settings;
 DROP TABLE IF EXISTS contact_messages;
 DROP TABLE IF EXISTS blog_posts;
@@ -198,4 +199,10 @@ CREATE TABLE contact_messages (
 CREATE TABLE settings (
     setting_key VARCHAR(100) PRIMARY KEY,
     setting_value TEXT NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE newsletter_subscribers (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;

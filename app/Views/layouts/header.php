@@ -63,21 +63,21 @@
                                 </div>
                             </li>
                             <li class="header-action-item">
-                                <a href="<?= \App\Core\Lang::url('/compte/liste-envies') ?>"><img src="/assets/images/icon-wishlist-primary.svg" alt="">
+                                <a href="<?= \App\Core\Lang::url('/compte/liste-envies') ?>" class="js-wishlist-badge-link"><img src="/assets/images/icon-wishlist-primary.svg" alt="">
                                 <?php $currentUser = \App\Core\Auth::user(); ?>
                                 <?php if ($currentUser !== null): $wishlistCount = \App\Models\Wishlist::countForUser((int) $currentUser['id']); ?>
                                 <?php if ($wishlistCount > 0): ?>
-                                <span class="header-action-count"><?= $wishlistCount ?></span>
+                                <span class="header-action-count js-wishlist-badge"><?= $wishlistCount ?></span>
                                 <?php endif; ?>
                                 <?php endif; ?>
                                 </a>
                             </li>
                             <li><a href="<?= \App\Core\Lang::url('/compte') ?>"><img src="/assets/images/icon-user-primary.svg" alt=""></a></li>
                             <li class="header-action-item">
-                                <a href="<?= \App\Core\Lang::url('/panier') ?>"><img src="/assets/images/icon-cart-primary.svg" alt="">
+                                <a href="<?= \App\Core\Lang::url('/panier') ?>" class="js-cart-badge-link"><img src="/assets/images/icon-cart-primary.svg" alt="">
                                 <?php $cartCount = \App\Services\CartService::peekCount(); ?>
                                 <?php if ($cartCount > 0): ?>
-                                <span class="header-action-count"><?= $cartCount ?></span>
+                                <span class="header-action-count js-cart-badge"><?= $cartCount ?></span>
                                 <?php endif; ?>
                                 </a>
                             </li>

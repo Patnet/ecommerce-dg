@@ -70,7 +70,7 @@ $buildUrl = function (array $overrides) use ($selectedCategorySlug, $sort) {
                     ?>
                     <ul>
                         <li>
-                            <?= tooltip($wishlistTooltipLabel, '<form method="post" action="' . \App\Core\Lang::url('/compte/liste-envies/basculer') . '">
+                            <?= tooltip($wishlistTooltipLabel, '<form method="post" class="js-ajax-wishlist" action="' . \App\Core\Lang::url('/compte/liste-envies/basculer') . '">
                                 <input type="hidden" name="csrf_token" value="' . htmlspecialchars(\App\Core\Csrf::token()) . '">
                                 <input type="hidden" name="product_id" value="' . (int) $product['id'] . '">
                                 <input type="hidden" name="redirect" value="' . htmlspecialchars(\App\Core\Lang::url('/boutique')) . '">

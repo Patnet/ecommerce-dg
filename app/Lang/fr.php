@@ -52,6 +52,8 @@ return [
     'footer.copyright' => 'Copyright © %d The Grace Collections by D&G. Tous droits réservés.',
     'footer.newsletter_placeholder' => 'Votre adresse e-mail',
     'footer.newsletter_submit' => "S'abonner",
+    'footer.newsletter_success' => 'Merci pour votre inscription !',
+    'footer.newsletter_invalid_email' => 'Merci de saisir une adresse e-mail valide.',
 
     'home.hero_tagline_1' => 'Des essentiels pour une vie élégante',
     'home.hero_tagline_2' => 'Sélectionné avec soin, pensé pour vous',

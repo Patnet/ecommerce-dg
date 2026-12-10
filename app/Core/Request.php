@@ -4,6 +4,8 @@ namespace App\Core;
 
 class Request
 {
+    private array $headersByLowerName = [];
+
     private function __construct(
         private string $method,
         private string $path,
@@ -11,6 +13,9 @@ class Request
         private array $body = [],
         private array $headers = []
     ) {
+        foreach ($headers as $name => $value) {
+            $this->headersByLowerName[strtolower($name)] = $value;
+        }
     }
 
     public static function fromGlobals(): self
@@ -33,9 +38,9 @@ class Request
         );
     }
 
-    public static function fromArray(string $method, string $path, array $query = [], array $body = []): self
+    public static function fromArray(string $method, string $path, array $query = [], array $body = [], array $headers = []): self
     {
-        return new self($method, $path, $query, $body);
+        return new self($method, $path, $query, $body, $headers);
     }
 
     public function method(): string
@@ -60,7 +65,12 @@ class Request
 
     public function header(string $name): ?string
     {
-        return $this->headers[$name] ?? null;
+        return $this->headersByLowerName[strtolower($name)] ?? null;
+    }
+
+    public function isAjax(): bool
+    {
+        return $this->header('X-Requested-With') === 'XMLHttpRequest';
     }
 
     public static function rawBody(): string

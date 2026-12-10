@@ -52,6 +52,8 @@ return [
     'footer.copyright' => 'Copyright © %d The Grace Collections by D&G. All Rights Reserved.',
     'footer.newsletter_placeholder' => 'Enter Your Email',
     'footer.newsletter_submit' => 'Subscribe',
+    'footer.newsletter_success' => 'Thanks for subscribing!',
+    'footer.newsletter_invalid_email' => 'Please enter a valid email address.',
 
     'home.hero_tagline_1' => 'Essentials for Every Graceful Life',
     'home.hero_tagline_2' => 'Curated with Care, Chosen for You',

@@ -13,6 +13,7 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\BlogPost;
 use App\Models\Category;
+use App\Models\NewsletterSubscriber;
 use App\Models\ProductVariant;
 use App\Models\Review;
 use App\Models\Setting;
@@ -188,6 +189,10 @@ $registerReviewPost = function (string $fullPath, string $lang) use ($router, $r
         $rating = (int) $request->input('rating', 0);
 
         if ($name === '' || $body === '' || $rating < 1 || $rating > 5) {
+            if ($request->isAjax()) {
+                return Response::json(['success' => false, 'message' => Lang::t('product.review_error')], 422);
+            }
+
             Flash::error(Lang::t('product.review_error'));
 
             return Response::redirect($redirectTo);
@@ -201,6 +206,10 @@ $registerReviewPost = function (string $fullPath, string $lang) use ($router, $r
             $rating,
             $body
         );
+
+        if ($request->isAjax()) {
+            return Response::json(['success' => true, 'message' => Lang::t('product.review_submitted_toast')]);
+        }
 
         Flash::success(Lang::t('product.review_submitted_toast'));
 
@@ -266,8 +275,8 @@ $registerPage('/panier', 'pages/cart', [
     'fr' => 'Panier',
 ], $cartPageData);
 
-$registerCartRemovePost = function (string $fullPath, string $lang) use ($router) {
-    $router->post($fullPath, function (Request $request) use ($lang) {
+$registerCartRemovePost = function (string $fullPath, string $lang) use ($router, $cartPageData) {
+    $router->post($fullPath, function (Request $request) use ($lang, $cartPageData) {
         Lang::set($lang);
 
         if (!Csrf::verify((string) $request->input('csrf_token', ''))) {
@@ -275,6 +284,16 @@ $registerCartRemovePost = function (string $fullPath, string $lang) use ($router
         }
 
         CartService::removeItem((int) $request->input('item_id', 0));
+
+        if ($request->isAjax()) {
+            return Response::json([
+                'success' => true,
+                'message' => Lang::t('cart.item_removed_toast'),
+                'cartCount' => CartService::peekCount(),
+                'cartHtml' => View::render('partials/cart-content', $cartPageData()),
+            ]);
+        }
+
         Flash::success(Lang::t('cart.item_removed_toast'));
 
         return Response::redirect(Lang::url('/panier'));
@@ -285,8 +304,8 @@ $registerCartRemovePost('/panier/retirer', 'en');
 $registerCartRemovePost('/en/panier/retirer', 'en');
 $registerCartRemovePost('/fr/panier/retirer', 'fr');
 
-$registerCartClearPost = function (string $fullPath, string $lang) use ($router) {
-    $router->post($fullPath, function (Request $request) use ($lang) {
+$registerCartClearPost = function (string $fullPath, string $lang) use ($router, $cartPageData) {
+    $router->post($fullPath, function (Request $request) use ($lang, $cartPageData) {
         Lang::set($lang);
 
         if (!Csrf::verify((string) $request->input('csrf_token', ''))) {
@@ -294,6 +313,16 @@ $registerCartClearPost = function (string $fullPath, string $lang) use ($router)
         }
 
         CartService::clear();
+
+        if ($request->isAjax()) {
+            return Response::json([
+                'success' => true,
+                'message' => Lang::t('cart.cleared_toast'),
+                'cartCount' => CartService::peekCount(),
+                'cartHtml' => View::render('partials/cart-content', $cartPageData()),
+            ]);
+        }
+
         Flash::success(Lang::t('cart.cleared_toast'));
 
         return Response::redirect(Lang::url('/panier'));
@@ -321,9 +350,21 @@ $registerAddToCartPost = function (string $fullPath, string $lang) use ($router)
         try {
             CartService::addItem($productId, $variantId, $qty);
         } catch (\InvalidArgumentException $e) {
+            if ($request->isAjax()) {
+                return Response::json(['success' => false, 'message' => Lang::t('product.variant_required')], 422);
+            }
+
             Flash::error(Lang::t('product.variant_required'));
 
             return Response::redirect($redirectTo);
+        }
+
+        if ($request->isAjax()) {
+            return Response::json([
+                'success' => true,
+                'message' => Lang::t('product.added_to_cart_toast'),
+                'cartCount' => CartService::peekCount(),
+            ]);
         }
 
         Flash::success(Lang::t('product.added_to_cart_toast'));
@@ -498,7 +539,13 @@ $registerWishlistTogglePost = function (string $fullPath, string $lang) use ($ro
         $currentUser = Auth::user();
 
         if ($currentUser === null) {
-            return Response::redirect(Lang::url('/compte/connexion') . '?return_to=' . urlencode($redirectTo));
+            $loginUrl = Lang::url('/compte/connexion') . '?return_to=' . urlencode($redirectTo);
+
+            if ($request->isAjax()) {
+                return Response::json(['requiresAuth' => true, 'redirectUrl' => $loginUrl]);
+            }
+
+            return Response::redirect($loginUrl);
         }
 
         $productId = (int) $request->input('product_id', 0);
@@ -506,11 +553,25 @@ $registerWishlistTogglePost = function (string $fullPath, string $lang) use ($ro
 
         if (Wishlist::contains($userId, $productId)) {
             Wishlist::remove($userId, $productId);
-            Flash::success(Lang::t('wishlist.removed_toast'));
+            $message = Lang::t('wishlist.removed_toast');
+            $wishlisted = false;
         } else {
             Wishlist::add($userId, $productId);
-            Flash::success(Lang::t('wishlist.added_toast'));
+            $message = Lang::t('wishlist.added_toast');
+            $wishlisted = true;
         }
+
+        if ($request->isAjax()) {
+            return Response::json([
+                'success' => true,
+                'message' => $message,
+                'wishlisted' => $wishlisted,
+                'wishlistCount' => Wishlist::countForUser($userId),
+                'productId' => $productId,
+            ]);
+        }
+
+        Flash::success($message);
 
         return Response::redirect($redirectTo);
     });
@@ -623,6 +684,44 @@ $registerContactPost = function (string $fullPath, string $lang) use ($router) {
 $registerContactPost('/contact', 'en');
 $registerContactPost('/en/contact', 'en');
 $registerContactPost('/fr/contact', 'fr');
+
+$registerNewsletterPost = function (string $fullPath, string $lang) use ($router) {
+    $router->post($fullPath, function (Request $request) use ($lang) {
+        Lang::set($lang);
+
+        $isAjax = $request->isAjax();
+
+        if (!Csrf::verify((string) $request->input('csrf_token', ''))) {
+            return Response::html('', 419);
+        }
+
+        $email = trim((string) $request->input('email', ''));
+        $redirectTo = Auth::safeRedirectTarget((string) $request->input('redirect', ''), Lang::url('/'));
+
+        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            if ($isAjax) {
+                return Response::json(['success' => false, 'message' => Lang::t('footer.newsletter_invalid_email')], 422);
+            }
+
+            Flash::error(Lang::t('footer.newsletter_invalid_email'));
+
+            return Response::redirect($redirectTo);
+        }
+
+        NewsletterSubscriber::subscribe($email);
+
+        if ($isAjax) {
+            return Response::json(['success' => true, 'message' => Lang::t('footer.newsletter_success')]);
+        }
+
+        Flash::success(Lang::t('footer.newsletter_success'));
+
+        return Response::redirect($redirectTo);
+    });
+};
+$registerNewsletterPost('/newsletter/abonner', 'en');
+$registerNewsletterPost('/en/newsletter/abonner', 'en');
+$registerNewsletterPost('/fr/newsletter/abonner', 'fr');
 
 $registerPage('/cgv', 'pages/terms-conditions', [
     'en' => 'Terms & Conditions',

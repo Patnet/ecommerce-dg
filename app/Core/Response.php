@@ -21,6 +21,11 @@ class Response
         return new self($body, $status, ['Content-Type' => 'application/xml; charset=utf-8']);
     }
 
+    public static function json(array $data, int $status = 200): self
+    {
+        return new self((string) json_encode($data), $status, ['Content-Type' => 'application/json; charset=utf-8']);
+    }
+
     public static function notFound(): self
     {
         return self::html('', 404);
