@@ -7,12 +7,8 @@
  * @var int $currentPage
  * @var int $totalPages
  * @var int $totalResults
+ * @var array $wishlistedProductIds
  */
-$currentUser = \App\Core\Auth::user();
-$wishlistedProductIds = $currentUser !== null
-    ? array_column(\App\Models\Wishlist::forUser((int) $currentUser['id']), 'id')
-    : [];
-
 $buildUrl = function (array $overrides) use ($selectedCategorySlug, $sort) {
     $params = [
         'categorie' => $selectedCategorySlug !== '' ? $selectedCategorySlug : null,
@@ -60,11 +56,9 @@ $buildUrl = function (array $overrides) use ($selectedCategorySlug, $sort) {
                                 <img src="/assets/images/icon-filter.svg" alt="">
                                 <h2><?= htmlspecialchars(\App\Core\Lang::t('shop.filter_by')) ?></h2>
                             </div>
-                            <?php if ($selectedCategorySlug !== ''): ?>
-                            <div class="product-category-filter-clear-btn">
+                            <div class="product-category-filter-clear-btn" id="shop-clear-all" style="<?= $selectedCategorySlug !== '' ? '' : 'display:none' ?>">
                                 <a href="<?= \App\Core\Lang::url('/boutique') ?>"><?= htmlspecialchars(\App\Core\Lang::t('shop.clear_all')) ?></a>
                             </div>
-                            <?php endif; ?>
                         </div>
                         <!-- Page Category Filter Header End -->
 
@@ -76,7 +70,7 @@ $buildUrl = function (array $overrides) use ($selectedCategorySlug, $sort) {
                                 <ul>
                                     <?php foreach ($categories as $category): ?>
                                     <li>
-                                        <input type="checkbox" id="cat-<?= htmlspecialchars($category['slug']) ?>" <?= $category['slug'] === $selectedCategorySlug ? 'checked' : '' ?> onclick="window.location.href='<?= htmlspecialchars($buildUrl($category['slug'] === $selectedCategorySlug ? ['categorie' => null] : ['categorie' => $category['slug']])) ?>'">
+                                        <input type="checkbox" class="shop-category-filter" id="cat-<?= htmlspecialchars($category['slug']) ?>" <?= $category['slug'] === $selectedCategorySlug ? 'checked' : '' ?> data-url-select="<?= htmlspecialchars($buildUrl(['categorie' => $category['slug']])) ?>" data-url-clear="<?= htmlspecialchars($buildUrl(['categorie' => null])) ?>">
                                         <label for="cat-<?= htmlspecialchars($category['slug']) ?>"><?= htmlspecialchars(\App\Core\Lang::t('category.' . $category['slug'])) ?></label>
                                     </li>
                                     <?php endforeach; ?>
@@ -91,104 +85,103 @@ $buildUrl = function (array $overrides) use ($selectedCategorySlug, $sort) {
 
                 <div class="col-xl-9 col-lg-8">
                     <!-- Product item List Box Start -->
-                    <div class="product-item-list-box">
-                        <!-- Product Category Filter Header Start -->
-                        <div class="product-category-filter-header wow fadeInUp">
-                            <div class="product-category-filter-title">
-                                <h2><?= htmlspecialchars(sprintf(\App\Core\Lang::t('shop.showing_results'), $totalResults)) ?></h2>
-                            </div>
-                            <div class="product-category-result-info">
-                                <div class="product-category-sorting-list">
-                                    <select name="sorting_list" class="form-control form-select" id="sorting_list" onchange="window.location.href=this.value">
-                                        <option value="<?= htmlspecialchars($buildUrl(['sort' => null])) ?>" <?= $sort === 'default' ? 'selected' : '' ?>><?= htmlspecialchars(\App\Core\Lang::t('shop.sort_default')) ?></option>
-                                        <option value="<?= htmlspecialchars($buildUrl(['sort' => 'price_asc'])) ?>" <?= $sort === 'price_asc' ? 'selected' : '' ?>><?= htmlspecialchars(\App\Core\Lang::t('shop.sort_price_asc')) ?></option>
-                                        <option value="<?= htmlspecialchars($buildUrl(['sort' => 'price_desc'])) ?>" <?= $sort === 'price_desc' ? 'selected' : '' ?>><?= htmlspecialchars(\App\Core\Lang::t('shop.sort_price_desc')) ?></option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- Product Category Filter Header End -->
-
-                        <?php if ($products === []): ?>
-                        <p class="wow fadeInUp"><?= htmlspecialchars(\App\Core\Lang::t('shop.empty')) ?></p>
-                        <?php else: ?>
-                        <!-- Products Item List Start -->
-                        <div class="product-item-list">
-                            <?php foreach ($products as $index => $product): ?>
-                            <?php
-                                $productUrl = \App\Core\Lang::url('/produit/' . $product['slug']);
-                                $displayPriceCents = $product['sale_price_cents'] ?? $product['price_cents'];
-                                $image = \App\Models\ProductImage::forProduct((int) $product['id'])[0]['url'] ?? '/assets/images/product-image-1.jpg';
-                                $reviews = \App\Models\Product::approvedReviews((int) $product['id']);
-                                $averageRating = $reviews === [] ? 5 : (int) round(array_sum(array_column($reviews, 'rating')) / count($reviews));
-                            ?>
-                            <!-- Product Item Start -->
-                            <div class="product-item wow fadeInUp" data-wow-delay="<?= ($index % 9) * 0.2 ?>s">
-                                <div class="product-item-header">
-                                    <div class="product-item-image">
-                                        <a href="<?= $productUrl ?>">
-                                            <figure>
-                                                <img src="<?= htmlspecialchars($image) ?>" alt="<?= htmlspecialchars($product['name']) ?>">
-                                            </figure>
-                                        </a>
-                                    </div>
-                                    <div class="product-item-action">
-                                        <ul>
-                                            <li>
-                                                <form method="post" action="<?= \App\Core\Lang::url('/compte/liste-envies/basculer') ?>">
-                                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token()) ?>">
-                                                    <input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
-                                                    <input type="hidden" name="redirect" value="<?= htmlspecialchars($_SERVER['REQUEST_URI'] ?? \App\Core\Lang::url('/boutique')) ?>">
-                                                    <button type="submit" class="<?= in_array($product['id'], $wishlistedProductIds, true) ? 'active' : '' ?>"><img src="/assets/images/icon-wishlist-primary.svg" alt=""></button>
-                                                </form>
-                                            </li>
-                                            <li><a href="<?= $productUrl ?>"><img src="/assets/images/icon-preview-primary.svg" alt=""></a></li>
-                                            <li><a href="<?= $productUrl ?>"><img src="/assets/images/icon-cart-primary.svg" alt=""></a></li>
-                                        </ul>
-                                    </div>
-                                </div>
-                                <div class="product-item-content">
-                                    <span class="product-item-rating">
-                                        <?php for ($i = 1; $i <= 5; $i++): ?>
-                                        <i class="fa-solid fa-star<?= $i > $averageRating ? '-o' : '' ?>"></i>
-                                        <?php endfor; ?>
-                                    </span>
-                                    <h2 class="product-item-title"><a href="<?= $productUrl ?>"><?= htmlspecialchars($product['name']) ?></a></h2>
-                                    <h3>
-                                        £<?= number_format($displayPriceCents / 100, 2) ?>
-                                        <?php if ($product['sale_price_cents'] !== null): ?>
-                                        <span>£<?= number_format($product['price_cents'] / 100, 2) ?></span>
-                                        <?php endif; ?>
-                                    </h3>
-                                </div>
-                            </div>
-                            <!-- Product Item End -->
-                            <?php endforeach; ?>
-                        </div>
-                        <!-- Products Item List End -->
-                        <?php endif; ?>
-
-                        <?php if ($totalPages > 1): ?>
-                        <!-- Page Pagination Start -->
-                        <div class="page-pagination wow fadeInUp" data-wow-delay="0.4s">
-                            <ul class="pagination">
-                                <?php if ($currentPage > 1): ?>
-                                <li><a href="<?= htmlspecialchars($buildUrl(['page' => $currentPage - 1])) ?>"><i class="fa-solid fa-angle-left"></i></a></li>
-                                <?php endif; ?>
-                                <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-                                <li class="<?= $i === $currentPage ? 'active' : '' ?>"><a href="<?= htmlspecialchars($buildUrl(['page' => $i])) ?>"><?= $i ?></a></li>
-                                <?php endfor; ?>
-                                <?php if ($currentPage < $totalPages): ?>
-                                <li><a href="<?= htmlspecialchars($buildUrl(['page' => $currentPage + 1])) ?>"><i class="fa-solid fa-angle-right"></i></a></li>
-                                <?php endif; ?>
-                            </ul>
-                        </div>
-                        <!-- Page Pagination End -->
-                        <?php endif; ?>
-                    </div>
+                    <?= \App\Core\View::render('partials/shop-results', [
+                        'products' => $products,
+                        'selectedCategorySlug' => $selectedCategorySlug,
+                        'sort' => $sort,
+                        'currentPage' => $currentPage,
+                        'totalPages' => $totalPages,
+                        'totalResults' => $totalResults,
+                        'wishlistedProductIds' => $wishlistedProductIds,
+                    ]) ?>
                     <!-- Product item List Box End -->
                 </div>
             </div>
         </div>
     </div>
     <!-- Page Products End -->
+
+    <!-- Shop filters: intercept sort/pagination/category clicks and refresh
+         only the results box via fetch, so filtering never reloads the page. -->
+    <script>
+    (function () {
+        var resultsBox = document.querySelector('.page-products');
+        if (!resultsBox) {
+            return;
+        }
+
+        function toFragmentUrl(url) {
+            return url.replace(/\/boutique(\?|$)/, '/boutique/resultats$1');
+        }
+
+        function updateClearAllVisibility(url) {
+            var clearAll = document.getElementById('shop-clear-all');
+            if (!clearAll) {
+                return;
+            }
+            var hasCategory = /(\?|&)categorie=/.test(url);
+            clearAll.style.display = hasCategory ? '' : 'none';
+        }
+
+        function loadResults(url, pushState) {
+            fetch(toFragmentUrl(url))
+                .then(function (response) { return response.text(); })
+                .then(function (html) {
+                    var current = document.querySelector('.product-item-list-box');
+                    if (!current) {
+                        return;
+                    }
+                    var temp = document.createElement('div');
+                    temp.innerHTML = html;
+                    var next = temp.querySelector('.product-item-list-box');
+                    if (next) {
+                        current.replaceWith(next);
+                    }
+                    updateClearAllVisibility(url);
+                    if (pushState) {
+                        history.pushState({}, '', url);
+                    }
+                });
+        }
+
+        resultsBox.addEventListener('click', function (e) {
+            var link = e.target.closest('.page-pagination a');
+            if (link) {
+                e.preventDefault();
+                loadResults(link.getAttribute('href'), true);
+                return;
+            }
+
+            var clearLink = e.target.closest('#shop-clear-all a');
+            if (clearLink) {
+                e.preventDefault();
+                document.querySelectorAll('.shop-category-filter').forEach(function (cb) {
+                    cb.checked = false;
+                });
+                loadResults(clearLink.getAttribute('href'), true);
+            }
+        });
+
+        resultsBox.addEventListener('change', function (e) {
+            if (e.target && e.target.id === 'sorting_list') {
+                loadResults(e.target.value, true);
+            }
+        });
+
+        document.querySelectorAll('.shop-category-filter').forEach(function (checkbox) {
+            checkbox.addEventListener('change', function () {
+                document.querySelectorAll('.shop-category-filter').forEach(function (other) {
+                    if (other !== checkbox) {
+                        other.checked = false;
+                    }
+                });
+                var url = checkbox.checked ? checkbox.dataset.urlSelect : checkbox.dataset.urlClear;
+                loadResults(url, true);
+            });
+        });
+
+        window.addEventListener('popstate', function () {
+            loadResults(window.location.href, false);
+        });
+    })();
+    </script>

@@ -94,6 +94,8 @@ $shopPageData = function (Request $request) use ($shopPerPage) {
     $page = max(1, (int) $request->query('page', '1'));
     $total = Product::count($filters);
 
+    $currentUser = Auth::user();
+
     return [
         'products' => Product::paginate($filters, $sort, $page, $shopPerPage),
         'categories' => Category::tree(),
@@ -102,6 +104,9 @@ $shopPageData = function (Request $request) use ($shopPerPage) {
         'currentPage' => $page,
         'totalPages' => max(1, (int) ceil($total / $shopPerPage)),
         'totalResults' => $total,
+        'wishlistedProductIds' => $currentUser !== null
+            ? array_column(Wishlist::forUser((int) $currentUser['id']), 'id')
+            : [],
     ];
 };
 
@@ -109,6 +114,17 @@ $registerPage('/boutique', 'pages/shop', [
     'en' => 'Shop',
     'fr' => 'Boutique',
 ], $shopPageData);
+
+$registerShopFragment = function (string $fullPath, string $lang) use ($router, $shopPageData) {
+    $router->get($fullPath, function (Request $request) use ($lang, $shopPageData) {
+        Lang::set($lang);
+
+        return Response::html(View::render('partials/shop-results', $shopPageData($request)));
+    });
+};
+$registerShopFragment('/boutique/resultats', 'en');
+$registerShopFragment('/en/boutique/resultats', 'en');
+$registerShopFragment('/fr/boutique/resultats', 'fr');
 
 $productPageData = function (Request $request, array $params) {
     $product = Product::findBySlug($params['slug'] ?? '');

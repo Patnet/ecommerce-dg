@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\User;
 use App\Models\Wishlist;
+use App\Services\CartService;
 use Tests\TestCase;
 
 class RoutesTest extends TestCase
@@ -220,6 +221,45 @@ class RoutesTest extends TestCase
 
         $pageOne = $this->router()->dispatch(Request::fromArray('GET', '/boutique'));
         $pageTwo = $this->router()->dispatch(Request::fromArray('GET', '/boutique', ['page' => '2']));
+
+        $this->assertStringContainsString('product-10', $pageOne->body());
+        $this->assertStringNotContainsString('>product-1<', $pageOne->body());
+        $this->assertStringContainsString('page=2', $pageOne->body());
+    }
+
+    public function test_shop_fragment_lists_real_products(): void
+    {
+        $this->seedProduct(null, 'traditional-handmade-trays');
+
+        $response = $this->router()->dispatch(Request::fromArray('GET', '/boutique/resultats'));
+
+        $this->assertSame(200, $response->status());
+        $this->assertStringContainsString('product-item-list-box', $response->body());
+        $this->assertStringContainsString('Traditional Handmade Trays', $response->body());
+        $this->assertStringNotContainsString('page-header', $response->body());
+        $this->assertStringNotContainsString('<html', $response->body());
+    }
+
+    public function test_shop_fragment_filters_by_category(): void
+    {
+        $categoryId = $this->seedCategory('Kitchen', 'cuisine-table');
+        $this->seedProduct($categoryId, 'in-category');
+        $this->seedProduct($this->seedCategory('Other', 'other'), 'other-category');
+
+        $response = $this->router()->dispatch(Request::fromArray('GET', '/boutique/resultats', ['categorie' => 'cuisine-table']));
+
+        $this->assertSame(200, $response->status());
+        $this->assertStringContainsString('in-category', $response->body());
+        $this->assertStringNotContainsString('other-category', $response->body());
+    }
+
+    public function test_shop_fragment_paginates_results(): void
+    {
+        for ($i = 1; $i <= 10; $i++) {
+            $this->seedProduct(null, "product-{$i}");
+        }
+
+        $pageOne = $this->router()->dispatch(Request::fromArray('GET', '/boutique/resultats'));
 
         $this->assertStringContainsString('product-10', $pageOne->body());
         $this->assertStringNotContainsString('>product-1<', $pageOne->body());
