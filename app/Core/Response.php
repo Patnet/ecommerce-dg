@@ -7,7 +7,8 @@ class Response
     private function __construct(
         private string $body,
         private int $status = 200,
-        private array $headers = []
+        private array $headers = [],
+        private ?string $downloadPath = null
     ) {
     }
 
@@ -24,6 +25,15 @@ class Response
     public static function json(array $data, int $status = 200): self
     {
         return new self((string) json_encode($data), $status, ['Content-Type' => 'application/json; charset=utf-8']);
+    }
+
+    public static function download(string $path, string $filename): self
+    {
+        return new self('', 200, [
+            'Content-Type' => 'application/octet-stream',
+            'Content-Disposition' => 'attachment; filename="' . basename($filename) . '"',
+            'Cache-Control' => 'private, no-store',
+        ], $path);
     }
 
     public static function notFound(): self
@@ -51,12 +61,23 @@ class Response
         return $this->headers[$name] ?? null;
     }
 
+    public function withHeader(string $name, string $value): self
+    {
+        $response = clone $this;
+        $response->headers[$name] = $value;
+        return $response;
+    }
+
     public function send(): void
     {
         http_response_code($this->status);
         foreach ($this->headers as $name => $value) {
             header("{$name}: {$value}");
         }
-        echo $this->body;
+        if ($this->downloadPath !== null) {
+            readfile($this->downloadPath);
+        } else {
+            echo $this->body;
+        }
     }
 }

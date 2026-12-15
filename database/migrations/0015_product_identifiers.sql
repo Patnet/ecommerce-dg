@@ -1,0 +1,4 @@
+ALTER TABLE products
+    ADD COLUMN brand VARCHAR(70) NULL,
+    ADD COLUMN gtin VARCHAR(14) CHARACTER SET ascii NULL,
+    ADD COLUMN gtin_variant_id INT UNSIGNED NULL;

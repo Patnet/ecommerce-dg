@@ -1,3 +1,4 @@
+	<link rel="stylesheet" href="/assets/css/shipment.css">
 	<!-- Meta -->
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -26,7 +27,7 @@
 	<meta name="twitter:description" content="<?= htmlspecialchars($metaDescription ?? \App\Core\Lang::t('meta.default_description')) ?>">
 	<meta name="twitter:image" content="<?= htmlspecialchars(config('app.url') . ($metaImage ?? '/assets/images/banner.avif')) ?>">
 	<!-- Favicon Icon -->
-	<link rel="shortcut icon" type="image/x-icon" href="/assets/images/favicon.png">
+	<link rel="icon" type="image/png" sizes="192x192" href="/assets/images/favicon.png?v=2">
     <!-- Google Fonts Css-->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,9 +42,36 @@
 	<link href="/assets/css/all.min.css" rel="stylesheet" media="screen">
 	<!-- Animated Css -->
 	<link href="/assets/css/animate.css" rel="stylesheet">
-    <!-- Magnific Popup Core Css File -->
-	<link rel="stylesheet" href="/assets/css/magnific-popup.css">
-	<!-- Mouse Cursor Css File -->
-	<link rel="stylesheet" href="/assets/css/mousecursor.css">
+    <script>
+    (() => {
+        const root = document.documentElement;
+        root.classList.add('is-loading');
+
+        const finishLoading = () => root.classList.remove('is-loading');
+        const fallback = window.setTimeout(finishLoading, 4000);
+        window.addEventListener('load', () => {
+            window.clearTimeout(fallback);
+            finishLoading();
+        }, { once: true });
+        window.addEventListener('pageshow', finishLoading);
+
+        document.addEventListener('click', (event) => {
+            const option = event.target.closest('.language-option');
+            if (!option || event.defaultPrevented || event.button !== 0 ||
+                event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+                option.hasAttribute('aria-current')) {
+                return;
+            }
+
+            root.classList.add('is-loading');
+        });
+    })();
+    </script>
 	<!-- Main Custom Css -->
-	<link href="/assets/css/custom.css" rel="stylesheet" media="screen">
+	<link href="/assets/css/custom.css?v=account-sidebar-ivory" rel="stylesheet" media="screen">
+
+<script src="/assets/js/cta-pending.js" defer></script>
+
+<link rel="stylesheet" href="/assets/css/notifications.css?v=3">
+<script src="/assets/js/notifications.js?v=1" defer></script>
+<script src="/assets/js/password-visibility.js" defer></script>

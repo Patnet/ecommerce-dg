@@ -11,7 +11,7 @@
                                 <img src="/assets/images/icon-footer-benefit-1.svg" alt="">
                             </div>
                             <div class="footer-benefit-item-content">
-                                <h2><a href="<?= \App\Core\Lang::url('/commande') ?>"><?= htmlspecialchars(\App\Core\Lang::t('footer.benefit_1')) ?></a></h2>
+                                <h2><a href="<?= \App\Core\Lang::url('/commande') ?>"><?= htmlspecialchars(\App\Models\EditorialContent::text('footer.benefit_1')) ?></a></h2>
                             </div>
                         </div>
                         <!-- Footer Benefit Item End -->
@@ -22,7 +22,7 @@
                                 <img src="/assets/images/icon-footer-benefit-2.svg" alt="">
                             </div>
                             <div class="footer-benefit-item-content">
-                                <h2><a href="<?= \App\Core\Lang::url('/boutique') ?>"><?= htmlspecialchars(\App\Core\Lang::t('footer.benefit_2')) ?></a></h2>
+                                <h2><a href="<?= \App\Core\Lang::url('/boutique') ?>"><?= htmlspecialchars(\App\Models\EditorialContent::text('footer.benefit_2')) ?></a></h2>
                             </div>
                         </div>
                         <!-- Footer Benefit Item End -->
@@ -33,7 +33,7 @@
                                 <img src="/assets/images/icon-footer-benefit-3.svg" alt="">
                             </div>
                             <div class="footer-benefit-item-content">
-                                <h2><a href="<?= \App\Core\Lang::url('/retours') ?>"><?= htmlspecialchars(sprintf(\App\Core\Lang::t('footer.benefit_3'), (int) \App\Models\Setting::get('return_policy_days', '7'))) ?></a></h2>
+                                <h2><a href="<?= \App\Core\Lang::url('/retours') ?>"><?= htmlspecialchars(sprintf(\App\Models\EditorialContent::text('footer.benefit_3'), (int) \App\Models\Setting::get('return_policy_days', '14'))) ?></a></h2>
                             </div>
                         </div>
                         <!-- Footer Benefit Item End -->
@@ -44,7 +44,7 @@
                                 <img src="/assets/images/icon-footer-benefit-4.svg" alt="">
                             </div>
                             <div class="footer-benefit-item-content">
-                                <h2><a href="<?= \App\Core\Lang::url('/livraison') ?>"><?= htmlspecialchars(\App\Core\Lang::t('footer.benefit_4')) ?></a></h2>
+                                <h2><a href="<?= \App\Core\Lang::url('/livraison') ?>"><?= htmlspecialchars(\App\Models\EditorialContent::text('footer.benefit_4')) ?></a></h2>
                             </div>
                         </div>
                         <!-- Footer Benefit Item End -->
@@ -65,7 +65,7 @@
 		            <div class="about-footer">
                         <!-- About Footer Content Start -->
                         <div class="about-footer-content">
-                            <p><?= htmlspecialchars(\App\Core\Lang::t('footer.about_text')) ?></p>
+                            <p><?= htmlspecialchars(\App\Models\EditorialContent::text('footer.about_text')) ?></p>
                         </div>
                         <!-- About Footer Content End -->
 
@@ -74,24 +74,23 @@
                             <form id="newslettersForm" class="js-ajax-newsletter" action="<?= \App\Core\Lang::url('/newsletter/abonner') ?>" method="POST">
                                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token()) ?>">
                                 <div class="form-group">
-                                    <input type="email" name="email" class="form-control" id="mail" placeholder="<?= htmlspecialchars(\App\Core\Lang::t('footer.newsletter_placeholder')) ?>" required>
-                                    <button type="submit" class="btn-default btn-highlighted btn-accent"><?= htmlspecialchars(\App\Core\Lang::t('footer.newsletter_submit')) ?></button>
+                                    <span class="dg-email-field"><i class="fa-solid fa-envelope" aria-hidden="true"></i><input type="email" name="email" class="form-control" id="mail" aria-label="<?= htmlspecialchars(\App\Core\Lang::t('account.email_address')) ?>" placeholder="<?= htmlspecialchars(\App\Models\EditorialContent::text('footer.newsletter_placeholder')) ?>" required></span>
+                                    <button type="submit" class="btn-default btn-highlighted btn-accent"><?= htmlspecialchars(\App\Models\EditorialContent::text('footer.newsletter_submit')) ?></button>
                                 </div>
                             </form>
                         </div>
                         <!-- Footer Newsletter Form End -->
 
-                        <!-- Footer Socials Links Start -->
-                        <div class="footer-social-links">
-                            <ul>
-                                <li><a href="#"><i class="fa-brands fa-pinterest-p"></i></a></li>
-                                <li><a href="#"><i class="fa-brands fa-x-twitter"></i></a></li>
-                                <li><a href="#"><i class="fa-brands fa-facebook-f"></i></a></li>
-                                <li><a href="#"><i class="fa-brands fa-instagram"></i></a></li>
-                                <li><a href="https://wa.me/<?= htmlspecialchars(preg_replace('/\D/', '', \App\Models\Setting::get('contact_phone_tel', '+447466548996'))) ?>" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i></a></li>
-                            </ul>
-                        </div>
-                        <!-- Footer Socials Links End -->
+                        <?php $socialLinks = \App\Models\SocialLinks::footer(); ?>
+                        <?php if ($socialLinks !== []): ?>
+                            <div class="footer-social-links">
+                                <ul>
+                                    <?php foreach ($socialLinks as [$name, $icon, $url]): ?>
+                                        <li><a href="<?= htmlspecialchars($url) ?>" target="_blank" rel="noopener" aria-label="<?= htmlspecialchars($name) ?>"><i class="fa-brands <?= htmlspecialchars($icon) ?>" aria-hidden="true"></i></a></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </div>
+                        <?php endif; ?>
                     </div>
                     <!-- Footer Header End -->
                 </div>
@@ -99,70 +98,31 @@
                 <div class="col-xl-9">
                     <!-- Footer Links Box Start -->
                     <div class="footer-links-box">
-                        <!-- Footer Links Start -->
-                        <div class="footer-links">
-                            <h2><?= htmlspecialchars(\App\Core\Lang::t('nav.pages')) ?></h2>
-                            <ul>
-                                <li><a href="<?= \App\Core\Lang::url('/temoignages') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.testimonials')) ?></a></li>
-                                <li><a href="<?= \App\Core\Lang::url('/faq') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.faq')) ?></a></li>
-                                <li><a href="<?= \App\Core\Lang::url('/contact') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.contact_us')) ?></a></li>
-                            </ul>
-                        </div>
-                        <!-- Footer Links End -->
-
-                        <!-- Footer Links Start -->
-                        <div class="footer-links">
-                            <h2><?= htmlspecialchars(\App\Core\Lang::t('footer.customer_support')) ?></h2>
-                            <ul>
-                                <li><a href="<?= \App\Core\Lang::url('/compte/commandes') ?>"><?= htmlspecialchars(\App\Core\Lang::t('footer.track_order')) ?></a></li>
-                                <li><a href="<?= \App\Core\Lang::url('/compte') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.my_account')) ?></a></li>
-                                <li><a href="<?= \App\Core\Lang::url('/livraison') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.delivery')) ?></a></li>
-                                <li><a href="<?= \App\Core\Lang::url('/retours') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.refund')) ?></a></li>
-                            </ul>
-                        </div>
-                        <!-- Footer Links End -->
-
-                        <!-- Footer Links Start -->
-                        <div class="footer-links">
-                            <h2><?= htmlspecialchars(\App\Core\Lang::t('footer.legal')) ?></h2>
-                            <ul>
-                                <li><a href="<?= \App\Core\Lang::url('/confidentialite') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.privacy')) ?></a></li>
-                                <li><a href="<?= \App\Core\Lang::url('/cgv') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.terms')) ?></a></li>
-                            </ul>
-                        </div>
-                        <!-- Footer Links End -->
-
-                        <!-- Footer Links Start -->
-                        <div class="footer-links">
-                            <h2><?= htmlspecialchars(\App\Core\Lang::t('nav.shop_by_category')) ?></h2>
-                            <ul>
-                                <?php foreach (\App\Models\Category::tree() as $category): ?>
-                                <li><a href="<?= \App\Core\Lang::url('/boutique') ?>?categorie=<?= urlencode($category['slug']) ?>"><?= htmlspecialchars(\App\Core\Lang::t('category.' . $category['slug'])) ?></a></li>
-                                <?php endforeach; ?>
-                            </ul>
-                        </div>
-                        <!-- Footer Links End -->
+                        <?php foreach ([
+                            'pages' => \App\Core\Lang::t('nav.pages'),
+                            'support' => \App\Models\EditorialContent::text('footer.customer_support'),
+                            'legal' => \App\Models\EditorialContent::text('footer.legal'),
+                            'categories' => \App\Core\Lang::t('nav.shop_by_category'),
+                        ] as $group => $footerGroupTitle): ?>
+                            <?php $links = \App\Models\StoreNavigation::links($group); ?>
+                            <?php if ($links === [] && $group !== 'legal') continue; ?>
+                            <div class="footer-links">
+                                <h2><?= htmlspecialchars($footerGroupTitle) ?></h2>
+                                <ul>
+                                    <?php foreach ($links as $link): ?>
+                                        <li><a href="<?= htmlspecialchars(\App\Models\StoreNavigation::href($link['url'])) ?>"><?= htmlspecialchars($link['label']) ?></a></li>
+                                    <?php endforeach; ?>
+                                    <?php if ($group === 'legal'): ?>
+                                        <li><button type="button" class="dg-footer-cookie" data-cookie-preferences hidden><?= htmlspecialchars(\App\Core\Lang::t('cookies.preferences')) ?></button></li>
+                                    <?php endif; ?>
+                                </ul>
+                            </div>
+                        <?php endforeach; ?>
                     </div>
                     <!-- Footer Links Box End -->
                 </div>
 
-                <?php if (false): // Payment icons hidden for now, pending final decision ?>
-                <div class="col-lg-12">
-                    <!-- Footer Body Start -->
-                    <div class="footer-body">
-                        <!-- Footer Payment Options Start -->
-                        <div class="footer-payment-options">
-                            <ul>
-                                <li><a href="#"><img src="/assets/images/icon-payment-option-4.svg" alt="PayPal"></a></li>
-                                <li><a href="#"><img src="/assets/images/icon-payment-option-5.svg" alt="Visa"></a></li>
-                                <li><a href="#"><img src="/assets/images/icon-payment-option-6.svg" alt="Mastercard"></a></li>
-                            </ul>
-                        </div>
-                        <!-- Footer Payment Options End -->
-                    </div>
-                    <!-- Footer Body End -->
-                </div>
-                <?php endif; ?>
+
             </div>
         </div>
 
@@ -173,7 +133,7 @@
                     <div class="col-lg-12">
                         <!-- Footer Copyright Text Start -->
                         <div class="footer-copyright-text">
-                            <p><?= htmlspecialchars(sprintf(\App\Core\Lang::t('footer.copyright'), (int) date('Y'))) ?></p>
+                            <p><?= htmlspecialchars(sprintf(\App\Models\EditorialContent::text('footer.copyright'), (int) date('Y'))) ?></p>
                         </div>
                         <!-- Footer Copyright Text End -->
                     </div>
@@ -188,35 +148,25 @@
     <script src="/assets/js/jquery.min.js"></script>
     <!-- Bootstrap js file -->
     <script src="/assets/js/bootstrap.min.js"></script>
-    <!-- Validator js file -->
-    <script src="/assets/js/validator.min.js"></script>
     <!-- SlickNav js file -->
     <script src="/assets/js/jquery.slicknav.js"></script>
     <!-- Swiper js file -->
     <script src="/assets/js/swiper-bundle.min.js"></script>
-    <!-- Counter js file -->
-    <script src="/assets/js/jquery.waypoints.min.js"></script>
-    <script src="/assets/js/counter.min.js"></script>
-    <!-- Magnific js file -->
-    <script src="/assets/js/jquery.magnific-popup.min.js"></script>
     <!-- SmoothScroll -->
     <script src="/assets/js/lenis.min.js"></script>
     <!-- Parallax js -->
     <script src="/assets/js/parallaxie.js"></script>
-    <!-- MagicCursor js file -->
     <script src="/assets/js/gsap.min.js"></script>
-    <script src="/assets/js/magiccursor.js"></script>
     <!-- Text Effect js file -->
     <script src="/assets/js/SplitText.min.js"></script>
     <script src="/assets/js/ScrollTrigger.min.js"></script>
-    <!-- YTPlayer js File -->
-    <script src="/assets/js/jquery.mb.YTPlayer.min.js"></script>
     <!-- Wow js file -->
     <script src="/assets/js/wow.min.js"></script>
     <!-- Main Custom js file -->
-    <script src="/assets/js/function.js"></script>
+    <script src="/assets/js/function.js?v=account-menu-dismiss"></script>
+    <script src="/assets/js/campaign-countdown.js" defer></script>
     <!-- Cart, wishlist, review and newsletter forms submit over AJAX so no CTA reloads the page -->
-    <script src="/assets/js/ajax-actions.js"></script>
+    <script src="/assets/js/ajax-actions.js?v=whatsapp-share"></script>
 
     <!-- Bilingual native form validation messages -->
     <script>
@@ -238,5 +188,7 @@
 
     <?php $flash = \App\Core\Flash::consume(); ?>
     <?php if ($flash !== null): ?>
-    <script>window.__flash = <?= json_encode($flash, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;</script>
+    <p data-site-toast role="<?= $flash['type'] === 'error' ? 'alert' : 'status' ?>"><?= htmlspecialchars($flash['message']) ?></p>
     <?php endif; ?>
+
+<?php require __DIR__ . '/../partials/cookie-preferences.php'; ?>

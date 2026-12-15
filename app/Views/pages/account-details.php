@@ -1,25 +1,9 @@
-    <!-- Page Header Start -->
-    <div class="page-header dark-section parallaxie">
+    <header class="compact-page-heading">
         <div class="container">
-            <div class="row">
-                <div class="col-xl-9">
-                    <!-- Page Header Box Start -->
-                    <div class="page-header-box">
-                        <h1 class="text-anime-style-3" data-cursor="-opaque">Account Details</h1>
-                        <nav class="wow fadeInUp" >
-                            <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="/">Home</a></li>
-                                <li class="breadcrumb-item"><a href="/compte">My account</a></li>
-                                <li class="breadcrumb-item active" aria-current="page">Account Details</li>
-                            </ol>
-                        </nav>
-                    </div>
-                    <!-- Page Header Box End -->
-                </div>
-            </div>
+            <h1><?= htmlspecialchars(\App\Core\Lang::t('account.details_title')) ?></h1>
+            <p><?= htmlspecialchars(\App\Core\Lang::t('account.details_intro')) ?></p>
         </div>
-    </div>
-    <!-- Page Header End -->
+    </header>
 
     <!-- Page Account Details Start -->
     <div class="page-account-details">
@@ -29,15 +13,34 @@
 <?php require __DIR__ . '/../layouts/account-sidebar.php'; ?>
                 </div>
 
-                <div class="col-lg-8">
+                <div class="col-lg-8 account-content">
                     <!-- Account Details Content Box Start -->
                     <div class="account-details-content-box">
-                        <form class="checkout-bill-address-form" id="addressForm" action="#" method="POST">
+                        <section class="account-avatar-panel" id="profile-avatar" aria-labelledby="profile-avatar-title">
+                            <h2 id="profile-avatar-title"><?= htmlspecialchars(\App\Core\Lang::t('account.avatar_title')) ?></h2>
+                            <form method="post" enctype="multipart/form-data" action="<?= \App\Core\Lang::url('/compte/details/avatar') ?>" class="account-avatar-form">
+                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token()) ?>">
+                                <?= \App\Core\View::render('partials/customer-avatar', [
+                                    'avatarToken' => $avatarToken ?? null,
+                                    'avatarName' => $accountUser['display_name'] ?: trim($accountUser['first_name'] . ' ' . $accountUser['last_name']),
+                                ]) ?>
+                                <div class="account-avatar-field">
+                                    <label for="avatar-file"><?= htmlspecialchars(\App\Core\Lang::t('account.avatar_choose')) ?></label>
+                                    <div class="account-avatar-controls">
+                                        <input class="form-control" type="file" id="avatar-file" name="avatar" accept="image/jpeg,image/png,image/webp" aria-describedby="avatar-help" required>
+                                        <button type="submit" class="btn-default"><?= htmlspecialchars(\App\Core\Lang::t('account.avatar_save')) ?></button>
+                                    </div>
+                                    <p id="avatar-help"><?= htmlspecialchars(\App\Core\Lang::t('account.avatar_help')) ?></p>
+                                </div>
+                            </form>
+                        </section>
+                        <form class="checkout-bill-address-form" id="addressForm" action="<?= \App\Core\Lang::url('/compte/details') ?>" method="POST">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token()) ?>">
                             <!-- Account Details Content Item Start -->
-                            <div class="account-details-content-item wow fadeInUp">
+                            <div class="account-details-content-item">
                                 <!-- Checkout Bill Address Title Start -->
                                 <div class="checkout-bill-address-title">
-                                    <h2>Account details</h2>
+                                    <h2><?= htmlspecialchars(\App\Core\Lang::t('account.details_title')) ?></h2>
                                 </div>
                                 <!-- Checkout Bill Address Title End -->
 
@@ -45,29 +48,29 @@
                                 <div class="checkout-bill-address-form">
                                     <div class="row">
                                         <div class="form-group col-md-6">
-                                            <label>First Name *</label>
-                                            <input type="text" name="fname" class="form-control" id="fname" placeholder="Enter first name" required="">
+                                            <label for="fname"><?= htmlspecialchars(\App\Core\Lang::t('account.first_name_label')) ?> *</label>
+                                            <input placeholder="<?= htmlspecialchars(\App\Core\Lang::t('auth.first_placeholder')) ?>" type="text" name="fname" class="form-control" id="fname" autocomplete="given-name" maxlength="100" value="<?= htmlspecialchars($accountUser['first_name']) ?>" required>
                                             <div class="help-block with-errors"></div>
                                         </div>
 
                                         <div class="form-group col-md-6">
-                                            <label>Last Name *</label>
-                                            <input type="text" name="lname" class="form-control" id="lname" placeholder="Enter last name" required="">
+                                            <label for="lname"><?= htmlspecialchars(\App\Core\Lang::t('account.last_name_label')) ?> *</label>
+                                            <input placeholder="<?= htmlspecialchars(\App\Core\Lang::t('auth.last_placeholder')) ?>" type="text" name="lname" class="form-control" id="lname" autocomplete="family-name" maxlength="100" value="<?= htmlspecialchars($accountUser['last_name']) ?>" required>
                                             <div class="help-block with-errors"></div>
                                         </div>
 
                                         <div class="form-group col-lg-12">
-                                            <label>Display name *</label>
-                                            <input type="text" name="dname" class="form-control" id="dname" placeholder="Enter Name" required="">
+                                            <label for="dname"><?= htmlspecialchars(\App\Core\Lang::t('account.display_name')) ?> *</label>
+                                            <input placeholder="<?= htmlspecialchars(\App\Core\Lang::t('account.display_name')) ?>" type="text" name="dname" class="form-control" id="dname" autocomplete="nickname" maxlength="100" value="<?= htmlspecialchars(($accountUser['display_name'] ?: trim($accountUser['first_name'] . ' ' . $accountUser['last_name']))) ?>" required>
                                             <div class="help-block with-errors"></div>
                                             <div class="checkout-form-checkbox different-address-note">
-                                                <p>This will be how your name will be displayed in the account section and in reviews</p>
+                                                <p><?= htmlspecialchars(\App\Core\Lang::t('account.display_name_help')) ?></p>
                                             </div>
                                         </div>
 
                                         <div class="form-group col-lg-12">
-                                            <label>Email address *</label>
-                                            <input type="email" name="email" class="form-control" id="email" placeholder="Enter e-mail" required="">
+                                            <label for="email"><?= htmlspecialchars(\App\Core\Lang::t('account.email_address')) ?> *</label>
+                                            <span class="dg-email-field"><i class="fa-solid fa-envelope" aria-hidden="true"></i><input placeholder="<?= htmlspecialchars(\App\Core\Lang::t('auth.email_placeholder')) ?>" type="email" name="email" class="form-control" id="email" autocomplete="email" maxlength="190" value="<?= htmlspecialchars($accountUser['email']) ?>" required></span>
                                             <div class="help-block with-errors"></div>
                                         </div>
                                     </div>
@@ -77,10 +80,10 @@
                             <!-- Account Details Content Item End -->
 
                             <!-- Account Details Content Item Start -->
-                            <div class="account-details-content-item wow fadeInUp" data-wow-delay="0.2s">
+                            <div class="account-details-content-item">
                                 <!-- Checkout Bill Address Title Start -->
                                 <div class="checkout-bill-address-title">
-                                    <h2>Password change</h2>
+                                    <h2><?= htmlspecialchars(\App\Core\Lang::t('account.password_change')) ?></h2>
                                 </div>
                                 <!-- Checkout Bill Address Title End -->
 
@@ -88,20 +91,20 @@
                                 <div class="checkout-bill-address-form">
                                     <div class="row">
                                         <div class="form-group col-lg-12">
-                                            <label>Current password (leave blank to leave unchanged)</label>
-                                            <input type="password" name="cpassword" class="form-control" id="cpassword" placeholder="Enter current password" required="">
+                                            <label for="cpassword"><?= htmlspecialchars(\App\Core\Lang::t('account.current_password')) ?> · <?= htmlspecialchars(\App\Core\Lang::t('account.password_optional_help')) ?></label>
+                                            <span class="customer-auth-password"><input placeholder="••••••••" type="password" name="cpassword" class="form-control" id="cpassword" autocomplete="current-password"><button type="button" class="customer-auth-password-toggle" hidden aria-controls="cpassword" aria-label="<?= htmlspecialchars(\App\Core\Lang::t('auth.show_password')) ?>" data-hide-label="<?= htmlspecialchars(\App\Core\Lang::t('auth.hide_password')) ?>"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></span>
                                             <div class="help-block with-errors"></div>
                                         </div>
 
                                         <div class="form-group col-lg-12">
-                                            <label>New password (leave blank to leave unchanged)</label>
-                                            <input type="password" name="npassword" class="form-control" id="npassword" placeholder="Enter new password" required="">
+                                            <label for="npassword"><?= htmlspecialchars(\App\Core\Lang::t('account.new_password')) ?> · <?= htmlspecialchars(\App\Core\Lang::t('account.password_optional_help')) ?></label>
+                                            <span class="customer-auth-password"><input placeholder="••••••••" type="password" name="npassword" class="form-control" id="npassword" autocomplete="new-password"><button type="button" class="customer-auth-password-toggle" hidden aria-controls="npassword" aria-label="<?= htmlspecialchars(\App\Core\Lang::t('auth.show_password')) ?>" data-hide-label="<?= htmlspecialchars(\App\Core\Lang::t('auth.hide_password')) ?>"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></span>
                                             <div class="help-block with-errors"></div>
                                         </div>
 
                                         <div class="form-group col-lg-12">
-                                            <label>Confirm new password</label>
-                                            <input type="password" name="cnpassword" class="form-control" id="cnpassword" placeholder="Enter Confirm new password" required="">
+                                            <label for="cnpassword"><?= htmlspecialchars(\App\Core\Lang::t('account.confirm_password')) ?></label>
+                                            <span class="customer-auth-password"><input placeholder="••••••••" type="password" name="cnpassword" class="form-control" id="cnpassword" autocomplete="new-password"><button type="button" class="customer-auth-password-toggle" hidden aria-controls="cnpassword" aria-label="<?= htmlspecialchars(\App\Core\Lang::t('auth.show_password')) ?>" data-hide-label="<?= htmlspecialchars(\App\Core\Lang::t('auth.hide_password')) ?>"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></span>
                                             <div class="help-block with-errors"></div>
                                         </div>
                                     </div>
@@ -112,7 +115,7 @@
 
                             <!-- Account Detail Form Button Start -->
                             <div class="checkout-login-btn">
-                                <button type="submit" class="btn-default">Save Address</button>
+                                <button type="submit" class="btn-default"><?= htmlspecialchars(\App\Core\Lang::t('account.save_changes')) ?></button>
                             </div>
                             <!-- Account Detail Form Button End -->
                         </form>

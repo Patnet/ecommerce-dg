@@ -1,4 +1,9 @@
 .worktrees/
 vendor/
 .env
+ebay.md
+\ token_ebay.md
+token_ebay.md
 .phpunit.result.cache
+
+storage/admin-backups/

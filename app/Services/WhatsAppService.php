@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Core\Lang;
+
 class WhatsAppService
 {
     /** @var (\Closure(): self)|null */
@@ -30,38 +32,33 @@ class WhatsAppService
             && config('ultramsg.token') !== null && config('ultramsg.token') !== '';
     }
 
-    public function sendProductInquiry(string $customerName, string $customerPhone, string $productName): bool
+    public function sendProductShare(string $phone, array $product): bool
     {
         if (!$this->isConfigured()) {
-            return false;
-        }
-
-        $digits = preg_replace('/\D+/', '', $customerPhone);
-        if ($digits === '' || $digits === null) {
             return false;
         }
 
         $response = $this->http->postForm(
             'https://api.ultramsg.com/' . config('ultramsg.instance_id') . '/messages/chat',
             [
-                'to' => $digits,
+                'to' => $phone,
                 'token' => config('ultramsg.token'),
-                'body' => $this->message($customerName, $productName),
+                'body' => self::message($product),
             ]
         );
 
         return $response->status() >= 200 && $response->status() < 300;
     }
 
-    public function fallbackLink(string $shopPhone, string $customerName, string $productName): string
+    public static function shareLink(array $product): string
     {
-        $digits = preg_replace('/\D+/', '', $shopPhone);
-
-        return 'https://wa.me/' . $digits . '?text=' . rawurlencode($this->message($customerName, $productName));
+        return 'https://wa.me/?text=' . rawurlencode(self::message($product));
     }
 
-    private function message(string $customerName, string $productName): string
+    private static function message(array $product): string
     {
-        return 'Hello ' . $customerName . ', thanks for your interest in "' . $productName . '" at The Grace Collections by D&G. Feel free to reply here with any questions!';
+        $url = config('app.url') . Lang::url('/produit/' . rawurlencode($product['slug']));
+
+        return $product['name'] . "\n" . $url;
     }
 }

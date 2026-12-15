@@ -4,7 +4,7 @@
 (function () {
 	// The header search modal (#exampleModal) uses a transparent blurred
 	// backdrop (see custom.css). That styling must not leak onto other
-	// modals (e.g. the WhatsApp inquiry modal), so it's gated behind this
+	// modals (e.g. the WhatsApp share modal), so it's gated behind this
 	// body class instead of applying to every .modal-backdrop.
 	document.addEventListener('show.bs.modal', function (e) {
 		if (e.target.id === 'exampleModal') {
@@ -23,15 +23,23 @@
 		}
 	}
 
-	function postForm(form, onDone) {
-		fetch(form.getAttribute('action'), {
+	function postForm(form, onDone, submitter, onError) {
+		var button = submitter || form.querySelector('button[type="submit"]');
+		if (window.ctaPending?.has(button)) return Promise.resolve();
+		var stop = window.ctaPending?.start(button);
+		var body = new FormData(form);
+		if (submitter?.name) {
+			body.append(submitter.name, submitter.value);
+		}
+		return fetch(form.getAttribute('action'), {
 			method: 'POST',
-			body: new FormData(form),
+			body: body,
 			headers: { 'X-Requested-With': 'XMLHttpRequest' },
 		})
 			.then(function (response) { return response.json(); })
 			.then(onDone)
-			.catch(function () { notify('Something went wrong. Please try again.', false); });
+			.catch(onError || function () { notify('Something went wrong. Please try again.', false); })
+			.finally(function () { stop?.(); });
 	}
 
 	function setBadge(linkSelector, badgeClass, count) {
@@ -66,27 +74,53 @@
 		if (form.classList.contains('js-ajax-cart-add')) {
 			e.preventDefault();
 			postForm(form, function (data) {
-				notify(data.message, data.success);
 				if (data.success) {
 					updateCartBadge(data.cartCount);
+					if (data.comparisonItem && !form.dispatchEvent(new CustomEvent('compare:cart-added', {
+						bubbles: true,
+						cancelable: true,
+						detail: data.comparisonItem
+					}))) {
+						return;
+					}
 				}
-			});
+				notify(data.message, data.success);
+			}, e.submitter);
 			return;
 		}
 
-		if (form.classList.contains('js-ajax-cart-remove') || form.classList.contains('js-ajax-cart-clear')) {
+		if (form.matches('.js-ajax-cart-quantity, .js-ajax-cart-remove, .js-ajax-cart-clear')) {
 			e.preventDefault();
+			var root = document.getElementById('cart-content-root');
+			if (!root || root.getAttribute('aria-busy') === 'true') {
+				return;
+			}
+
+			var itemId = form.elements.item_id?.value;
+			var direction = e.submitter?.name === 'change' ? e.submitter.value : null;
+			var buttons = [...root.querySelectorAll('button[type="submit"]:enabled')];
+			root.setAttribute('aria-busy', 'true');
 			postForm(form, function (data) {
 				notify(data.message, data.success);
-				if (!data.success) {
+				if (typeof data.cartHtml !== 'string') {
 					return;
 				}
+
 				updateCartBadge(data.cartCount);
-				var root = document.getElementById('cart-content-root');
-				if (root && typeof data.cartHtml === 'string') {
-					root.innerHTML = data.cartHtml;
+				root.innerHTML = data.cartHtml;
+				if (direction) {
+					var row = root.querySelector('[data-cart-item="' + CSS.escape(itemId) + '"]');
+					var quantityButton = row?.querySelector('[value="' + direction + '"]:enabled')
+						|| row?.querySelector('.cart-quantity-form button:enabled');
+					(quantityButton || root).focus({ preventScroll: true });
+				} else {
+					(root.querySelector('.cart-line-remove button') || root).focus({ preventScroll: true });
 				}
+			}, e.submitter).finally(function () {
+				root.removeAttribute('aria-busy');
+				buttons.forEach(function (button) { button.disabled = false; });
 			});
+			buttons.forEach(function (button) { button.disabled = true; });
 			return;
 		}
 
@@ -116,21 +150,34 @@
 				var button = form.querySelector('button[type="submit"]');
 				if (button) {
 					button.classList.toggle('active', !!data.wishlisted);
+				if (button.hasAttribute('aria-pressed')) {
+					button.setAttribute('aria-pressed', String(!!data.wishlisted));
 				}
-			});
+				}
+			}, e.submitter);
 			return;
 		}
 
 		if (form.classList.contains('js-ajax-review') || form.classList.contains('js-ajax-newsletter')) {
-			e.preventDefault();
-			postForm(form, function (data) {
-				notify(data.message, data.success);
-				if (data.success) {
-					form.reset();
-				}
-			});
-			return;
-		}
+            e.preventDefault();
+            var status = form.querySelector('[data-newsletter-status]');
+            function showResult(message, success) {
+                if (!status) {
+                    notify(message, success);
+                    return;
+                }
+                status.dataset.success = String(!!success);
+                status.hidden = false;
+                status.textContent = message;
+            }
+            postForm(form, function (data) {
+                showResult(data.message, data.success);
+                if (data.success) {
+                    form.reset();
+                }
+            }, e.submitter, status ? function () { showResult(status.dataset.error, false); } : null);
+            return;
+        }
 
 		if (form.classList.contains('js-ajax-whatsapp')) {
 			e.preventDefault();
@@ -146,11 +193,7 @@
 					modal.hide();
 				}
 				form.reset();
-
-				if (data.fallbackLink) {
-					window.open(data.fallbackLink, '_blank');
-				}
-			});
+			}, e.submitter, function () { notify(form.dataset.error, false); });
 		}
 	});
 })();

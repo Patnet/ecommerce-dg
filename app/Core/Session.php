@@ -13,7 +13,7 @@ class Session
         session_set_cookie_params([
             'httponly' => true,
             'samesite' => 'Lax',
-            'secure' => config('app.env') === 'production',
+            'secure' => in_array(config('app.env'), ['staging', 'production'], true),
         ]);
 
         session_start();

@@ -76,7 +76,8 @@ class Auth
             return $default;
         }
 
-        if ($returnTo === '' || $returnTo[0] !== '/' || str_starts_with($returnTo, '//')) {
+        if ($returnTo === '' || $returnTo[0] !== '/' || str_starts_with($returnTo, '//')
+            || str_contains($returnTo, chr(92)) || preg_match('/[\x00-\x20\x7f]/', $returnTo)) {
             return $default;
         }
 

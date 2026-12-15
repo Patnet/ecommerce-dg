@@ -5,6 +5,7 @@ use App\Core\Flash;
 use App\Core\Request;
 use App\Core\Router;
 use App\Core\Auth;
+use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -26,6 +27,141 @@ class RoutesTest extends TestCase
         require __DIR__ . '/../app/routes.php';
 
         return $router;
+    }
+
+    public function test_customer_cannot_read_another_customers_cart_or_address(): void
+    {
+        $owner = User::create('isolation-owner@example.test', 'correct-password', 'Grace', 'D');
+        $visitor = User::create('isolation-visitor@example.test', 'correct-password', 'Other', 'Customer');
+        $ownerCart = Cart::createForUser($owner);
+        $item = CartItem::create($ownerCart, $this->seedProduct(), null, 2);
+        \App\Models\Address::saveForUser($owner, 'shipping', [
+            'full_name' => 'Grace D', 'line1' => 'Unique private test address', 'line2' => '',
+            'city' => 'London', 'postcode' => 'SW1A 1AA', 'phone' => '',
+        ]);
+
+        $_SESSION['cart_id'] = $ownerCart;
+        $this->assertSame(0, CartService::peekCount());
+        Auth::loginAs($visitor);
+        $router = $this->router();
+        $response = $router->dispatch(Request::fromArray('GET', '/en/compte/adresses'));
+        $this->assertSame(200, $response->status());
+        $this->assertStringNotContainsString('Unique private test address', $response->body());
+        CartService::removeItem($item);
+        $this->assertFalse(CartService::changeItemQuantity($item, false));
+        $this->assertSame(2, (int) CartItem::forCart($ownerCart)[0]['quantity']);
+        $this->assertSame([], CartService::items());
+    }
+
+    public function test_public_form_rate_limit_is_shared_across_languages(): void
+    {
+        $previousIp = $_SERVER['REMOTE_ADDR'] ?? null;
+        $_SERVER['REMOTE_ADDR'] = '192.0.2.109';
+        try {
+            $router = $this->router();
+            $body = ['csrf_token' => Csrf::token(), 'email' => 'limit@example.test'];
+            for ($i = 0; $i < 10; $i++) {
+                $result = $router->dispatch(Request::fromArray('POST', '/en/newsletter/abonner', [], $body, ['X-Requested-With' => 'XMLHttpRequest']));
+                $this->assertSame(200, $result->status());
+            }
+            $result = $router->dispatch(Request::fromArray('POST', '/fr/newsletter/abonner', [], $body, ['X-Requested-With' => 'XMLHttpRequest']));
+            $this->assertSame(429, $result->status());
+        } finally {
+            if ($previousIp === null) {
+                unset($_SERVER['REMOTE_ADDR']);
+            } else {
+                $_SERVER['REMOTE_ADDR'] = $previousIp;
+            }
+        }
+    }
+
+    public function test_guest_order_detail_redirects_to_login_in_the_selected_language(): void
+    {
+        $router = $this->router();
+        $response = $router->dispatch(Request::fromArray('GET', '/fr/compte/commandes/42'));
+
+        $this->assertSame(302, $response->status());
+        $this->assertSame('/fr/compte/connexion?return_to=%2Ffr%2Fcompte%2Fcommandes%2F42', $response->header('Location'));
+
+        $login = $router->dispatch(Request::fromArray('GET', '/en/compte/connexion', [
+            'return_to' => '/fr/compte/commandes/42',
+        ]));
+        $this->assertStringContainsString('name="return_to" value="/en/compte/commandes/42"', $login->body());
+    }
+
+    public function test_account_orders_only_list_and_open_orders_owned_by_the_signed_in_user(): void
+    {
+        $owner = User::create('orders-owner@example.test', 'correct-password', 'Grace', 'D');
+        $otherUser = User::create('orders-other@example.test', 'correct-password', 'Other', 'Customer');
+        $ownCart = Cart::createForUser($owner);
+        $ownOrder = Order::create($owner, $ownCart, 1720);
+        $otherOrder = Order::create($otherUser, Cart::createForUser($otherUser), 2999);
+        $guestOrder = Order::create(null, $ownCart, 1100, 'orders-owner@example.test');
+        $product = $this->seedProduct();
+        $variant = $this->seedVariant($product);
+        OrderItem::create($ownOrder, $product, $variant, 2, 860);
+
+        Auth::loginAs($owner);
+        $router = $this->router();
+        $list = $router->dispatch(Request::fromArray('GET', '/fr/compte/commandes'));
+        $this->assertSame(200, $list->status());
+        $this->assertStringContainsString('href="/fr/compte/commandes/' . $ownOrder . '"', $list->body());
+        $this->assertStringContainsString('2 articles', $list->body());
+        $this->assertStringNotContainsString('href="/fr/compte/commandes/' . $otherOrder . '"', $list->body());
+        $this->assertStringNotContainsString('href="/fr/compte/commandes/' . $guestOrder . '"', $list->body());
+
+        $details = $router->dispatch(Request::fromArray('GET', '/en/compte/commandes/' . $ownOrder));
+        $this->assertSame(200, $details->status());
+        $this->assertStringContainsString('Traditional Handmade Trays', $details->body());
+        $this->assertStringContainsString('Walnut', $details->body());
+        $this->assertStringContainsString('£17.20', $details->body());
+        $this->assertStringContainsString('href="/en/compte/commandes"', $details->body());
+
+        foreach ([$otherOrder, $guestOrder] as $privateOrder) {
+            $this->assertSame(404, $router->dispatch(Request::fromArray('GET', '/fr/compte/commandes/' . $privateOrder))->status());
+        }
+        Auth::loginAs($otherUser);
+        $_SESSION['last_order_id'] = $ownOrder;
+        $this->assertSame(404, $router->dispatch(Request::fromArray('GET', '/en/commande/confirmation'))->status());
+
+    }
+
+    public function test_shop_ajax_login_keeps_an_existing_wishlist_item_when_resuming_save(): void
+    {
+        $email = 'shop-signin@example.test';
+        $userId = User::create($email, 'correct-password', 'Grace', 'D');
+        $productId = $this->seedProduct();
+        Wishlist::add($userId, $productId);
+        $token = Csrf::token();
+        $headers = ['X-Requested-With' => 'XMLHttpRequest'];
+        $router = $this->router();
+
+        $failed = $router->dispatch(Request::fromArray('POST', '/fr/compte/connexion', [], [
+            'csrf_token' => $token,
+            'email' => $email,
+            'password' => 'incorrect-password',
+        ], $headers));
+        $this->assertSame(401, $failed->status());
+        $this->assertSame('Email ou mot de passe incorrect.', json_decode($failed->body(), true)['message']);
+        $this->assertFalse(Auth::check());
+
+        $login = $router->dispatch(Request::fromArray('POST', '/fr/compte/connexion', [], [
+            'csrf_token' => $token,
+            'email' => $email,
+            'password' => 'correct-password',
+        ], $headers));
+        $this->assertSame(200, $login->status());
+        $this->assertSame(['success' => true], json_decode($login->body(), true));
+
+        $saved = $router->dispatch(Request::fromArray('POST', '/fr/compte/liste-envies/basculer', [], [
+            'csrf_token' => $token,
+            'product_id' => $productId,
+            'wishlisted' => '1',
+            'redirect' => '/fr/boutique?page=2',
+        ]));
+        $this->assertSame('/fr/boutique?page=2', $saved->header('Location'));
+        $this->assertTrue(Wishlist::contains($userId, $productId));
+        $this->assertSame(1, Wishlist::countForUser($userId));
     }
 
     public function test_post_login_redirects_to_return_to_on_success(): void
@@ -101,7 +237,7 @@ class RoutesTest extends TestCase
 
         $_SESSION['last_order_id'] = $orderId;
 
-        $response = $this->router()->dispatch(Request::fromArray('GET', '/commande/confirmation'));
+        $response = $this->router()->dispatch(Request::fromArray('GET', '/fr/commande/confirmation'));
 
         $this->assertSame(200, $response->status());
         $this->assertStringContainsString('COMMANDE #' . $orderId, $response->body());
@@ -125,6 +261,38 @@ class RoutesTest extends TestCase
         $this->assertSame('/commande', $response->header('Location'));
         $this->assertNotNull(User::findByEmail('new-user@example.test'));
         $this->assertSame(['type' => 'success', 'message' => 'Account created — welcome!'], Flash::consume());
+    }
+
+    public function test_shop_registration_returns_json_and_signs_in_the_new_customer(): void
+    {
+        $email = 'shop-register@example.test';
+        MailService::setFactoryForTests(function () {
+            $http = $this->createMock(HttpClientInterface::class);
+            $http->method('post')->willReturn(new HttpResponse(201));
+            return new MailService($http);
+        });
+
+        try {
+            $router = $this->router();
+            $form = [
+                'email' => $email,
+                'password' => 'new-password',
+                'first_name' => 'Nouvelle',
+                'last_name' => 'Cliente',
+                'csrf_token' => Csrf::token(),
+            ];
+            $headers = ['X-Requested-With' => 'XMLHttpRequest'];
+            $response = $router->dispatch(Request::fromArray('POST', '/fr/compte/inscription', [], $form, $headers));
+            $this->assertSame(201, $response->status());
+            $this->assertSame(['success' => true], json_decode($response->body(), true));
+            $this->assertSame($email, Auth::user()['email']);
+
+            $duplicate = $router->dispatch(Request::fromArray('POST', '/fr/compte/inscription', [], $form, $headers));
+            $this->assertSame(409, $duplicate->status());
+            $this->assertSame('Un compte existe déjà avec cet email.', json_decode($duplicate->body(), true)['message']);
+        } finally {
+            MailService::setFactoryForTests(null);
+        }
     }
 
     public function test_post_register_sends_a_welcome_email(): void
@@ -266,23 +434,34 @@ class RoutesTest extends TestCase
         $this->assertSame($productId, $data['productId']);
     }
 
-    public function test_whatsapp_inquiry_requires_name_and_phone(): void
+    public function test_whatsapp_share_requires_international_phone(): void
     {
         $productId = $this->seedProduct(null, 'traditional-handmade-trays');
         $token = Csrf::token();
 
-        $response = $this->router()->dispatch(Request::fromArray('POST', '/produit/whatsapp', [], [
-            'csrf_token' => $token,
-            'product_id' => (string) $productId,
-            'name' => '',
-            'phone' => '',
-        ]));
+        WhatsAppService::setFactoryForTests(function () {
+            putenv('ULTRAMSG_INSTANCE_ID=instance123');
+            putenv('ULTRAMSG_TOKEN=tok123');
+            return new WhatsAppService();
+        });
+
+        try {
+            $response = $this->router()->dispatch(Request::fromArray('POST', '/produit/whatsapp', [], [
+                'csrf_token' => $token,
+                'product_id' => (string) $productId,
+                'phone' => '',
+            ]));
+        } finally {
+            WhatsAppService::setFactoryForTests(null);
+            putenv('ULTRAMSG_INSTANCE_ID');
+            putenv('ULTRAMSG_TOKEN');
+        }
 
         $this->assertSame(422, $response->status());
         $this->assertFalse(json_decode($response->body(), true)['success']);
     }
 
-    public function test_whatsapp_inquiry_sends_via_whatsapp_service_when_configured(): void
+    public function test_whatsapp_share_sends_via_whatsapp_service_when_configured(): void
     {
         $productId = $this->seedProduct(null, 'traditional-handmade-trays');
         $token = Csrf::token();
@@ -303,7 +482,6 @@ class RoutesTest extends TestCase
             $response = $this->router()->dispatch(Request::fromArray('POST', '/produit/whatsapp', [], [
                 'csrf_token' => $token,
                 'product_id' => (string) $productId,
-                'name' => 'Jane',
                 'phone' => '+447466548996',
             ]));
         } finally {
@@ -318,9 +496,10 @@ class RoutesTest extends TestCase
         $this->assertArrayNotHasKey('fallbackLink', $data);
         $this->assertCount(1, $sentTo);
         $this->assertSame('447466548996', $sentTo[0]['to']);
+        $this->assertStringContainsString('/en/produit/traditional-handmade-trays', $sentTo[0]['body']);
     }
 
-    public function test_whatsapp_inquiry_returns_fallback_link_when_not_configured(): void
+    public function test_whatsapp_share_uses_direct_link_instead_of_posting_when_not_configured(): void
     {
         $productId = $this->seedProduct(null, 'traditional-handmade-trays');
         $token = Csrf::token();
@@ -328,14 +507,11 @@ class RoutesTest extends TestCase
         $response = $this->router()->dispatch(Request::fromArray('POST', '/produit/whatsapp', [], [
             'csrf_token' => $token,
             'product_id' => (string) $productId,
-            'name' => 'Jane',
             'phone' => '+447466548996',
         ]));
 
-        $this->assertSame(200, $response->status());
-        $data = json_decode($response->body(), true);
-        $this->assertTrue($data['success']);
-        $this->assertStringStartsWith('https://wa.me/', $data['fallbackLink']);
+        $this->assertSame(503, $response->status());
+        $this->assertFalse(json_decode($response->body(), true)['success']);
     }
 
     public function test_shop_page_lists_real_products(): void
@@ -549,6 +725,37 @@ class RoutesTest extends TestCase
 
         $this->assertSame(200, $response->status());
         $this->assertStringContainsString('cart-empty', $response->body());
+    }
+
+    public function test_cart_quantity_updates_only_its_own_line_within_available_stock(): void
+    {
+        $product = $this->seedProduct();
+        $variant = $this->seedVariant($product, 2);
+        $cart = CartService::current();
+        $item = CartItem::create((int) $cart['id'], $product, $variant, 1);
+        $otherCart = Cart::createForSession('another-cart');
+        $otherItem = CartItem::create($otherCart, $product, $variant, 1);
+        $token = Csrf::token();
+        $router = $this->router();
+        $send = fn (int $id, string $change) => $router->dispatch(Request::fromArray(
+            'POST',
+            '/fr/panier/quantite',
+            [],
+            ['csrf_token' => $token, 'item_id' => $id, 'change' => $change],
+            ['X-Requested-With' => 'XMLHttpRequest']
+        ));
+
+        $increase = $send($item, 'increase');
+        $this->assertSame(200, $increase->status());
+        $this->assertSame(2, json_decode($increase->body(), true)['cartCount']);
+        $this->assertSame(422, $send($item, 'increase')->status());
+        $this->assertSame(422, $send($otherItem, 'increase')->status());
+        $this->assertSame(1, (int) CartItem::forCart($otherCart)[0]['quantity']);
+
+        $decrease = $send($item, 'decrease');
+        $this->assertSame(200, $decrease->status());
+        $this->assertSame(1, json_decode($decrease->body(), true)['cartCount']);
+        $this->assertSame(422, $send($item, 'decrease')->status());
     }
 
     public function test_post_cart_remove_removes_the_line_and_redirects_to_cart(): void
@@ -771,7 +978,6 @@ class RoutesTest extends TestCase
                 'fname' => 'Jane',
                 'lname' => 'Doe',
                 'email' => 'jane@example.test',
-                'phone' => '07000000000',
                 'message' => 'Hello there',
             ]));
         } finally {
@@ -812,7 +1018,7 @@ class RoutesTest extends TestCase
         }
 
         $this->assertSame(200, $response->status());
-        $this->assertSame('Please fill in your name, email, phone and message before sending.', $response->body());
+        $this->assertSame('Enter your first name, last name, a valid email address and a message.', $response->body());
         $this->assertCount(0, $sent);
     }
 
@@ -857,7 +1063,7 @@ class RoutesTest extends TestCase
         $this->assertSame(419, $response->status());
     }
 
-    public function test_sitemap_lists_static_pages_products_categories_and_blog_posts_in_both_languages(): void
+    public function test_sitemap_lists_static_pages_products_and_categories_in_both_languages(): void
     {
         $categoryId = $this->seedCategory('Kitchen', 'kitchen');
         $this->seedProduct($categoryId, 'traditional-tray');
@@ -868,12 +1074,14 @@ class RoutesTest extends TestCase
         $this->assertSame(200, $response->status());
         $body = $response->body();
         $this->assertStringContainsString('<urlset', $body);
-        $this->assertStringContainsString('https://thegracecollectionsbydg.co.uk/en</loc>', $body);
-        $this->assertStringContainsString('https://thegracecollectionsbydg.co.uk/fr</loc>', $body);
-        $this->assertStringContainsString('https://thegracecollectionsbydg.co.uk/en/boutique</loc>', $body);
-        $this->assertStringContainsString('https://thegracecollectionsbydg.co.uk/en/produit/traditional-tray</loc>', $body);
-        $this->assertStringContainsString('https://thegracecollectionsbydg.co.uk/en/boutique?categorie=kitchen</loc>', $body);
-        $this->assertStringContainsString('https://thegracecollectionsbydg.co.uk/en/blog/article/test-post</loc>', $body);
+        $baseUrl = config('app.url');
+        foreach (['en', 'fr'] as $lang) {
+            foreach (['', '/boutique', '/produit/traditional-tray', '/boutique?categorie=kitchen'] as $path) {
+                $this->assertStringContainsString("<loc>$baseUrl/$lang$path</loc>", $body);
+            }
+        }
+        $this->assertStringContainsString('hreflang="fr" href="' . $baseUrl . '/fr/produit/traditional-tray"', $body);
+        $this->assertStringNotContainsString('/blog/article/test-post', $body);
     }
 
     public function test_post_newsletter_subscribe_returns_json_for_ajax_requests(): void
@@ -929,5 +1137,69 @@ class RoutesTest extends TestCase
         ], ['X-Requested-With' => 'XMLHttpRequest']));
 
         $this->assertSame(419, $response->status());
+    }
+
+    public function test_ebay_oauth_start_rejects_missing_or_wrong_setup_key(): void
+    {
+        putenv('EBAY_OAUTH_SETUP_KEY=correct-key');
+        try {
+            $router = $this->router();
+
+            $this->assertSame(403, $router->dispatch(Request::fromArray('GET', '/_ebay-oauth/start'))->status());
+            $this->assertSame(403, $router->dispatch(Request::fromArray('GET', '/_ebay-oauth/start', ['key' => 'wrong']))->status());
+        } finally {
+            putenv('EBAY_OAUTH_SETUP_KEY');
+        }
+    }
+
+    public function test_ebay_oauth_start_redirects_to_ebay_with_the_right_key(): void
+    {
+        putenv('EBAY_OAUTH_SETUP_KEY=correct-key');
+        putenv('EBAY_APP_ID=my-app-id');
+        try {
+            $response = $this->router()->dispatch(Request::fromArray('GET', '/_ebay-oauth/start', ['key' => 'correct-key']));
+
+            $this->assertSame(302, $response->status());
+        } finally {
+            putenv('EBAY_OAUTH_SETUP_KEY');
+            putenv('EBAY_APP_ID');
+        }
+    }
+
+    public function test_ebay_oauth_callback_rejects_missing_or_wrong_setup_key(): void
+    {
+        putenv('EBAY_OAUTH_SETUP_KEY=correct-key');
+        try {
+            $this->assertSame(403, $this->router()->dispatch(Request::fromArray('GET', '/_ebay-oauth/callback'))->status());
+        } finally {
+            putenv('EBAY_OAUTH_SETUP_KEY');
+        }
+    }
+
+    public function test_ebay_oauth_callback_shows_the_access_token_on_success(): void
+    {
+        putenv('EBAY_OAUTH_SETUP_KEY=correct-key');
+        \App\Services\EbayOAuth::setFactoryForTests(function () {
+            $fake = $this->createMock(HttpClientInterface::class);
+            $fake->method('postForm')->willReturn(new HttpResponse(200, json_encode([
+                'access_token' => 'v^1.1#the-token',
+                'expires_in' => 7200,
+            ])));
+
+            return new \App\Services\EbayOAuth($fake);
+        });
+
+        try {
+            $response = $this->router()->dispatch(Request::fromArray('GET', '/_ebay-oauth/callback', [
+                'key' => 'correct-key',
+                'code' => 'some-code',
+            ]));
+
+            $this->assertSame(200, $response->status());
+            $this->assertStringContainsString('v^1.1#the-token', $response->body());
+        } finally {
+            putenv('EBAY_OAUTH_SETUP_KEY');
+            \App\Services\EbayOAuth::setFactoryForTests(null);
+        }
     }
 }

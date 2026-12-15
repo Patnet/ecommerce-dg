@@ -53,6 +53,22 @@ class CartItem
             ->execute(['by' => $by, 'id' => $cartItemId]);
     }
 
+    public static function changeQuantity(int $itemId, int $cartId, bool $increase): bool
+    {
+        $sql = $increase
+            ? 'UPDATE cart_items i
+               LEFT JOIN product_variants v ON v.id = i.variant_id
+               SET i.quantity = i.quantity + 1
+               WHERE i.id = :id AND i.cart_id = :cart_id
+                 AND (i.variant_id IS NULL OR i.quantity < v.stock_qty)'
+            : 'UPDATE cart_items SET quantity = quantity - 1
+               WHERE id = :id AND cart_id = :cart_id AND quantity > 1';
+        $stmt = Database::connection()->prepare($sql);
+        $stmt->execute(['id' => $itemId, 'cart_id' => $cartId]);
+
+        return $stmt->rowCount() === 1;
+    }
+
     public static function remove(int $cartItemId): void
     {
         $pdo = Database::connection();
@@ -69,6 +85,8 @@ class CartItem
     public static function clearCart(\PDO $pdo, int $cartId): void
     {
         $pdo->prepare('DELETE FROM cart_items WHERE cart_id = :cart_id')->execute(['cart_id' => $cartId]);
+        $pdo->prepare('UPDATE carts SET reminder_requested_at = NULL, reminder_language = NULL, reminder_attempted_at = NULL WHERE id = :id')
+            ->execute(['id' => $cartId]);
     }
 
     public static function reassignCart(int $fromCartId, int $toCartId): void

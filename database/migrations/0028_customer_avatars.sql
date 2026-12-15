@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS customer_avatars (
+    user_id INT UNSIGNED PRIMARY KEY,
+    token CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
+    image MEDIUMBLOB NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

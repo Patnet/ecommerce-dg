@@ -22,7 +22,12 @@ class StripeServiceTest extends TestCase
         $payload = json_encode([
             'id' => 'evt_' . uniqid(),
             'type' => $type,
-            'data' => ['object' => $sessionObject],
+            'data' => ['object' => $sessionObject + [
+                'id' => 'cs_test_fixture' . ($sessionObject['client_reference_id'] ?? ''),
+                'currency' => 'gbp',
+                'livemode' => false,
+                'mode' => 'payment',
+            ]],
         ]);
         $timestamp = time();
         $signature = hash_hmac('sha256', "{$timestamp}.{$payload}", 'whsec_test_secret');
@@ -32,13 +37,66 @@ class StripeServiceTest extends TestCase
 
     private function makeOrder(int $stockQty = 5, int $qty = 1): array
     {
-        $productId = $this->seedProduct();
+        $productId = $this->seedProduct(slug: uniqid('stripe-order-'));
         $variantId = $this->seedVariant($productId, stockQty: $stockQty);
         $cartId = Cart::createForSession('sess-' . uniqid());
         CartItem::create($cartId, $productId, $variantId, $qty);
         $orderId = OrderService::createPendingOrder(Cart::findById($cartId));
 
+        Order::setStripeSessionId($orderId, 'cs_test_fixture' . $orderId);
+
         return ['orderId' => $orderId, 'variantId' => $variantId, 'order' => Order::find($orderId)];
+    }
+
+    public function test_checkout_confirmation_email_uses_session_language_and_sends_only_once(): void
+    {
+        $messages = [];
+        $http = $this->createMock(\App\Services\HttpClientInterface::class);
+        $http->method('post')->willReturnCallback(static function ($url, $body) use (&$messages) {
+            $messages[] = $body;
+            return new \App\Services\HttpResponse(201);
+        });
+        \App\Services\MailService::setFactoryForTests(static fn () => new \App\Services\MailService($http));
+        $originalLanguage = \App\Core\Lang::current();
+
+        try {
+            foreach (['fr' => 'Confirmation de la commande n° ', 'en' => 'Order #'] as $language => $prefix) {
+                \App\Core\Lang::set($language === 'fr' ? 'en' : 'fr');
+                $data = $this->makeOrder();
+                Order::updateEmail($data['orderId'], 'order-mail@example.invalid');
+                [$payload, $signature] = $this->signedWebhook([
+                    'client_reference_id' => (string) $data['orderId'],
+                    'payment_status' => 'paid',
+                    'amount_total' => $data['order']['total_cents'],
+                    'metadata' => ['language' => $language],
+                ]);
+
+                $count = count($messages);
+                $this->assertSame(200, StripeService::handleWebhook($payload, $signature)->status());
+                $this->assertSame(200, StripeService::handleWebhook($payload, $signature)->status());
+                $this->assertCount($count + 1, $messages);
+                $this->assertStringStartsWith($prefix . $data['orderId'], $messages[$count]['subject']);
+                $this->assertStringContainsString('/' . $language . '/compte/commandes', $messages[$count]['htmlContent']);
+            }
+        } finally {
+            \App\Services\MailService::setFactoryForTests(null);
+            \App\Core\Lang::set($originalLanguage);
+        }
+    }
+
+    public function test_signed_webhook_rejects_wrong_mode_or_currency(): void
+    {
+        $data = $this->makeOrder();
+        foreach ([['livemode' => true], ['currency' => 'usd'], ['mode' => 'setup']] as $invalid) {
+            [$payload, $signature] = $this->signedWebhook($invalid + [
+                'client_reference_id' => (string) $data['orderId'],
+                'payment_status' => 'paid',
+                'amount_total' => $data['order']['total_cents'],
+            ]);
+
+            $this->assertSame(400, StripeService::handleWebhook($payload, $signature)->status());
+            $this->assertSame('pending', Order::find($data['orderId'])['status']);
+        }
     }
 
     public function test_handle_webhook_rejects_bad_signature(): void

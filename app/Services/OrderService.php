@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Core\Database;
+use App\Core\Lang;
 use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -12,7 +13,7 @@ use App\Models\User;
 
 class OrderService
 {
-    public static function createPendingOrder(array $cart): int
+    public static function createPendingOrder(array $cart, ?string $fingerprint = null): int
     {
         $items = CartItem::forCart((int) $cart['id']);
 
@@ -37,24 +38,45 @@ class OrderService
                 'variant_id' => $item['variant_id'] !== null ? (int) $item['variant_id'] : null,
                 'quantity' => (int) $item['quantity'],
                 'unit_price_cents' => $unitPrice,
+                'unit_purchase_cost_cents' => isset($product['purchase_cost_cents']) ? (int) $product['purchase_cost_cents'] : null,
             ];
             $total += $unitPrice * (int) $item['quantity'];
         }
 
         $userId = $cart['user_id'] !== null ? (int) $cart['user_id'] : null;
         $email = $userId !== null ? (User::find($userId)['email'] ?? null) : null;
-        $orderId = Order::create($userId, (int) $cart['id'], $total, $email);
+        $pdo = Database::connection();
+        $pdo->beginTransaction();
 
-        foreach ($lines as $line) {
-            OrderItem::create($orderId, $line['product_id'], $line['variant_id'], $line['quantity'], $line['unit_price_cents']);
+        try {
+            $orderId = Order::create($userId, (int) $cart['id'], $total, $email, $fingerprint);
+            foreach ($lines as $line) {
+                OrderItem::create(
+                    $orderId,
+                    $line['product_id'],
+                    $line['variant_id'],
+                    $line['quantity'],
+                    $line['unit_price_cents'],
+                    $line['unit_purchase_cost_cents']
+                );
+            }
+            $pdo->commit();
+        } catch (\Throwable $error) {
+            $pdo->rollBack();
+            throw $error;
         }
 
         return $orderId;
     }
 
-    public static function markPaidAndDecrementStock(int $orderId, ?MailService $mailService = null): bool
-    {
-        $mailService ??= new MailService();
+    public static function markPaidAndDecrementStock(
+        int $orderId,
+        ?MailService $mailService = null,
+        ?bool &$stockFailed = null,
+        ?string $language = null
+    ): bool {
+        $stockFailed = false;
+        $mailService ??= MailService::make();
         $pdo = Database::connection();
         $pdo->beginTransaction();
 
@@ -65,6 +87,7 @@ class OrderService
             return false;
         }
 
+        $pdo->exec('SAVEPOINT before_stock_change');
         foreach (OrderItem::forOrder($orderId) as $item) {
             if ($item['variant_id'] === null) {
                 continue;
@@ -73,10 +96,10 @@ class OrderService
             if (!ProductVariant::decrementStock($pdo, (int) $item['variant_id'], (int) $item['quantity'])) {
                 // Roll back any stock already decremented by earlier lines
                 // in this same order before recording the failure.
-                $pdo->rollBack();
-                $pdo->beginTransaction();
+                $pdo->exec('ROLLBACK TO SAVEPOINT before_stock_change');
                 Order::updateStatus($pdo, $orderId, 'failed');
                 $pdo->commit();
+                $stockFailed = true;
                 return false;
             }
         }
@@ -85,8 +108,16 @@ class OrderService
         CartItem::clearCart($pdo, (int) $order['cart_id']);
         $pdo->commit();
 
+        TelegramOrderAlert::paid($order);
+
         if (!empty($order['email'])) {
-            $mailService->sendOrderConfirmation($orderId, $order['email']);
+            $previousLanguage = Lang::current();
+            try {
+                Lang::set($language ?? $previousLanguage);
+                $mailService->sendOrderConfirmation($orderId, $order['email']);
+            } finally {
+                Lang::set($previousLanguage);
+            }
         }
 
         return true;

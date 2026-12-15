@@ -3,6 +3,7 @@
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\ProductVariant;
 use App\Models\User;
 use App\Services\MailService;
@@ -11,6 +12,43 @@ use Tests\TestCase;
 
 class OrderServiceTest extends TestCase
 {
+    public function test_order_keeps_purchase_cost_at_creation(): void
+    {
+        $productId = $this->seedProduct();
+        $unknownCostId = $this->seedProduct(slug: 'unknown-cost');
+        $db = \App\Core\Database::connection();
+        $updateCost = $db->prepare('UPDATE products SET purchase_cost_cents = ? WHERE id = ?');
+        $updateCost->execute([250, $productId]);
+
+        $cartId = Cart::createForSession('sess-order-cost');
+        CartItem::create($cartId, $productId, null, 2);
+        CartItem::create($cartId, $unknownCostId, null, 1);
+        $orderId = OrderService::createPendingOrder(Cart::findById($cartId));
+
+        $updateCost->execute([300, $productId]);
+        $costs = array_column(OrderItem::forOrder($orderId), 'unit_purchase_cost_cents', 'product_id');
+        $this->assertSame(250, $costs[$productId]);
+        $this->assertNull($costs[$unknownCostId]);
+    }
+
+    public function test_pending_checkout_is_shared_by_the_cart_owner(): void
+    {
+        $user = User::create('checkout@example.test', 'pw', 'Grace', 'D');
+        $otherUser = User::create('other@example.test', 'pw', 'Other', 'D');
+        $cartId = Cart::createForUser($user);
+        $product = $this->seedProduct();
+        CartItem::create($cartId, $product, null, 1);
+        $cart = Cart::findById($cartId);
+        $fingerprint = hash('sha256', 'test checkout');
+        $order = OrderService::createPendingOrder($cart, $fingerprint);
+        OrderService::createPendingOrder($cart);
+
+        $shared = Order::pendingCheckout($cartId, $user);
+        $this->assertSame($order, $shared['id']);
+        $this->assertSame($fingerprint, $shared['checkout_fingerprint']);
+        $this->assertNull(Order::pendingCheckout($cartId, $otherUser));
+    }
+
     public function test_mark_paid_is_idempotent_on_replayed_call(): void
     {
         $productId = $this->seedProduct();

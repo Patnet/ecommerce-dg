@@ -1,0 +1,181 @@
+/* Site-wide toast notifications */
+.site-toast-stack{
+	position: fixed;
+	left: 20px;
+	bottom: 20px;
+	z-index: 10000;
+	display: grid;
+	gap: 8px;
+	width: max-content;
+	max-width: min(460px, calc(100vw - 40px));
+}
+
+.site-toast{
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	justify-content: space-between;
+	overflow-wrap: anywhere;
+	padding: 14px 14px 14px 18px;
+	border-radius: 10px;
+	background: var(--primary-color, #7a6350);
+	color: #fff;
+	border: 1px solid var(--accent-color, #c8a463);
+	box-shadow: 0 10px 28px rgba(0, 0, 0, .22);
+	animation: siteToastIn .25s ease;
+}
+
+.site-toast[data-type="error"]{
+	background: #4a2420;
+	border-color: #c0564f;
+}
+
+.site-toast > [role]{
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 14px;
+	line-height: 1.4;
+}
+
+.site-toast i.fa-circle-check{
+	color: var(--accent-color, #c8a463);
+	font-size: 18px;
+}
+
+.site-toast i.fa-circle-exclamation{
+	color: #e8938c;
+	font-size: 18px;
+}
+
+.site-toast button{
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: inherit;
+	opacity: .7;
+	cursor: pointer;
+}
+
+.site-toast button:hover{
+	opacity: 1;
+	background: rgba(255, 255, 255, .12);
+}
+
+@keyframes siteToastIn{
+	from{ transform: translateY(14px); opacity: 0; }
+	to{ transform: translateY(0); opacity: 1; }
+}
+
+@media (max-width: 575px){
+	.site-toast-stack{
+		width: auto;
+		left: 12px;
+		right: 12px;
+		bottom: 12px;
+		max-width: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .site-toast { animation: none; }
+}
+
+:where([data-control-tooltip]) { position: relative; }
+[data-control-tooltip]::after {
+    position: absolute;
+    z-index: 110;
+    inset-block-start: calc(100% + 6px);
+    inset-inline-end: 0;
+    width: max-content;
+    max-width: min(200px, 70vw);
+    padding: 6px 9px;
+    border-radius: 6px;
+    color: #fff;
+    background: var(--primary-color, #594232);
+    content: attr(aria-label) / "";
+    font: 500 12px/1.35 system-ui, sans-serif;
+    text-align: center;
+    white-space: normal;
+    pointer-events: none;
+    visibility: hidden;
+}
+[data-control-tooltip]:focus-visible::after { visibility: visible; }
+@media (hover: hover) {
+    [data-control-tooltip]:hover::after { visibility: visible; }
+}
+
+.cta-is-pending {
+	position: relative;
+	color: transparent !important;
+	text-shadow: none;
+	cursor: progress;
+}
+
+.cta-is-pending > :not(.cta-pending-dots),
+.cta-is-pending::after {
+	visibility: hidden;
+}
+
+.cta-pending-dots {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	pointer-events: none;
+	z-index: 1;
+}
+
+.cta-pending-dots > span {
+	width: 5px;
+	height: 5px;
+	border-radius: 50%;
+	background: currentColor;
+	animation: cta-dot-pulse 1s ease-in-out infinite;
+}
+
+.cta-pending-dots > span:nth-child(2) { animation-delay: .14s; }
+.cta-pending-dots > span:nth-child(3) { animation-delay: .28s; }
+
+@keyframes cta-dot-pulse {
+	0%, 60%, 100% { opacity: .4; }
+	30% { opacity: 1; transform: translateY(-2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.cta-pending-dots > span { animation: none; }
+}
+
+.removal-dialog {
+    width: min(460px, calc(100% - 24px));
+    max-height: calc(100dvh - 24px);
+    padding: clamp(16px, 4vw, 24px);
+    border: 1px solid #e4d7c6;
+    border-radius: 12px;
+    color: #342820;
+    background: #fffcf6;
+}
+.removal-dialog::backdrop { background: #33272080; }
+.removal-icon { color: #8c4236; margin-bottom: 8px; }
+.removal-dialog h2 { margin: 0 0 8px; font-size: 19px; }
+.removal-dialog p { margin: 0; overflow-wrap: anywhere; }
+.removal-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.removal-actions button {
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid #846d54;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 650;
+}
+.removal-cancel { background: #f4f0e8; color: #342820; }
+.removal-confirm { background: #8c4236; color: #fff; }
+.removal-actions button:focus-visible { outline: 2px solid #846d54; outline-offset: 2px; }

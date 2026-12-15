@@ -25,4 +25,32 @@ class ReviewTest extends TestCase
         $this->assertCount(1, $listed);
         $this->assertStringContainsString('<script>', $listed[0]['body']);
     }
+
+    public function test_latest_approved_only_returns_approved_reviews_with_product_name(): void
+    {
+        $productId = $this->seedProduct();
+        $pendingId = Review::submit($productId, null, 'Pending Visitor', 4, 'Still waiting');
+        $approvedId = Review::submit($productId, null, 'Approved Visitor', 5, 'Lovely product');
+        Database::connection()->exec("UPDATE reviews SET status = 'approved' WHERE id = {$approvedId}");
+
+        $latest = Review::latestApproved(6);
+
+        $this->assertCount(1, $latest);
+        $this->assertSame('Approved Visitor', $latest[0]['author_name']);
+        $this->assertSame('Traditional Handmade Trays', $latest[0]['product_name']);
+        $this->assertNotEquals($pendingId, $latest[0]['id'] ?? null);
+    }
+
+    public function test_latest_approved_respects_the_limit(): void
+    {
+        $productId = $this->seedProduct();
+        for ($i = 0; $i < 3; $i++) {
+            $id = Review::submit($productId, null, "Visitor $i", 5, "Review $i");
+            Database::connection()->exec("UPDATE reviews SET status = 'approved' WHERE id = {$id}");
+        }
+
+        $latest = Review::latestApproved(2);
+
+        $this->assertCount(2, $latest);
+    }
 }

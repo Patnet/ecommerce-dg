@@ -2,16 +2,16 @@
 
 namespace App\Services;
 
+use App\Core\Lang;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\Product;
 
 class MailService
 {
     /** @var (\Closure(): self)|null */
     private static ?\Closure $factory = null;
 
-    public function __construct(private HttpClientInterface $http = new CurlHttpClient())
+    public function __construct(private ?HttpClientInterface $http = null)
     {
     }
 
@@ -28,17 +28,36 @@ class MailService
         self::$factory = $factory;
     }
 
+    public function sendCartReminder(string $toEmail): bool
+    {
+        $publicUrl = rtrim((string) config('app.public_url'), '/');
+        $signInUrl = Lang::url('/compte/connexion') . '?return_to=' . rawurlencode(Lang::url('/panier'));
+        $subject = Lang::t('cart.reminder_subject');
+        return $this->send($toEmail, $subject, $this->layout(
+            '<h1 style="font-family:Georgia,serif;">' . htmlspecialchars($subject) . '</h1>'
+            . '<p style="margin:0 0 24px;">' . htmlspecialchars(Lang::t('cart.reminder_body')) . '</p>'
+            . $this->button(Lang::t('cart.title'), $publicUrl . $signInUrl),
+            $publicUrl
+        ));
+    }
+
     public function sendWelcomeEmail(string $toEmail, string $firstName): bool
     {
-        $shopUrl = rtrim(config('app.url'), '/') . '/boutique';
+        $publicUrl = rtrim((string) config('app.public_url'), '/');
+        $accountUrl = $publicUrl . Lang::url('/compte');
+        $shopUrl = $publicUrl . Lang::url('/boutique');
 
         return $this->send(
             $toEmail,
-            'Welcome to The Grace Collections by D&G',
+            Lang::t('email.welcome_subject'),
             $this->layout(
-                '<h1 style="margin:0 0 16px;font-size:22px;color:#1C1C1C;">Welcome, ' . htmlspecialchars($firstName) . '!</h1>'
-                . '<p style="margin:0 0 24px;line-height:1.6;">Thanks for creating an account with us. Essentials for every graceful life are just a click away.</p>'
-                . $this->button('Start Shopping', $shopUrl)
+                '<h1 style="margin:0 0 16px;font-family:Georgia,serif;font-size:28px;line-height:1.2;color:#2E2A26;">'
+                . htmlspecialchars(sprintf(Lang::t('email.welcome_heading'), $firstName)) . '</h1>'
+                . '<p style="margin:0 0 24px;line-height:1.6;">' . htmlspecialchars(Lang::t('email.welcome_body')) . '</p>'
+                . $this->button(Lang::t('email.welcome_account'), $accountUrl)
+                . '<p style="margin:20px 0 0;"><a style="color:#705846;text-decoration:underline;" href="'
+                . htmlspecialchars($shopUrl) . '">' . htmlspecialchars(Lang::t('email.welcome_shop')) . '</a></p>',
+                $publicUrl
             )
         );
     }
@@ -46,41 +65,71 @@ class MailService
     public function sendOrderConfirmation(int $orderId, string $toEmail): bool
     {
         $order = Order::find($orderId);
-        $items = OrderItem::forOrder($orderId);
-
-        $rows = '';
-        foreach ($items as $item) {
-            $product = Product::find((int) $item['product_id']);
-            $lineTotal = number_format(((int) $item['unit_price_cents'] * (int) $item['quantity']) / 100, 2);
-            $rows .= '<tr>'
-                . '<td style="padding:8px 0;border-bottom:1px solid #EDE7DD;">' . htmlspecialchars((string) ($product['name'] ?? 'Product')) . ' &times; ' . (int) $item['quantity'] . '</td>'
-                . '<td style="padding:8px 0;border-bottom:1px solid #EDE7DD;text-align:right;">&pound;' . $lineTotal . '</td>'
-                . '</tr>';
+        if ($order === null) {
+            return false;
         }
 
-        $total = number_format(($order['total_cents'] ?? 0) / 100, 2);
+        $publicUrl = rtrim((string) config('app.public_url'), '/');
+        $rows = '';
+        foreach (OrderItem::detailsForOrder($orderId) as $item) {
+            $quantity = (int) $item['quantity'];
+            $lineTotal = number_format((int) $item['unit_price_cents'] * $quantity / 100, 2);
+            $variant = $item['variant_value'] === null ? '' : '<br>' . htmlspecialchars(Lang::t('compare.variant') . ' · ' . $item['variant_value']);
+            $rows .= '<tr><td style="padding:12px 8px 12px 0;border-bottom:1px solid #EDE7DD;">'
+                . '<strong>' . htmlspecialchars($item['product_name']) . '</strong>' . $variant
+                . '<br>' . htmlspecialchars(Lang::t('account.quantity')) . ' ' . $quantity
+                . '</td><td style="padding:12px 0;border-bottom:1px solid #EDE7DD;text-align:right;white-space:nowrap;">&pound;'
+                . $lineTotal . '</td></tr>';
+        }
+
+        $shippingHtml = '';
+        $shipping = json_decode($order['shipping_address'] ?? 'null', true);
+        if (is_array($shipping)) {
+            $locality = implode(', ', array_filter([$shipping['city'] ?? '', $shipping['state'] ?? '', $shipping['postcode'] ?? '']));
+            $country = ($shipping['country'] ?? '') === 'GB'
+                ? Lang::t('account.address_country')
+                : ($shipping['country'] ?? '');
+            $lines = array_filter([$shipping['name'] ?? '', $shipping['line1'] ?? '', $shipping['line2'] ?? '', $locality, $country]);
+            $shippingHtml = '<h2 style="margin:0 0 6px;font-size:16px;">' . htmlspecialchars(Lang::t('account.shipping_address')) . '</h2>'
+                . '<p style="margin:0 0 24px;line-height:1.55;">'
+                . implode('<br>', array_map('htmlspecialchars', $lines)) . '</p>';
+        }
+
+        $subject = sprintf(Lang::t('email.order_subject'), $orderId);
 
         return $this->send(
             $toEmail,
-            'Confirmation de votre commande #' . $orderId,
+            $subject,
             $this->layout(
-                '<h1 style="margin:0 0 16px;font-size:22px;color:#1C1C1C;">Thank you for your order!</h1>'
-                . '<p style="margin:0 0 24px;line-height:1.6;">Order #' . $orderId . ' is confirmed. Here is a summary:</p>'
-                . '<table role="presentation" width="100%" style="border-collapse:collapse;margin-bottom:16px;">' . $rows . '</table>'
-                . '<p style="margin:0;font-weight:bold;text-align:right;">Total: &pound;' . $total . '</p>'
+                '<h1 style="margin:0 0 16px;font-family:Georgia,serif;font-size:28px;line-height:1.2;color:#2E2A26;">'
+                . htmlspecialchars($subject) . '</h1>'
+                . '<p style="margin:0 0 16px;line-height:1.6;">' . htmlspecialchars(Lang::t('email.order_thanks')) . '</p>'
+                . '<table role="presentation" width="100%" style="border-collapse:collapse;">' . $rows . '</table>'
+                . '<p style="margin:16px 0 24px;font-weight:bold;text-align:right;">'
+                . htmlspecialchars(Lang::t('account.total')) . ' &pound;' . number_format($order['total_cents'] / 100, 2) . '</p>'
+                . $shippingHtml
+                . $this->button(Lang::t('account.orders_title'), $publicUrl . Lang::url('/compte/commandes')),
+                $publicUrl
             )
         );
     }
 
     public function sendPasswordReset(string $toEmail, string $resetToken): bool
     {
+        $url = rtrim((string) config('app.url'), '/') . Lang::url('/compte/reinitialiser')
+            . '?token=' . rawurlencode($resetToken);
+        $title = Lang::t('auth.reset_title');
+
         return $this->send(
             $toEmail,
-            'Réinitialisation de votre mot de passe',
+            $title . ' · The Grace Collections by D&G',
             $this->layout(
-                '<h1 style="margin:0 0 16px;font-size:22px;color:#1C1C1C;">Password reset</h1>'
-                . '<p style="margin:0 0 24px;line-height:1.6;">Use this code to reset your password:</p>'
-                . '<p style="margin:0;font-size:20px;font-weight:bold;letter-spacing:2px;">' . htmlspecialchars($resetToken) . '</p>'
+                '<h1 style="margin:0 0 16px;font-family:Georgia,serif;font-size:28px;line-height:1.2;color:#2E2A26;">'
+                . htmlspecialchars($title) . '</h1>'
+                . '<p style="margin:0 0 24px;line-height:1.6;">' . htmlspecialchars(Lang::t('auth.reset_email_body')) . '</p>'
+                . $this->button($title, $url)
+                . '<p style="margin:20px 0 0;line-height:1.6;">' . htmlspecialchars(Lang::t('auth.reset_email_note')) . '</p>',
+                (string) config('app.public_url')
             )
         );
     }
@@ -106,9 +155,9 @@ class MailService
      * (logo, brand colours, footer) so every email looks consistent
      * with the storefront.
      */
-    private function layout(string $bodyHtml): string
+    private function layout(string $bodyHtml, ?string $publicUrl = null): string
     {
-        $logoUrl = rtrim(config('app.url'), '/') . '/assets/images/logo-dg.png';
+        $logoUrl = rtrim($publicUrl ?? config('app.url'), '/') . '/assets/images/logo-dg.png';
         $year = date('Y');
 
         return '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F4F1EC;padding:40px 0;font-family:Arial,Helvetica,sans-serif;">'
@@ -134,8 +183,14 @@ class MailService
 
     protected function send(string $to, string $subject, string $htmlBody, ?string $replyTo = null): bool
     {
+        $apiKey = config('brevo.api_key');
+        $fromAddress = config('brevo.from_address');
+        if ($this->http === null && (!$apiKey || !$fromAddress)) {
+            return false;
+        }
+
         $body = [
-            'sender' => ['email' => config('brevo.from_address')],
+            'sender' => ['name' => config('brevo.from_name'), 'email' => $fromAddress],
             'to' => [['email' => $to]],
             'subject' => $subject,
             'htmlContent' => $htmlBody,
@@ -145,8 +200,8 @@ class MailService
             $body['replyTo'] = ['email' => $replyTo];
         }
 
-        $response = $this->http->post('https://api.brevo.com/v3/smtp/email', $body, [
-            'api-key: ' . config('brevo.api_key'),
+        $response = ($this->http ?? new CurlHttpClient())->post('https://api.brevo.com/v3/smtp/email', $body, [
+            'api-key: ' . $apiKey,
         ]);
 
         return $response->status() >= 200 && $response->status() < 300;

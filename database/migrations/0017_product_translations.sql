@@ -1,0 +1,1 @@
+ALTER TABLE products ADD COLUMN name_fr VARCHAR(190) NULL, ADD COLUMN description_fr TEXT NULL;

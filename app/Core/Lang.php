@@ -22,11 +22,11 @@ class Lang
         return self::$current;
     }
 
-    public static function t(string $key): string
+    public static function t(string $key, ?string $fallback = null): string
     {
         $strings = self::$strings[self::$current] ??= require __DIR__ . '/../Lang/' . self::$current . '.php';
 
-        return $strings[$key] ?? $key;
+        return $strings[$key] ?? $fallback ?? $key;
     }
 
     public static function url(string $path): string

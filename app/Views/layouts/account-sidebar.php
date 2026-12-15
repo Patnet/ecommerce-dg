@@ -1,22 +1,26 @@
-                <!-- Page Single Sidebar Start -->
-                <div class="page-single-sidebar">
-                    <!-- My Account Sidebar Item Start -->
-                    <div class="my-account-sidebar-item wow fadeInUp">
-                        <ul>
-                            <li><a href="/compte"><img src="/assets/images/icon-dashboard-primary.svg" alt="">Dashboard</a></li>
-                            <li><a href="/compte/commandes"><img src="/assets/images/icon-cart-primary.svg" alt="">Orders</a></li>
-                            <li><a href="/compte/telechargements"><img src="/assets/images/icon-downloads-primary.svg" alt="">Downloads</a></li>
-                            <li><a href="/compte/adresses"><img src="/assets/images/icon-location-primary.svg" alt="">Addresses</a></li>
-                            <li><a href="/compte/details"><img src="/assets/images/icon-user-primary.svg" alt="">Account details</a></li>
-                            <li><a href="/compte/liste-envies"><img src="/assets/images/icon-wishlist-primary.svg" alt="">Wishlist</a></li>
-                            <li>
-                                <form method="post" action="<?= \App\Core\Lang::url('/compte/deconnexion') ?>" class="account-sidebar-logout-form">
-                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token()) ?>">
-                                    <button type="submit"><img src="/assets/images/icon-logout-primary.svg" alt=""><?= htmlspecialchars(\App\Core\Lang::t('nav.logout')) ?></button>
-                                </form>
-                            </li>
-                        </ul>
-                    </div>
-                    <!-- My Account Sidebar Item End -->
-                </div>
-                <!-- Page Single Sidebar End -->
+<?php
+$accountMenuItems = [
+    ['/compte', 'dashboard', 'dashboard'],
+    ['/compte/commandes', 'cart', 'orders'],
+    ['/compte/adresses', 'location', 'addresses'],
+    ['/compte/details', 'user', 'details'],
+    ['/compte/liste-envies', 'wishlist', 'wishlist'],
+];
+$accountMenuPath = rtrim(\App\Core\Lang::canonicalPath(\App\Core\Request::fromGlobals()->path()), '/');
+?>
+<div class="page-single-sidebar">
+    <nav class="my-account-sidebar-item wow fadeInUp" aria-label="<?= htmlspecialchars(\App\Core\Lang::t('nav.account')) ?>">
+        <ul>
+            <?php foreach ($accountMenuItems as [$path, $icon, $label]): ?>
+                <?php
+                $href = \App\Core\Lang::url($path);
+                $current = $accountMenuPath === $href ? 'page' : ($label === 'orders' && str_starts_with($accountMenuPath, $href . '/') ? 'location' : null);
+                ?>
+                <li><a href="<?= htmlspecialchars($href) ?>"<?= $current === null ? '' : ' aria-current="' . $current . '"' ?>>
+                    <img src="/assets/images/icon-<?= $icon ?>-primary.svg" alt="">
+                    <?= htmlspecialchars(\App\Core\Lang::t('account.menu_' . $label)) ?>
+                </a></li>
+            <?php endforeach; ?>
+        </ul>
+    </nav>
+</div>

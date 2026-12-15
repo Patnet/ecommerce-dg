@@ -4,13 +4,20 @@
 	var $window = $(window); 
 	var $body = $('body'); 
 
-	/* SmoothScroll */
-	const lenis = new Lenis({ autoRaf: true, wheelMultiplier: 1.5, touchMultiplier: 1.5 });
+	/* Close the account menu when clicking outside it. */
+	var accountMenu = document.querySelector('.header-account > details');
+	if (accountMenu) {
+		document.addEventListener('click', function (event) {
+			if (accountMenu.open && !accountMenu.contains(event.target)) {
+				accountMenu.open = false;
+			}
+		}, true);
+	}
 
-	/* Preloader Effect */
-	$window.on('load', function(){
-		$(".preloader").fadeOut(600);
-	});
+	/* SmoothScroll */
+	if (typeof Lenis === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		new Lenis({ autoRaf: true, wheelMultiplier: 1.5, touchMultiplier: 1.5 });
+	}
 
 	/* Sticky Header */	
 	if($('.active-sticky-header').length){
@@ -86,43 +93,34 @@
 		});
 	}
 
-	/* Product Single Image Slider JS */
-	// THUMBNAILS (LEFT)
-	var swiperThumbs = new Swiper(".product-single-image-slider", {
-		slidesPerView: 3,
-		spaceBetween: 10,
-		loop: true,
-		speed: 1000,
-		watchSlidesProgress: true,
-		slideToClickedSlide: true,
-		breakpoints: {
-			767:{
-				slidesPerView: 4,
-				spaceBetween: 20,
-			}
+	/* Product gallery */
+	const gallery = document.querySelector('.product-single-image-box');
+	if (gallery) {
+		const thumbs = gallery.querySelector('.product-gallery-thumbs');
+		const previous = gallery.querySelector('.product-gallery-prev');
+		const next = gallery.querySelector('.product-gallery-next');
+		if (thumbs) {
+			const thumbnails = [...thumbs.querySelectorAll('button')];
+			const photos = new Swiper(gallery.querySelector('.product-single-image-item'), {
+				rewind: true,
+				speed: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 280,
+				navigation: { prevEl: previous, nextEl: next },
+				a11y: {
+					prevSlideMessage: previous.getAttribute('aria-label'),
+					nextSlideMessage: next.getAttribute('aria-label')
+				}
+			});
+			thumbnails.forEach((thumb, index) => {
+				thumb.addEventListener('click', () => photos.slideTo(index));
+			});
+			photos.on('slideChange', () => {
+				thumbnails.forEach((thumb, index) => {
+					thumb.setAttribute('aria-pressed', String(index === photos.activeIndex));
+				});
+				const selected = thumbnails[photos.activeIndex];
+				thumbs.scrollLeft = selected.offsetLeft - (thumbs.clientWidth - selected.offsetWidth) / 2;
+			});
 		}
-	});
-
-	// MAIN IMAGE (RIGHT)
-	var swiperMain = new Swiper(".product-single-image-item", {
-		spaceBetween: 0,
-		slidesPerView: 1,
-		allowTouchMove: false,
-		loop: true,
-		speed: 1000,
-		thumbs: {
-			swiper: swiperThumbs,
-		},
-	});
-
-	/* Youtube Background Video JS */
-	if ($('#youtubevideo').length) {
-		var myPlayer = $("#youtubevideo").YTPlayer();
-	}
-
-	/* Init Counter */
-	if ($('.counter').length) {
-		$('.counter').counterUp({ delay: 6, time: 3000 });
 	}
 
 	/* Image Reveal Animation */
@@ -286,61 +284,52 @@
 		}
 	}
 
-	/* Contact form validation */
-	var $contactform = $("#contactForm");
-	$contactform.validator({focus: false}).on("submit", function (event) {
-		if (!event.isDefaultPrevented()) {
-			event.preventDefault();
-			submitForm();
+	/* Contact form uses browser validation and renders server messages as text. */
+	const contactForm = document.getElementById('contactForm');
+	contactForm?.addEventListener('submit', async (event) => {
+		event.preventDefault();
+		const button = event.submitter || contactForm.querySelector('button[type="submit"]');
+		if (window.ctaPending?.has(button)) return;
+		const stop = window.ctaPending?.start(button);
+		const status = document.getElementById('msgSubmit');
+		let message = contactForm.dataset.errorMessage;
+		let success = false;
+
+		try {
+			const response = await fetch(contactForm.action, {
+				method: 'POST',
+				body: new FormData(contactForm),
+			});
+			if (response.ok) {
+				const result = await response.text();
+				success = result.trim() === 'success';
+				message = success ? contactForm.dataset.successMessage : (result || message);
+				if (success) contactForm.reset();
+			}
+		} catch {
+			// Keep the localized error message and let the visitor retry.
+		} finally {
+			stop?.();
 		}
+		status.classList.toggle('text-success', success);
+		status.classList.toggle('text-danger', !success);
+		status.textContent = message;
+		window.showToast?.(message, success ? 'success' : 'error');
 	});
 
-	function submitForm(){
-		/* Ajax call to submit form */
-		$.ajax({
-			type: "POST",
-			url: $contactform.attr("action"),
-			data: $contactform.serialize(),
-			success : function(text){
-				if (text === "success"){
-					formSuccess();
-				} else {
-					submitMSG(false,text);
-				}
-			}
-		});
-	}
-
-	function formSuccess(){
-		var message = $contactform.data("success-message") || "Message Sent Successfully!";
-		$contactform[0].reset();
-		submitMSG(true, message)
-	}
-
-	function submitMSG(valid, msg){
-		if(valid){
-			var msgClasses = "h4 text-success";
-		} else {
-			var msgClasses = "h4 text-danger";
-		}
-		$("#msgSubmit").removeClass().addClass(msgClasses).text(msg);
-		if (window.showToast) {
-			window.showToast(msg, valid ? "success" : "error");
-		}
-	}
-	/* Contact form validation end */
-
-	/* Animated Wow Js */	
+	/* Scroll animations */
 	new WOW().init();
 
-	/* Popup Video */
-	if ($('.popup-video').length) {
-		$('.popup-video').magnificPopup({
-			type: 'iframe',
-			mainClass: 'mfp-fade',
-			removalDelay: 160,
-			preloader: false,
-			fixedContentPos: true
+	const productPrice = document.querySelector('[data-product-price]');
+	if (productPrice) {
+		const regularPrice = document.querySelector('[data-product-regular-price]');
+		const formatPrice = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
+		document.querySelectorAll('input[name="variant_id"][data-price-cents]').forEach((option) => {
+			option.addEventListener('change', () => {
+				if (!option.checked) return;
+				productPrice.textContent = formatPrice.format(Number(option.dataset.priceCents) / 100);
+				if (regularPrice) regularPrice.textContent = formatPrice.format(Number(option.dataset.regularPriceCents) / 100);
+			});
 		});
 	}
 
@@ -355,75 +344,4 @@
 		input.value = String(Math.max(1, +input.value - 1)).padStart(2, "0");
 	});
 
-	/* Countdown Js */
-	document.querySelectorAll(".countdown").forEach((el) => {
-	const end = new Date(el.dataset.date).getTime();
-	const get = (s) => el.querySelector(`.${s}`);
-	const [d, h, m, s] = ["days", "hours", "minutes", "seconds"].map(get);
-
-	const timer = setInterval(() => {
-		const diff = end - Date.now();
-
-		if (diff <= 0) {
-			[d, h, m, s].forEach((el) => el && (el.textContent = "00"));
-			return clearInterval(timer);
-			}
-
-			const pad = (n) => String(n).padStart(2, "0");
-			d && (d.textContent = pad(Math.floor(diff / 86400000)));
-			h && (h.textContent = pad(Math.floor(diff / 3600000) % 24));
-			m && (m.textContent = pad(Math.floor(diff / 60000) % 60));
-			s && (s.textContent = pad(Math.floor(diff / 1000) % 60));
-		}, 1000);
-	});
-
-
 })(jQuery);
-
-/* Site-wide toast notifications */
-(function () {
-	function showToast(message, type) {
-		type = type === 'error' ? 'error' : 'success';
-
-		var toast = document.createElement('div');
-		toast.className = 'site-toast';
-		toast.setAttribute('data-type', type);
-
-		var status = document.createElement('div');
-		status.setAttribute('role', type === 'error' ? 'alert' : 'status');
-
-		var icon = document.createElement('i');
-		icon.className = 'fa-solid ' + (type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check');
-		status.appendChild(icon);
-
-		var text = document.createElement('span');
-		text.textContent = message;
-		status.appendChild(text);
-
-		var closeBtn = document.createElement('button');
-		closeBtn.type = 'button';
-		closeBtn.setAttribute('aria-label', 'Close');
-		closeBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
-
-		toast.appendChild(status);
-		toast.appendChild(closeBtn);
-		document.body.appendChild(toast);
-
-		var timeout = window.setTimeout(remove, type === 'error' ? 9000 : 6000);
-
-		function remove() {
-			window.clearTimeout(timeout);
-			toast.remove();
-		}
-
-		closeBtn.addEventListener('click', remove);
-	}
-
-	window.showToast = showToast;
-
-	document.addEventListener('DOMContentLoaded', function () {
-		if (window.__flash && window.__flash.message) {
-			showToast(window.__flash.message, window.__flash.type);
-		}
-	});
-})();

@@ -1,24 +1,22 @@
-    <!-- Page Header Start -->
-    <div class="page-header dark-section parallaxie">
+<?php
+
+use App\Core\Lang;
+
+$accountName = \App\Models\User::publicName($accountUser);
+
+$accountShortcuts = [
+    ['/compte/commandes', 'account.menu_orders', 'cart'],
+    ['/compte/adresses', 'account.addresses_title', 'location'],
+    ['/compte/details', 'account.menu_details', 'user'],
+];
+?>
+
+    <header class="compact-page-heading">
         <div class="container">
-            <div class="row">
-                <div class="col-xl-9">
-                    <!-- Page Header Box Start -->
-                    <div class="page-header-box">
-                        <h1 class="text-anime-style-3" data-cursor="-opaque">My Account</h1>
-                        <nav class="wow fadeInUp">
-                            <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="/">Home</a></li>
-                                <li class="breadcrumb-item active" aria-current="page">My account</li>
-                            </ol>
-                        </nav>
-                    </div>
-                    <!-- Page Header Box End -->
-                </div>
-            </div>
+            <h1><?= htmlspecialchars(Lang::t('account.page_title')) ?></h1>
+            <p><?= htmlspecialchars(Lang::t('account.intro')) ?></p>
         </div>
-    </div>
-    <!-- Page Header End -->
+    </header>
 
     <!-- Page My Account Start -->
     <div class="page-my-account">
@@ -28,13 +26,23 @@
 <?php require __DIR__ . '/../layouts/account-sidebar.php'; ?>
                 </div>
 
-                <div class="col-lg-8">
-                    <!-- Account Dashboard Detail Box Start -->
-                    <div class="account-dashboard-detail-box wow fadeInUp" data-wow-delay="0.2s">
-                        <p class="account-dashboard-detail-title">Hello <b><?= htmlspecialchars($userName ?? 'Sophia Bennett') ?></b> ( not <?= htmlspecialchars($userName ?? 'Sophia Bennett') ?>? <a href="/compte/deconnexion">Log out</a>)</p>
-                        <p>From your account dashboard you can view your <a href="/compte/commandes">recent orders</a>, manage your <a href="/compte/adresses">shipping and billing addresses</a>, and <a href="/compte/details">edit your password and account details.</a></p>
-                    </div>
-                    <!-- Account Dashboard Detail Box End -->
+                <div class="col-lg-8 account-content">
+                    <section class="account-welcome" aria-labelledby="account-welcome-heading">
+                        <h2 id="account-welcome-heading"><?= htmlspecialchars($accountName !== ''
+                            ? sprintf(Lang::t('account.greeting_named'), $accountName)
+                            : Lang::t('account.greeting')) ?></h2>
+                        <ul class="account-shortcuts">
+                            <?php foreach ($accountShortcuts as [$path, $label, $icon]): ?>
+                                <li>
+                                    <a href="<?= htmlspecialchars(Lang::url($path)) ?>">
+                                        <img src="/assets/images/icon-<?= $icon ?>-primary.svg" alt="" width="22" height="22">
+                                        <span><?= htmlspecialchars(Lang::t($label)) ?></span>
+                                        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                                    </a>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </section>
                 </div>
             </div>
         </div>

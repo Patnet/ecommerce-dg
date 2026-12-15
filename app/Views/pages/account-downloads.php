@@ -1,25 +1,9 @@
-    <!-- Page Header Start -->
-    <div class="page-header dark-section parallaxie">
+    <header class="compact-page-heading">
         <div class="container">
-            <div class="row">
-                <div class="col-xl-9">
-                    <!-- Page Header Box Start -->
-                    <div class="page-header-box">
-                        <h1 class="text-anime-style-3" data-cursor="-opaque">Downloads</h1>
-                        <nav class="wow fadeInUp">
-                            <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="/">Home</a></li>
-                                <li class="breadcrumb-item"><a href="/compte">My account</a></li>
-                                <li class="breadcrumb-item active" aria-current="page">Downloads</li>
-                            </ol>
-                        </nav>
-                    </div>
-                    <!-- Page Header Box End -->
-                </div>
-            </div>
+            <h1><?= htmlspecialchars(\App\Core\Lang::t('account.downloads_title')) ?></h1>
+            <p><?= htmlspecialchars(\App\Core\Lang::t('account.downloads_intro')) ?></p>
         </div>
-    </div>
-    <!-- Page Header End -->
+    </header>
 
     <!-- Page Product Download Start -->
     <div class="page-product-download">
@@ -37,36 +21,36 @@
                             <table>
                                 <thead>
                                     <tr>
-                                        <th>Product</th>
-                                        <th>Downloads remaining</th>
-                                        <th>Expires</th>
-                                        <th>Download</th>
+                                        <th scope="col"><?= htmlspecialchars(\App\Core\Lang::t('wishlist.product')) ?></th>
+                                        <th scope="col"><?= htmlspecialchars(\App\Core\Lang::t('account.downloads_remaining')) ?></th>
+                                        <th scope="col"><?= htmlspecialchars(\App\Core\Lang::t('account.expires')) ?></th>
+                                        <th scope="col"><?= htmlspecialchars(\App\Core\Lang::t('account.download')) ?></th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr>
-                                        <td>Digital Product 1</td>
-                                        <td><i class="fa-solid fa-infinity"></i></td>
-                                        <td>April 14, 2026</td>
-                                        <td><a href="#" class="btn-default btn-accent">Single 1</a></td>
+                                        <td><?= htmlspecialchars(sprintf(\App\Core\Lang::t('account.digital_product'), 1)) ?></td>
+                                        <td><i class="fa-solid fa-infinity" aria-hidden="true"></i><span class="visually-hidden"><?= htmlspecialchars(\App\Core\Lang::t('account.unlimited_downloads')) ?></span></td>
+                                        <td><time datetime="2026-04-14"><?= htmlspecialchars(\App\Core\Lang::formatDate('2026-04-14')) ?></time></td>
+                                        <td><a href="#" class="btn-default btn-accent"><?= htmlspecialchars(\App\Core\Lang::t('account.download_file')) ?></a></td>
                                     </tr>
                                     <tr>
-                                        <td>Digital Product 2</td>
-                                        <td><i class="fa-solid fa-infinity"></i></td>
-                                        <td>Jun 27, 2026</td>
-                                        <td><a href="#" class="btn-default btn-accent">Single 1</a></td>
+                                        <td><?= htmlspecialchars(sprintf(\App\Core\Lang::t('account.digital_product'), 2)) ?></td>
+                                        <td><i class="fa-solid fa-infinity" aria-hidden="true"></i><span class="visually-hidden"><?= htmlspecialchars(\App\Core\Lang::t('account.unlimited_downloads')) ?></span></td>
+                                        <td><time datetime="2026-06-27"><?= htmlspecialchars(\App\Core\Lang::formatDate('2026-06-27')) ?></time></td>
+                                        <td><a href="#" class="btn-default btn-accent"><?= htmlspecialchars(\App\Core\Lang::t('account.download_file')) ?></a></td>
                                     </tr>
                                     <tr>
-                                        <td>Digital Product 3</td>
-                                        <td><i class="fa-solid fa-infinity"></i></td>
-                                        <td>Aug 17, 2026</td>
-                                        <td><a href="#" class="btn-default btn-accent">Single 1</a></td>
+                                        <td><?= htmlspecialchars(sprintf(\App\Core\Lang::t('account.digital_product'), 3)) ?></td>
+                                        <td><i class="fa-solid fa-infinity" aria-hidden="true"></i><span class="visually-hidden"><?= htmlspecialchars(\App\Core\Lang::t('account.unlimited_downloads')) ?></span></td>
+                                        <td><time datetime="2026-08-17"><?= htmlspecialchars(\App\Core\Lang::formatDate('2026-08-17')) ?></time></td>
+                                        <td><a href="#" class="btn-default btn-accent"><?= htmlspecialchars(\App\Core\Lang::t('account.download_file')) ?></a></td>
                                     </tr>
                                     <tr>
-                                        <td>Digital Product 4</td>
-                                        <td><i class="fa-solid fa-infinity"></i></td>
-                                        <td>Dec 11, 2026</td>
-                                        <td><a href="#" class="btn-default btn-accent">Single 1</a></td>
+                                        <td><?= htmlspecialchars(sprintf(\App\Core\Lang::t('account.digital_product'), 4)) ?></td>
+                                        <td><i class="fa-solid fa-infinity" aria-hidden="true"></i><span class="visually-hidden"><?= htmlspecialchars(\App\Core\Lang::t('account.unlimited_downloads')) ?></span></td>
+                                        <td><time datetime="2026-12-11"><?= htmlspecialchars(\App\Core\Lang::formatDate('2026-12-11')) ?></time></td>
+                                        <td><a href="#" class="btn-default btn-accent"><?= htmlspecialchars(\App\Core\Lang::t('account.download_file')) ?></a></td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -75,7 +59,7 @@
 
                         <!-- Account Order Buttton Start -->
                         <div class="account-order-button wow fadeInUp" data-wow-delay="0.4s">
-                            <a href="/boutique" class="btn-default">Back to Shop</a>
+                            <a href="<?= \App\Core\Lang::url('/boutique') ?>" class="btn-default"><?= htmlspecialchars(\App\Core\Lang::t('wishlist.back_to_shop')) ?></a>
                         </div>
                         <!-- Account Order Buttton End -->
                     </div>

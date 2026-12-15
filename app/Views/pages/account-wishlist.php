@@ -3,28 +3,12 @@
  * @var array $wishlistItems
  */
 ?>
-    <!-- Page Header Start -->
-    <div class="page-header dark-section parallaxie">
+    <header class="compact-page-heading">
         <div class="container">
-            <div class="row">
-                <div class="col-xl-9">
-                    <!-- Page Header Box Start -->
-                    <div class="page-header-box">
-                        <h1 class="text-anime-style-3" data-cursor="-opaque"><?= htmlspecialchars(\App\Core\Lang::t('wishlist.title')) ?></h1>
-                        <nav class="wow fadeInUp" >
-                            <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="<?= \App\Core\Lang::url('/') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.home')) ?></a></li>
-                                <li class="breadcrumb-item"><a href="<?= \App\Core\Lang::url('/compte') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.my_account')) ?></a></li>
-                                <li class="breadcrumb-item active" aria-current="page"><?= htmlspecialchars(\App\Core\Lang::t('wishlist.title')) ?></li>
-                            </ol>
-                        </nav>
-                    </div>
-                    <!-- Page Header Box End -->
-                </div>
-            </div>
+            <h1><?= htmlspecialchars(\App\Core\Lang::t('wishlist.title')) ?></h1>
+            <p><?= htmlspecialchars(\App\Core\Lang::t('account.wishlist_intro')) ?></p>
         </div>
-    </div>
-    <!-- Page Header End -->
+    </header>
 
     <!-- Page Account Wishlist Start -->
     <div class="page-account-wishlist">
@@ -34,7 +18,7 @@
 <?php require __DIR__ . '/../layouts/account-sidebar.php'; ?>
                 </div>
 
-                <div class="col-lg-8">
+                <div class="col-lg-8 account-content">
                     <!-- Wishlist Content Box Start -->
                     <div class="wishlist-content-box">
                         <?php if ($wishlistItems === []): ?>
@@ -89,7 +73,7 @@
                                             <input type="hidden" name="csrf_token" value="' . htmlspecialchars(\App\Core\Csrf::token()) . '">
                                             <input type="hidden" name="product_id" value="' . (int) $item['id'] . '">
                                             <input type="hidden" name="redirect" value="' . htmlspecialchars(\App\Core\Lang::url('/compte/liste-envies')) . '">
-                                            <button type="submit" aria-label="' . htmlspecialchars(\App\Core\Lang::t('wishlist.remove')) . '"><i class="fa-regular fa-trash-can"></i></button>
+                                            <button type="submit" aria-label="' . htmlspecialchars(\App\Core\Lang::t('wishlist.remove')) . '"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
                                         </form>') ?>
                                     </div>
                                 </div>

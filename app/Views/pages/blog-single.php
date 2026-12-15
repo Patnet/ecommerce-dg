@@ -5,27 +5,12 @@
  */
 $tags = $post['tags'] !== null ? array_filter(array_map('trim', explode(',', $post['tags']))) : [];
 ?>
-    <!-- Page Header Start -->
-    <div class="page-header dark-section parallaxie">
-        <div class="container">
-            <div class="row">
-                <div class="col-xl-9">
-                    <!-- Page Header Box Start -->
-                    <div class="page-header-box">
-                        <h1 class="text-anime-style-3" data-cursor="-opaque"><?= htmlspecialchars($post['title']) ?></h1>
-                        <div class="post-single-meta wow fadeInUp">
-							<ol class="breadcrumb">
-                                <li><i class="fa-regular fa-user"></i> <?= htmlspecialchars(\App\Core\Lang::t('blog.by')) ?> <?= htmlspecialchars($post['author_name']) ?></li>
-								<li><i class="fa-regular fa-clock"></i> <?= htmlspecialchars(\App\Core\Lang::formatDate($post['published_at'])) ?></li>
-                            </ol>
-						</div>
-                    </div>
-                    <!-- Page Header Box End -->
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- Page Header End -->
+    <?= \App\Core\View::render('partials/compact-breadcrumb-heading', [
+        'headingTitle' => $post['title'],
+        'headingParents' => ['/blog' => \App\Core\Lang::t('nav.blog')],
+        'headingMeta' => \App\Core\Lang::t('blog.by') . ' ' . $post['author_name']
+            . ' · ' . \App\Core\Lang::formatDate($post['published_at']),
+    ]) ?>
 
     <!-- Page Single Post Start -->
     <div class="page-single-post">

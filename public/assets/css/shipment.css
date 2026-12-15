@@ -1,0 +1,16 @@
+.shipment-progress { margin: 18px 0; padding: 22px 14px; border: 1px solid #e4dace; background: #fffcf6; border-radius: 16px; color: #382e26; }
+.shipment-progress h2 { margin: 0 0 20px; font: 650 18px/1.3 system-ui,sans-serif; text-align: center; }
+.shipment-progress ol { display: grid; grid-template-columns: repeat(3,1fr); list-style: none; margin: 0; padding: 0; }
+.shipment-progress li { position: relative; text-align: center; font: 600 14px/1.4 system-ui,sans-serif; color: #766b5e; }
+.shipment-progress li + li::before { content: ""; position: absolute; top: 17px; height: 2px; left: calc(-50% + 24px); right: calc(50% + 24px); background: #e6ddd1; }
+.shipment-progress li span { display: grid; place-items: center; margin: 0 auto 9px; border-radius: 50%; width: 36px; height: 36px; background: #eee7de; }
+.shipment-progress .reached { color: #285643; }
+.shipment-progress .reached span, .shipment-progress li.reached::before { background: #32614e; color: white; }
+.shipment-progress [aria-current] span { box-shadow: 0 0 0 4px #dce9df; }
+.shipment-progress time { display: block; font-size: 12px; font-weight: 400; }
+@media (max-width: 560px) {
+    .shipment-progress ol { grid-template-columns: 1fr; gap: 20px; }
+    .shipment-progress li { text-align: left; padding: 8px 0 0 54px; min-height: 36px; }
+    .shipment-progress li span { position: absolute; left: 4px; top: 0; }
+    .shipment-progress li + li::before { top: -16px; left: 21px; height: 12px; width: 2px; }
+}

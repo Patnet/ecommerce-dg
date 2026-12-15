@@ -26,7 +26,7 @@ class CartService
         }
 
         if (!empty($_SESSION['cart_id'])) {
-            $cart = Cart::findById((int) $_SESSION['cart_id']);
+            $cart = self::guestCart();
             if ($cart !== null) {
                 return $cart;
             }
@@ -44,6 +44,7 @@ class CartService
             throw new InvalidArgumentException('Quantity must be at least 1.');
         }
 
+        $variant = null;
         if ($variantId !== null) {
             $variant = ProductVariant::find($variantId);
             if ($variant === null || (int) $variant['product_id'] !== $productId) {
@@ -55,6 +56,10 @@ class CartService
 
         $cart = self::current();
         $existing = CartItem::findMatching((int) $cart['id'], $productId, $variantId);
+
+        if ($variant !== null && $qty > (int) $variant['stock_qty'] - (int) ($existing['quantity'] ?? 0)) {
+            throw new InsufficientStockException('Requested quantity exceeds available stock.');
+        }
 
         if ($existing !== null) {
             CartItem::incrementQuantity((int) $existing['id'], $qty);
@@ -87,7 +92,7 @@ class CartService
         if (Auth::check()) {
             $cart = Cart::findByUserId((int) $_SESSION['user_id']);
         } elseif (!empty($_SESSION['cart_id'])) {
-            $cart = Cart::findById((int) $_SESSION['cart_id']);
+            $cart = self::guestCart();
         } else {
             $cart = null;
         }
@@ -97,6 +102,12 @@ class CartService
         }
 
         return array_sum(array_column(CartItem::forCart((int) $cart['id']), 'quantity'));
+    }
+
+    public static function changeItemQuantity(int $itemId, bool $increase): bool
+    {
+        $cart = self::current();
+        return CartItem::changeQuantity($itemId, (int) $cart['id'], $increase);
     }
 
     public static function removeItem(int $cartItemId): void
@@ -113,26 +124,27 @@ class CartService
         }
     }
 
+    private static function guestCart(): ?array
+    {
+        $cart = empty($_SESSION['cart_id']) ? null : Cart::findById((int) $_SESSION['cart_id']);
+        return $cart !== null && $cart['user_id'] === null && $cart['session_id'] === session_id() ? $cart : null;
+    }
+
     public static function mergeGuestCartIntoUser(int $userId): void
     {
         Session::start();
 
-        if (empty($_SESSION['cart_id'])) {
+        $guestCart = self::guestCart();
+        unset($_SESSION['cart_id']);
+        if ($guestCart === null) {
             return;
         }
 
-        $guestCartId = (int) $_SESSION['cart_id'];
+        $guestCartId = (int) $guestCart['id'];
         $userCart = Cart::findByUserId($userId);
 
         if ($userCart === null) {
             Cart::attachToUser($guestCartId, $userId);
-            unset($_SESSION['cart_id']);
-            return;
-        }
-
-        if ((int) $userCart['id'] === $guestCartId) {
-            // Already merged (e.g. called again from Auth::loginAs after an
-            // explicit merge) — nothing left to do.
             unset($_SESSION['cart_id']);
             return;
         }
