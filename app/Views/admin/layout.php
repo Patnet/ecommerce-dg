@@ -36,6 +36,9 @@ $notifications = \App\Models\AdminNotifications::forRole($adminRole);
             <button type="button" class="admin-menu-toggle" data-admin-menu-toggle aria-controls="admin-navigation" aria-expanded="false" hidden>
                 <i class="fa-solid fa-bars" aria-hidden="true"></i> Menu
             </button>
+            <button type="button" class="admin-sidebar-collapse" data-admin-sidebar-collapse aria-label="Réduire le menu" title="Réduire le menu">
+                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+            </button>
         </div>
         <nav id="admin-navigation" aria-label="Navigation de l’administration">
             <?php
@@ -77,7 +80,7 @@ $notifications = \App\Models\AdminNotifications::forRole($adminRole);
                 <section class="admin-nav-group" aria-label="<?= $sectionName ?>">
                     <span class="admin-nav-label"><?= $sectionName ?></span>
                     <?php foreach ($links as $href => [$icon, $label]): ?>
-                        <a href="<?= $href ?>"<?= ($adminPath ?? '/admin') === $href ? ' aria-current="page"' : '' ?>><i class="fa-solid <?= $icon ?>" aria-hidden="true"></i> <?= $label ?></a>
+                        <a href="<?= $href ?>"<?= ($adminPath ?? '/admin') === $href ? ' aria-current="page"' : '' ?> title="<?= htmlspecialchars($label) ?>"><i class="fa-solid <?= $icon ?>" aria-hidden="true"></i> <span class="admin-nav-link-text"><?= $label ?></span></a>
                     <?php endforeach; ?>
                 </section>
             <?php endforeach; ?>
@@ -86,6 +89,11 @@ $notifications = \App\Models\AdminNotifications::forRole($adminRole);
     <div class="admin-workspace">
         <header class="admin-topbar">
             <span class="admin-topbar-title">Administration D&amp;G</span>
+            <form class="admin-topbar-search" action="/admin/produits" method="get" role="search">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input type="search" name="q" placeholder="Rechercher un produit…" aria-label="Rechercher un produit" data-admin-search-input>
+                <kbd aria-hidden="true">⌘K</kbd>
+            </form>
             <div class="admin-topbar-actions">
             <button type="button" class="admin-alert-menu" data-admin-dialog="admin-alerts" aria-haspopup="dialog" aria-label="Notifications (<?= $notifications['count'] ?> à traiter)">
                     <i class="fa-solid fa-bell" aria-hidden="true"></i>

@@ -1,4 +1,31 @@
 (() => {
+    const shell = document.querySelector('.admin-shell');
+    const collapseButton = document.querySelector('[data-admin-sidebar-collapse]');
+    if (shell && collapseButton) {
+        if (localStorage.getItem('admin-sidebar-collapsed') === '1') {
+            shell.classList.add('is-sidebar-collapsed');
+            collapseButton.setAttribute('aria-expanded', 'false');
+        }
+        collapseButton.addEventListener('click', () => {
+            const collapsed = shell.classList.toggle('is-sidebar-collapsed');
+            localStorage.setItem('admin-sidebar-collapsed', collapsed ? '1' : '0');
+            collapseButton.setAttribute('aria-expanded', String(!collapsed));
+            collapseButton.setAttribute('aria-label', collapsed ? 'Déployer le menu' : 'Réduire le menu');
+            collapseButton.title = collapseButton.getAttribute('aria-label');
+        });
+    }
+
+    const searchInput = document.querySelector('[data-admin-search-input]');
+    if (searchInput) {
+        document.addEventListener('keydown', (event) => {
+            if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+                event.preventDefault();
+                searchInput.focus();
+                searchInput.select();
+            }
+        });
+    }
+
     const menuToggle = document.querySelector('[data-admin-menu-toggle]');
     if (menuToggle) {
         menuToggle.hidden = false;
