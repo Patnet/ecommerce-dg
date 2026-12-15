@@ -24,25 +24,21 @@ a:focus-visible, [tabindex]:focus-visible { outline: 2px solid #aa7731; outline-
     background: var(--sidebar);
     padding: 18px 14px;
 }
-.admin-sidebar-header { display: flex; align-items: center; justify-content: center; position: relative; padding-bottom: 14px; }
-.admin-brand { display: grid; place-items: center; min-height: 64px; padding: 3px 8px; border-radius: 8px; }
+.admin-sidebar-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 14px; }
+.admin-brand { display: flex; align-items: center; min-height: 64px; padding: 3px 8px; border-radius: 8px; }
 .admin-brand img { display: block; object-fit: contain; }
 .admin-menu-toggle { display: none; }
 .admin-sidebar-collapse {
-    position: absolute;
-    right: -11px;
-    top: 50%;
-    transform: translateY(-50%);
+    flex: none;
     display: grid;
     place-items: center;
-    width: 22px;
-    height: 22px;
+    width: 26px;
+    height: 26px;
     border: 1px solid var(--line);
-    border-radius: 50%;
+    border-radius: 7px;
     background: var(--paper);
     color: var(--muted);
     cursor: pointer;
-    box-shadow: 0 1px 3px #30241e14;
 }
 .admin-sidebar-collapse:hover { color: var(--ink); border-color: #c9b792; }
 .admin-sidebar-collapse i { font-size: 10px; transition: transform .15s ease; }
@@ -52,14 +48,16 @@ a:focus-visible, [tabindex]:focus-visible { outline: 2px solid #aa7731; outline-
     align-items: center;
     gap: 10px;
     min-height: 41px;
-    padding: 8px 11px;
+    padding: 8px 11px 8px 8px;
     border: 1px solid transparent;
+    border-left: 3px solid transparent;
     border-radius: 7px;
     font-weight: 500;
     text-decoration: none;
 }
 .admin-sidebar nav a:hover { background: #f0e7d9; }
-.admin-sidebar nav a[aria-current="page"] { color: #4a3322; background: #ebdec9; border-color: #dfcdb5; font-weight: 700; }
+.admin-sidebar nav a[aria-current="page"] { color: #4a3322; background: #f3e9d4; border-color: transparent; border-left-color: #a9743c; font-weight: 700; }
+.is-sidebar-collapsed .admin-sidebar nav a { border-left-width: 3px; }
 .admin-topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px clamp(14px, 3vw, 36px); border-bottom: 1px solid var(--line); background: var(--paper); font-weight: 650; }
 .admin-topbar-title { color: var(--muted); font-size: .85rem; flex: none; }
 .admin-topbar-search {
@@ -98,6 +96,7 @@ a:focus-visible, [tabindex]:focus-visible { outline: 2px solid #aa7731; outline-
 @media (max-width: 900px) { .admin-topbar-search { display: none; } }
 /* Collapsed sidebar (icon-only) */
 .admin-shell.is-sidebar-collapsed { grid-template-columns: 76px minmax(0, 1fr); }
+.is-sidebar-collapsed .admin-sidebar-header { flex-direction: column; gap: 10px; }
 .is-sidebar-collapsed .admin-brand img { width: 36px; height: 36px; object-fit: cover; }
 .is-sidebar-collapsed .admin-nav-label,
 .is-sidebar-collapsed .admin-sidebar nav a .admin-nav-link-text { display: none; }
@@ -325,7 +324,7 @@ body { font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
 .admin-topbar .admin-button { min-height: 34px; padding-block: 4px; }
 
 .admin-nav-group { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--line); }
-.admin-nav-label { margin: 0 11px 4px; font-size: 11px; color: var(--muted); font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.admin-nav-label { margin: 0 11px 4px; font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: 0; text-transform: none; }
 .admin-sidebar nav a i { width: 18px; flex: none; text-align: center; color: #775a40; }
 .admin-topbar { position: sticky; top: 0; z-index: 4; }
 .admin-heading { min-height: 76px; flex-wrap: wrap; }
