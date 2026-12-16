@@ -1349,6 +1349,11 @@ select.admin-ivory-select:focus-visible { outline: 2px solid #9c7951; outline-of
 .order-products small { color: var(--muted); font-weight: 500; }
 
 
+.admin-delivery-confirmed { display: flex; align-items: center; gap: 14px; margin-top: 10px; padding: 14px 16px; background: #fffcf6; border: 1px solid #e4dace; border-radius: 12px; }
+.admin-delivery-confirmed-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #eee7de; color: #285643; font-size: 20px; flex: none; }
+.admin-delivery-confirmed-title { margin: 0; font-weight: 700; color: #285643; }
+.admin-delivery-confirmed-meta, .admin-delivery-confirmed-date { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+
 @keyframes admin-label-in {
     0%, 45% { opacity:0; transform:translateX(-6px); }
     100% { opacity:1; transform:translateX(0); }

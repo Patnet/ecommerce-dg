@@ -74,6 +74,15 @@ ob_start();
                     <button class="admin-button admin-primary">Confirmer la livraison</button>
                 </form>
             <?php endif; ?>
+        <?php elseif (!empty($order['delivered_at'])): ?>
+            <div class="admin-delivery-confirmed">
+                <span class="admin-delivery-confirmed-icon" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></span>
+                <div>
+                    <p class="admin-delivery-confirmed-title">Livraison confirmée</p>
+                    <p class="admin-delivery-confirmed-meta"><?= htmlspecialchars($order['shipping_carrier'] . ' · ' . $order['tracking_number']) ?></p>
+                    <p class="admin-delivery-confirmed-date">Reçue le <?= htmlspecialchars((new DateTimeImmutable($order['delivered_at'], new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Europe/London'))->format('d/m/Y à H:i')) ?></p>
+                </div>
+            </div>
         <?php elseif (!empty($order['tracking_number'])): ?>
             <p><?= htmlspecialchars($order['shipping_carrier'] . ' · ' . $order['tracking_number']) ?></p>
         <?php else: ?>
