@@ -525,7 +525,7 @@ select.admin-ivory-select:focus-visible { outline: 2px solid #9c7951; outline-of
 .dashboard-period-controls button { border-radius: 7px; padding-inline: 16px; }
 @supports (appearance: base-select) {
     select.admin-ivory-select, select.admin-ivory-select::picker(select) { appearance: base-select; }
-    select.admin-ivory-select { padding-right: 12px; background-image: none; }
+    select.admin-ivory-select { padding-right: 12px; background-image: none; justify-content: space-between; }
     select.admin-ivory-select::picker-icon { color: #725338; margin-inline-start: 10px; }
     select.admin-ivory-select::picker(select) {
         margin-top: 5px;
