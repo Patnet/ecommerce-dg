@@ -51,32 +51,32 @@ $notifications = \App\Models\AdminNotifications::forRole($adminRole);
             <?php
             $groups = [
                 'Vue générale' => [
-                    '/admin' => ['fa-table-cells-large', 'Tableau de bord'],
+                    '/admin' => ['grid', 'Tableau de bord'],
                 ],
                 'Ventes' => [
-                    '/admin/commandes' => ['fa-bag-shopping', 'Commandes'],
-                    '/admin/soldes' => ['fa-tags', 'Soldes et campagnes'],
+                    '/admin/commandes' => ['basket', 'Commandes'],
+                    '/admin/soldes' => ['percent', 'Soldes et campagnes'],
                 ],
                 'Catalogue' => [
-                    '/admin/produits' => ['fa-box', 'Produits'],
-                    '/admin/categories' => ['fa-sitemap', 'Catégories'],
-                    '/admin/arrivages' => ['fa-truck', 'Arrivages'],
-                    '/admin/catalogue/fournisseur' => ['fa-boxes-stacked', 'Stock fournisseur'],
-                    '/admin/catalogue/ebay' => ['fa-box-open', 'Importer une annonce eBay'],
-                    '/admin/catalogue/ebay/csv' => ['fa-file-csv', 'Importer un CSV eBay'],
+                    '/admin/produits' => ['bag', 'Produits'],
+                    '/admin/categories' => ['list', 'Catégories'],
+                    '/admin/arrivages' => ['truck', 'Arrivages'],
+                    '/admin/catalogue/fournisseur' => ['warehouse', 'Stock fournisseur'],
+                    '/admin/catalogue/ebay' => ['upload', 'Importer une annonce eBay'],
+                    '/admin/catalogue/ebay/csv' => ['download', 'Importer un CSV eBay'],
                 ],
             ];
             if (\App\Core\AdminRoles::isOwner($adminRole)) {
                 $groups['Site boutique'] = [
-                    '/admin/accueil' => ['fa-house', 'Accueil'],
-                    '/admin/a-propos' => ['fa-circle-info', 'À propos'],
-                    '/admin/navigation' => ['fa-bars', 'Navigation'],
-                    '/admin/contenus' => ['fa-file-lines', 'Contenus du site'],
+                    '/admin/accueil' => ['house', 'Accueil'],
+                    '/admin/a-propos' => ['info', 'À propos'],
+                    '/admin/navigation' => ['chevron-down', 'Navigation'],
+                    '/admin/contenus' => ['document', 'Contenus du site'],
                 ];
                 $groups['Gestion'] = [
-                    '/admin/reglages' => ['fa-gear', 'Réglages'],
-                    '/admin/utilisateurs' => ['fa-users', 'Utilisateurs'],
-                    '/admin/sauvegardes' => ['fa-database', 'Sauvegardes'],
+                    '/admin/reglages' => ['gear', 'Réglages'],
+                    '/admin/utilisateurs' => ['people', 'Utilisateurs'],
+                    '/admin/sauvegardes' => ['floppy', 'Sauvegardes'],
                 ];
             }
             ?>
@@ -88,7 +88,7 @@ $notifications = \App\Models\AdminNotifications::forRole($adminRole);
                 <section class="admin-nav-group" aria-label="<?= $sectionName ?>">
                     <span class="admin-nav-label"><?= $sectionName ?></span>
                     <?php foreach ($links as $href => [$icon, $label]): ?>
-                        <a href="<?= $href ?>"<?= ($adminPath ?? '/admin') === $href ? ' aria-current="page"' : '' ?> aria-label="<?= htmlspecialchars($label) ?>"><i class="fa-solid <?= $icon ?>" aria-hidden="true"></i> <span class="admin-nav-link-text"><?= $label ?></span></a>
+                        <a href="<?= $href ?>"<?= ($adminPath ?? '/admin') === $href ? ' aria-current="page"' : '' ?> aria-label="<?= htmlspecialchars($label) ?>"><?= \App\Core\AdminIcons::render($icon) ?> <span class="admin-nav-link-text"><?= $label ?></span></a>
                     <?php endforeach; ?>
                 </section>
             <?php endforeach; ?>
