@@ -365,7 +365,8 @@ svg.admin-nav-svg { width: 16px; height: 16px; flex: none; vertical-align: -3px;
 .admin-topbar { position: sticky; top: 0; z-index: 4; }
 .admin-heading { min-height: 76px; flex-wrap: wrap; }
 .admin-heading-action { margin-inline-start: auto; }
-.admin-heading .admin-button i, .admin-heading .admin-button svg.admin-nav-svg { display: inline; width: auto; height: auto; background: none; color: inherit; }
+.admin-heading .admin-button i { display: inline; width: auto; height: auto; background: none; color: inherit; }
+.admin-heading .admin-button svg.admin-nav-svg { width: 15px; height: 15px; flex: none; background: none; color: inherit; }
 .admin-button { justify-content: center; min-height: 36px; border-radius: 5px; padding: 7px 12px; }
 .admin-primary { background: #654d37; border-color: #654d37; color: #fffaf0; }
 .admin-primary:hover { background: #4a3728; border-color: #4a3728; color: white; }
@@ -1270,7 +1271,7 @@ select.admin-ivory-select:focus-visible { outline: 2px solid #9c7951; outline-of
 #admin-alerts a i:first-child, #admin-alerts a svg.admin-nav-svg:first-child {
     display: grid; place-items: center; height: 40px; border-radius: 50%; background: #f2e7d6; color: #805529;
 }
-#admin-alerts a i:last-child { color: var(--muted); font-size: 12px; }
+#admin-alerts a i:last-child, #admin-alerts a svg.admin-nav-svg:last-child { color: var(--muted); font-size: 12px; width: 12px; height: 12px; }
 #admin-alerts small { display: block; margin-top: 4px; color: var(--muted); overflow-wrap: anywhere; }
 .admin-product-review[id] { scroll-margin-top: 76px; }
 .admin-product-review:target { outline: 2px solid #aa7731; outline-offset: 3px; }
