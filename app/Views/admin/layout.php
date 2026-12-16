@@ -28,7 +28,7 @@ $notifications = \App\Models\AdminNotifications::forRole($adminRole);
         <script src="/assets/js/admin-product-description.js" defer></script>
     <?php endif; ?>
     <link rel="stylesheet" href="/assets/css/shipment.css">
-    <link rel="stylesheet" href="/assets/css/admin.css?v=manrope">
+    <link rel="stylesheet" href="/assets/css/admin.css?v=phosphor-icons">
 <link rel="stylesheet" href="/assets/css/notifications.css?v=3">
 <script src="/assets/js/notifications.js?v=1" defer></script>
 </head>
@@ -41,7 +41,7 @@ $notifications = \App\Models\AdminNotifications::forRole($adminRole);
                 <span>Administration D&amp;G</span>
             </a>
             <button type="button" class="admin-menu-toggle" data-admin-menu-toggle aria-controls="admin-navigation" aria-expanded="false" hidden>
-                <i class="fa-solid fa-bars" aria-hidden="true"></i> Menu
+                <?= \App\Core\AdminIcons::render('list') ?> Menu
             </button>
             <button type="button" class="admin-sidebar-collapse" data-admin-sidebar-collapse aria-controls="admin-navigation" aria-label="Réduire le menu" title="Réduire le menu">
                 <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
@@ -99,21 +99,21 @@ $notifications = \App\Models\AdminNotifications::forRole($adminRole);
             <div class="admin-tools">
             <?php if (\App\Core\AdminRoles::allows($adminRole, '/admin/produits')): ?>
             <form class="admin-topbar-search" action="/admin/produits" method="get" role="search">
-                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <?= \App\Core\AdminIcons::render('search') ?>
                 <input type="search" name="q" placeholder="Rechercher un produit…" aria-label="Rechercher un produit" data-admin-search-input>
                 <kbd aria-hidden="true">⌘K</kbd>
             </form>
             <?php else: ?>
-                <a class="admin-shortcut" href="/admin/commandes"><i class="fa-solid fa-bag-shopping"></i>Commandes</a>
+                <a class="admin-shortcut" href="/admin/commandes"><?= \App\Core\AdminIcons::render('basket') ?>Commandes</a>
             <?php endif; ?>
             <?php if (isset($actions['expedition'], $stats['products'], $stats['discounts'])): ?>
                 <?php foreach ([
-                    ['/admin/commandes?suivi=expedition', 'bag-shopping', 'À expédier', $actions['expedition'][1]],
-                    ['/admin/produits', 'box', 'Produits', $stats['products']],
-                    ['/admin/soldes', 'tags', 'En solde', $stats['discounts']],
+                    ['/admin/commandes?suivi=expedition', 'basket', 'À expédier', $actions['expedition'][1]],
+                    ['/admin/produits', 'cube', 'Produits', $stats['products']],
+                    ['/admin/soldes', 'tag', 'En solde', $stats['discounts']],
                 ] as [$destination, $symbol, $caption, $number]): ?>
                     <a class="admin-shortcut" href="<?= $destination ?>">
-                        <i class="fa-solid fa-<?= $symbol ?>" aria-hidden="true"></i>
+                        <?= \App\Core\AdminIcons::render($symbol) ?>
                         <span><?= $caption ?><strong><?= (int) $number ?></strong></span>
                     </a>
                 <?php endforeach; ?>
@@ -124,9 +124,9 @@ $notifications = \App\Models\AdminNotifications::forRole($adminRole);
                 <?php $salesPeriods = \App\Models\Order::SALES_PERIODS; $activePeriod = $period ?? 'all'; ?>
                 <details class="admin-calendar" data-admin-popover>
                     <summary aria-label="Période des ventes · <?= htmlspecialchars($salesPeriods[$activePeriod] ?? $salesPeriods['all']) ?>">
-                        <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
+                        <?= \App\Core\AdminIcons::render('calendar') ?>
                         <span><?= htmlspecialchars($salesPeriods[$activePeriod] ?? $salesPeriods['all']) ?></span>
-                        <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                        <?= \App\Core\AdminIcons::render('chevron-down') ?>
                     </summary>
                     <div class="admin-period-menu">
                         <strong>Analyse des ventes</strong>
@@ -137,7 +137,7 @@ $notifications = \App\Models\AdminNotifications::forRole($adminRole);
                 </details>
             <?php endif; ?>
             <button type="button" class="admin-alert-menu" data-admin-dialog="admin-alerts" aria-haspopup="dialog" aria-label="Notifications (<?= $notifications['count'] ?> à traiter)">
-                    <i class="fa-solid fa-bell" aria-hidden="true"></i>
+                    <?= \App\Core\AdminIcons::render('bell') ?>
                     <?php if ($notifications['count'] > 0): ?>
                         <span class="admin-alert-badge" aria-hidden="true"><?= $notifications['count'] > 99 ? '99+' : $notifications['count'] ?></span>
                     <?php endif; ?>
@@ -146,7 +146,7 @@ $notifications = \App\Models\AdminNotifications::forRole($adminRole);
                 <div class="alert-heading">
                     <h2 id="admin-alert-title">Notifications</h2>
                     <span><?= $notifications['count'] ?> à traiter</span>
-                    <button type="button" data-admin-dismiss aria-label="Fermer les notifications"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                    <button type="button" data-admin-dismiss aria-label="Fermer les notifications"><?= \App\Core\AdminIcons::render('x') ?></button>
                 </div>
                     <?php if ($notifications['items'] === []): ?>
                         <p>Aucune notification à traiter.</p>
@@ -157,18 +157,18 @@ $notifications = \App\Models\AdminNotifications::forRole($adminRole);
                                 $itemId = (int) $item['id'];
                                 $productPath = '/admin/produits/' . (int) $item['product_id'];
                                 [$icon, $label, $href] = match ($item['kind']) {
-                                    'review' => ['fa-star', 'Avis à modérer', $productPath . '#avis-' . $itemId],
-                                    'question' => ['fa-circle-question', 'Question sans réponse', $productPath . '#question-' . $itemId],
-                                    'order' => ['fa-bag-shopping', 'Commande #' . $itemId, '/admin/commandes/' . $itemId],
+                                    'review' => ['star', 'Avis à modérer', $productPath . '#avis-' . $itemId],
+                                    'question' => ['info', 'Question sans réponse', $productPath . '#question-' . $itemId],
+                                    'order' => ['basket', 'Commande #' . $itemId, '/admin/commandes/' . $itemId],
                                 };
                                 ?>
                                 <li><a href="<?= htmlspecialchars($href) ?>">
-                                    <i class="fa-solid <?= $icon ?>" aria-hidden="true"></i>
+                                    <?= \App\Core\AdminIcons::render($icon) ?>
                                     <span><strong><?= htmlspecialchars($label) ?></strong>
                                         <?php if ($item['kind'] === 'order'): ?><span class="alert-status">À expédier</span><?php endif; ?>
                                         <?php if ($item['name']): ?><small><?= htmlspecialchars($item['name']) ?></small><?php endif; ?>
                                     </span>
-                                    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                                    <?= \App\Core\AdminIcons::render('chevron-right') ?>
                                 </a></li>
                             <?php endforeach; ?>
                         </ul>
@@ -181,7 +181,7 @@ $notifications = \App\Models\AdminNotifications::forRole($adminRole);
                 <summary data-control-tooltip aria-label="Menu de profil de <?= htmlspecialchars($adminName) ?>">
                     <span class="admin-profile-avatar" aria-hidden="true"><?php if (!empty($_SESSION['admin_has_avatar'])): ?><img src="/admin/profil/photo" alt=""><?php else: ?><?= $adminInitials ?><?php endif; ?></span>
                     <span class="admin-profile-caption"><strong><?= htmlspecialchars($adminName) ?></strong><?= htmlspecialchars($adminRoleLabel) ?></span>
-                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                    <?= \App\Core\AdminIcons::render('chevron-down') ?>
                 </summary>
                 <div class="admin-profile-dropdown">
                     <div class="admin-profile-identity">
@@ -192,8 +192,8 @@ $notifications = \App\Models\AdminNotifications::forRole($adminRole);
                             <span><?= $adminRoleLabel ?></span>
                         </div>
                     </div>
-                    <a class="admin-profile-action" href="/admin/profil"><i class="fa-solid fa-circle-user" aria-hidden="true"></i> Mon profil</a>
-                    <a class="admin-profile-action" href="/admin/aide" target="_blank" rel="noopener"><i class="fa-solid fa-circle-question" aria-hidden="true"></i> Aide</a>
+                    <a class="admin-profile-action" href="/admin/profil"><?= \App\Core\AdminIcons::render('people') ?> Mon profil</a>
+                    <a class="admin-profile-action" href="/admin/aide" target="_blank" rel="noopener"><?= \App\Core\AdminIcons::render('info') ?> Aide</a>
                     <form method="post" action="/admin/deconnexion">
                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token()) ?>">
                         <button type="submit" class="admin-profile-action admin-profile-logout"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Se déconnecter</button>

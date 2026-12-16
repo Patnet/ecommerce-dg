@@ -4,9 +4,9 @@ $money = static fn ($cents): string => '£' . number_format((int) $cents / 100, 
 ob_start();
 ?>
 <section class="admin-heading">
-    <i class="fa-solid fa-box" aria-hidden="true"></i>
+    <?= \App\Core\AdminIcons::render('cube') ?>
     <div><h1>Produits</h1><p>Consultez le catalogue, les prix et les stocks de la boutique.</p></div>
-    <a class="admin-button admin-primary admin-heading-action" href="/admin/produits/nouveau"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter un produit</a>
+    <a class="admin-button admin-primary admin-heading-action" href="/admin/produits/nouveau"><?= \App\Core\AdminIcons::render('plus') ?> Ajouter un produit</a>
 </section>
 <section class="admin-panel admin-management admin-catalogue">
     <div class="admin-card-header"><h2>Catalogue</h2><span><?= $total ?> produit<?= $total === 1 ? '' : 's' ?></span></div>
@@ -34,7 +34,7 @@ ob_start();
                                 <a class="admin-catalogue-product" href="/admin/produits/<?= (int) $item['id'] ?>">
                                     <?php if ($item['image'] !== null): ?>
                                         <img src="<?= $e($item['image']) ?>" alt="" width="42" height="42" loading="lazy">
-                                    <?php else: ?><span class="admin-photo-placeholder" aria-hidden="true"><i class="fa-regular fa-image"></i></span><?php endif; ?>
+                                    <?php else: ?><span class="admin-photo-placeholder" aria-hidden="true"><?= \App\Core\AdminIcons::render('image') ?></span><?php endif; ?>
                                     <span class="admin-product-label"><span class="admin-product-name"><?= $e($item['name']) ?></span><small><?= \App\Models\Product::reference((int) $item['id']) ?></small></span>
                                 </a>
                             </th>

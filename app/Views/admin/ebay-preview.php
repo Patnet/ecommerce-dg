@@ -7,9 +7,9 @@ ob_start();
 ?>
 <div class="admin-ebay-layout">
     <section class="admin-heading">
-        <i class="fa-solid fa-box-open" aria-hidden="true"></i>
+        <?= \App\Core\AdminIcons::render('cube') ?>
         <div><h1>Importer une annonce eBay</h1><p>Vérifiez les données de l’annonce et les doublons avant de créer une fiche D&amp;G.</p></div>
-        <a class="admin-button admin-ghost admin-heading-action" href="/admin/catalogue/ebay/csv"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> Importer un fichier CSV</a>
+        <a class="admin-button admin-ghost admin-heading-action" href="/admin/catalogue/ebay/csv"><?= \App\Core\AdminIcons::render('document') ?> Importer un fichier CSV</a>
     </section>
     <?php if ($error !== null): ?><p role="alert" class="admin-notice admin-error"><?= $escape($error) ?></p><?php endif; ?>
 
@@ -25,7 +25,7 @@ ob_start();
                             placeholder="https://www.ebay.co.uk/itm/…" value="<?= $escape($url) ?>">
                     </span>
                 </label>
-                <button type="submit" class="admin-button admin-primary"><i class="fa-solid fa-eye" aria-hidden="true"></i><span>Prévisualiser</span></button>
+                <button type="submit" class="admin-button admin-primary"><?= \App\Core\AdminIcons::render('eye') ?><span>Prévisualiser</span></button>
             </form>
         </section>
         <section class="admin-panel admin-catalogue">

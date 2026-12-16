@@ -7,7 +7,7 @@ $e = static fn ($value): string => htmlspecialchars((string) $value);
 ob_start();
 ?>
 <section class="admin-heading">
-    <i class="fa-solid fa-bars" aria-hidden="true"></i>
+    <?= \App\Core\AdminIcons::render('list') ?>
     <div><h1>Navigation</h1><p>Modifiez les liens du menu et du footer dans chaque langue.</p></div>
     <a class="admin-button admin-heading-action" href="/<?= $locale ?>">Voir la boutique <?= strtoupper($locale) ?></a>
 </section>

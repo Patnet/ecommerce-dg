@@ -10,7 +10,7 @@ $formatActivity = static fn ($value): ?DateTimeImmutable => $value === null ? nu
 ob_start();
 ?>
 <section class="admin-heading">
-    <i class="fa-solid fa-users" aria-hidden="true"></i>
+    <?= \App\Core\AdminIcons::render('people') ?>
     <div><h1>Utilisateurs</h1><p>Gérez les accès de l’équipe et suivez son activité dans l’administration.</p></div>
 </section>
 <?php if ($saved): ?><p role="status" class="admin-notice">Accès mis à jour.</p><?php endif; ?>
@@ -18,20 +18,20 @@ ob_start();
 <section class="admin-panel admin-management">
     <div class="admin-users-header">
         <div><h2>Équipe D&amp;G</h2><p>Les dates sont affichées à l’heure de Londres.</p></div>
-        <button type="button" class="admin-button admin-primary" data-admin-dialog="admin-create-user"><i class="fa-solid fa-user-plus" aria-hidden="true"></i> Créer un utilisateur</button>
+        <button type="button" class="admin-button admin-primary" data-admin-dialog="admin-create-user"><?= \App\Core\AdminIcons::render('people') ?> Créer un utilisateur</button>
     </div>
     <dialog class="admin-dialog admin-create-user" id="admin-create-user" aria-labelledby="admin-create-user-title"<?= $createOpen ? ' data-reopen' : '' ?>>
         <div class="admin-user-dialog-header">
-            <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+            <?= \App\Core\AdminIcons::render('people') ?>
             <div><h2 id="admin-create-user-title">Créer un utilisateur</h2><p>Choisissez les sections auxquelles ce compte pourra accéder.</p></div>
-            <button type="button" class="admin-button admin-ghost" data-admin-dismiss data-control-tooltip aria-label="Fermer"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            <button type="button" class="admin-button admin-ghost" data-admin-dismiss data-control-tooltip aria-label="Fermer"><?= \App\Core\AdminIcons::render('x') ?></button>
         </div>
         <form class="admin-fields" method="post">
             <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
             <input type="hidden" name="action" value="create">
             <?php if ($createOpen): ?><p role="alert" class="admin-notice admin-error"><?= $e($error) ?></p><?php endif; ?>
             <label class="admin-field">Nom
-                <span class="admin-login-input"><i class="fa-solid fa-user" aria-hidden="true"></i><input name="name" value="<?= $e($userForm['name']) ?>" placeholder="Prénom et nom" autocomplete="name" maxlength="100" required autofocus></span>
+                <span class="admin-login-input"><?= \App\Core\AdminIcons::render('people') ?><input name="name" value="<?= $e($userForm['name']) ?>" placeholder="Prénom et nom" autocomplete="name" maxlength="100" required autofocus></span>
             </label>
             <label class="admin-field">Adresse e-mail
                 <span class="admin-login-input"><i class="fa-solid fa-envelope" aria-hidden="true"></i><input name="email" type="email" value="<?= $e($userForm['email']) ?>" placeholder="nom@exemple.fr" maxlength="190" autocomplete="email" required></span>
@@ -40,7 +40,7 @@ ob_start();
                 <span class="admin-login-input">
                     <i class="fa-solid fa-lock" aria-hidden="true"></i>
                     <input id="admin-user-password" name="password" type="password" placeholder="12 caractères minimum" minlength="12" maxlength="72" autocomplete="new-password" required>
-                    <button class="customer-auth-password-toggle" type="button" hidden aria-controls="admin-user-password" data-control-tooltip aria-label="Afficher le mot de passe" data-hide-label="Masquer le mot de passe"><i class="fa-solid fa-eye" aria-hidden="true"></i></button>
+                    <button class="customer-auth-password-toggle" type="button" hidden aria-controls="admin-user-password" data-control-tooltip aria-label="Afficher le mot de passe" data-hide-label="Masquer le mot de passe"><?= \App\Core\AdminIcons::render('eye') ?></button>
                 </span>
             </label>
             <label class="admin-field">Rôle
@@ -59,7 +59,7 @@ ob_start();
             <p class="admin-hint">Si la double authentification est activée, ce compte pourra associer son application à la première connexion.</p>
             <div class="admin-user-dialog-actions">
                 <button type="button" class="admin-button admin-ghost" data-admin-dismiss>Annuler</button>
-                <button type="submit" class="admin-button admin-primary"><i class="fa-solid fa-user-plus" aria-hidden="true"></i><span>Créer l’accès</span></button>
+                <button type="submit" class="admin-button admin-primary"><?= \App\Core\AdminIcons::render('people') ?><span>Créer l’accès</span></button>
             </div>
         </form>
     </dialog>

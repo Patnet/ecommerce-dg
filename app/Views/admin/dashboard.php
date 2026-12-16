@@ -8,9 +8,9 @@ $metrics = [
     ['fa-basket-shopping', 'Panier moyen', $money($sales['average_cents'])],
 ];
 $catalogueMetrics = [
-    ['fa-box', 'Produits', $stats['products']],
-    ['fa-layer-group', 'Catégories', $stats['categories']],
-    ['fa-users', 'Comptes clients', $stats['customers']],
+    ['cube', 'Produits', $stats['products']],
+    ['list', 'Catégories', $stats['categories']],
+    ['people', 'Comptes clients', $stats['customers']],
 ];
 $discounts = (int) $stats['discounts'];
 ob_start();
@@ -22,8 +22,8 @@ ob_start();
             <h1>Tableau de bord</h1>
         </div>
         <div class="dashboard-intro-actions">
-            <a class="admin-button admin-ghost" href="/en/boutique">Voir la boutique <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
-            <a class="admin-button admin-primary" href="/admin/produits/nouveau"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter un produit</a>
+            <a class="admin-button admin-ghost" href="/en/boutique">Voir la boutique <?= \App\Core\AdminIcons::render('arrow-right') ?></a>
+            <a class="admin-button admin-primary" href="/admin/produits/nouveau"><?= \App\Core\AdminIcons::render('plus') ?> Ajouter un produit</a>
         </div>
     </header>
 
@@ -37,7 +37,7 @@ ob_start();
     ?>
     <section class="admin-panel dashboard-store-status" aria-labelledby="dashboard-store-status-title">
         <div class="dashboard-store-status-content">
-            <h2 id="dashboard-store-status-title"><i class="fa-solid fa-store" aria-hidden="true"></i> État de la boutique</h2>
+            <h2 id="dashboard-store-status-title"><?= \App\Core\AdminIcons::render('storefront') ?> État de la boutique</h2>
             <span class="admin-status dashboard-store-badge" data-store-state="<?= $e($maintenance['state']) ?>"><?= $e($maintenanceLabel) ?></span>
             <?php if ($maintenance['start'] !== null): ?>
                 <dl>
@@ -55,7 +55,7 @@ ob_start();
             <?php endif; ?>
         </div>
         <?php if (\App\Core\AdminRoles::isOwner($_SESSION['admin_role'] ?? '')): ?>
-            <a class="admin-button admin-ghost" href="/admin/reglages#reglages-maintenance"><i class="fa-solid fa-gear" aria-hidden="true"></i> Réglages de maintenance</a>
+            <a class="admin-button admin-ghost" href="/admin/reglages#reglages-maintenance"><?= \App\Core\AdminIcons::render('gear') ?> Réglages de maintenance</a>
         <?php endif; ?>
     </section>
 
@@ -63,7 +63,7 @@ ob_start();
         <div class="dashboard-panel-header"><h2 id="dashboard-queue-title">Commandes à traiter</h2></div>
         <div class="dashboard-queue-links">
             <?php foreach ($actions as $key => [$label, $count]): ?>
-                <a href="/admin/commandes?suivi=<?= $e($key) ?>"><span><?= $e($label) ?></span><strong><?= $count ?></strong><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                <a href="/admin/commandes?suivi=<?= $e($key) ?>"><span><?= $e($label) ?></span><strong><?= $count ?></strong><?= \App\Core\AdminIcons::render('arrow-right') ?></a>
             <?php endforeach; ?>
         </div>
     </section>
@@ -122,7 +122,7 @@ ob_start();
         <section class="admin-panel" id="commandes" aria-labelledby="dashboard-orders-title">
             <div class="dashboard-panel-header">
                 <h2 id="dashboard-orders-title">Dernières commandes</h2>
-                <a class="dashboard-text-link" href="/admin/commandes">Tout voir <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                <a class="dashboard-text-link" href="/admin/commandes">Tout voir <?= \App\Core\AdminIcons::render('arrow-right') ?></a>
             </div>
             <?php if ($orders === []): ?>
                 <p class="admin-hint">Aucune commande enregistrée.</p>
@@ -148,19 +148,19 @@ ob_start();
         <section class="admin-panel dashboard-management" aria-labelledby="dashboard-catalogue-title">
             <div class="dashboard-panel-header">
                 <h2 id="dashboard-catalogue-title">Catalogue et promotions</h2>
-                <a class="dashboard-text-link" href="/admin/produits">Voir les produits <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                <a class="dashboard-text-link" href="/admin/produits">Voir les produits <?= \App\Core\AdminIcons::render('arrow-right') ?></a>
             </div>
             <dl class="dashboard-catalogue">
                 <?php foreach ($catalogueMetrics as [$icon, $label, $total]): ?>
                     <div>
                         <dt><?= $e($label) ?></dt>
                         <dd><?= (int) $total ?></dd>
-                        <i class="fa-solid <?= $icon ?>" aria-hidden="true"></i>
+                        <?= \App\Core\AdminIcons::render($icon) ?>
                     </div>
                 <?php endforeach; ?>
             </dl>
             <div class="dashboard-campaign" id="promotions">
-                <i class="fa-solid fa-tags" aria-hidden="true"></i>
+                <?= \App\Core\AdminIcons::render('tag') ?>
                 <div>
                     <h3><?= $campaign === null ? 'Aucune campagne active' : $e($campaign['title_fr']) ?></h3>
                     <p><?= $discounts ?> <?= $discounts === 1 ? 'produit' : 'produits' ?> en promotion</p>
@@ -168,7 +168,7 @@ ob_start();
                 <?php if ($campaign !== null): ?><span class="admin-status admin-status-paid">Active</span><?php endif; ?>
             </div>
             <div class="dashboard-management-actions">
-                <a class="admin-button admin-ghost" href="/admin/arrivages"><i class="fa-solid fa-truck" aria-hidden="true"></i> Enregistrer un arrivage</a>
+                <a class="admin-button admin-ghost" href="/admin/arrivages"><?= \App\Core\AdminIcons::render('truck') ?> Enregistrer un arrivage</a>
                 <a class="admin-button admin-primary" href="/admin/soldes">Gérer les soldes</a>
             </div>
         </section>

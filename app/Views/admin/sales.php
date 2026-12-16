@@ -10,7 +10,7 @@ $currentFilter = $paginationFilters['filtre'] ?? '';
 <section class="admin-panel admin-management admin-catalogue sales-price-panel">
     <div class="admin-card-header sales-price-header">
         <div><h2>Remises par produit</h2><p><?= (int) $discountCount ?> en remise</p></div>
-        <a class="admin-button admin-ghost" href="#campagnes"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Campagnes d’accueil</a>
+        <a class="admin-button admin-ghost" href="#campagnes"><?= \App\Core\AdminIcons::render('calendar') ?> Campagnes d’accueil</a>
     </div>
     <div class="admin-sale-tabs" aria-label="Filtrer les prix soldés">
         <a href="/admin/soldes"<?= $currentFilter === '' ? ' aria-current="true"' : '' ?>>Tous les produits</a>
@@ -37,7 +37,7 @@ $currentFilter = $paginationFilters['filtre'] ?? '';
                             <td class="sales-price-original<?= $sale !== null ? ' is-discounted' : '' ?>">£<?= $money($normal) ?></td>
                             <td class="sales-price-current"><?= $sale === null ? '—' : '£' . $money($sale) ?></td>
                             <td><?= $sale === null ? '—' : '<span class="admin-status admin-status-paid">−' . number_format(($normal - $sale) * 100 / $normal, 1, ',', '') . ' %</span>' ?></td>
-                            <td><button type="button" class="admin-button admin-ghost admin-button-small" data-admin-dialog="admin-sale-<?= $id ?>"><i class="fa-solid <?= $sale === null ? 'fa-plus' : 'fa-pen' ?>" aria-hidden="true"></i> <?= $sale === null ? 'Ajouter une remise' : 'Modifier la remise' ?></button></td>
+                            <td><button type="button" class="admin-button admin-ghost admin-button-small" data-admin-dialog="admin-sale-<?= $id ?>"><?= \App\Core\AdminIcons::render($sale === null ? 'plus' : 'pencil') ?> <?= $sale === null ? 'Ajouter une remise' : 'Modifier la remise' ?></button></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
@@ -74,14 +74,14 @@ $currentFilter = $paginationFilters['filtre'] ?? '';
 <section class="admin-panel admin-management admin-catalogue sales-campaigns" id="campagnes">
     <div class="admin-card-header"><h2>Campagnes d’accueil</h2>
         <?php if (isset($campaign['id'])): ?>
-            <a class="admin-button admin-primary" href="<?= $e($adminPath . '?' . http_build_query(['campagne' => 'nouvelle', 'page' => $page] + $paginationFilters)) ?>"><i class="fa-solid fa-plus" aria-hidden="true"></i> Nouvelle campagne</a>
+            <a class="admin-button admin-primary" href="<?= $e($adminPath . '?' . http_build_query(['campagne' => 'nouvelle', 'page' => $page] + $paginationFilters)) ?>"><?= \App\Core\AdminIcons::render('plus') ?> Nouvelle campagne</a>
         <?php else: ?>
-            <button type="button" class="admin-button admin-primary" data-admin-dialog="admin-campaign-form"><i class="fa-solid fa-plus" aria-hidden="true"></i> Nouvelle campagne</button>
+            <button type="button" class="admin-button admin-primary" data-admin-dialog="admin-campaign-form"><?= \App\Core\AdminIcons::render('plus') ?> Nouvelle campagne</button>
         <?php endif; ?>
     </div>
     <?php if ($campaigns === []): ?>
         <div class="sales-campaign-empty">
-            <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
+            <?= \App\Core\AdminIcons::render('calendar') ?>
             <div><strong>Aucune campagne programmée</strong><p>Planifiez une campagne pour afficher une offre et son compte à rebours sur l’accueil.</p></div>
         </div>
     <?php else: ?>

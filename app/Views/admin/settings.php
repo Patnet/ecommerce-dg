@@ -32,7 +32,7 @@ $integrations = array_replace(array_flip(['telegram', 'stripe', 'ultramsg', 'b2'
 ?>
 <div class="admin-settings-layout">
     <nav class="settings-shortcuts" aria-label="Sections des réglages">
-        <a href="#reglages-boutique"><i class="fa-solid fa-store" aria-hidden="true"></i> Boutique</a>
+        <a href="#reglages-boutique"><?= \App\Core\AdminIcons::render('storefront') ?> Boutique</a>
         <a href="#reglages-integrations"><i class="fa-solid fa-plug" aria-hidden="true"></i> Intégrations</a>
     </nav>
     <section class="settings-tab-panel" id="reglages-boutique" aria-label="Boutique">
@@ -87,7 +87,7 @@ $integrations = array_replace(array_flip(['telegram', 'stripe', 'ultramsg', 'b2'
                     <p class="settings-card-note"><?= $e($groupNotes['Sécurité de l’administration']) ?></p>
                 </div>
                 <div class="settings-security-actions">
-                    <a class="admin-button admin-ghost" href="#reglages-connexions"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Voir les connexions</a>
+                    <a class="admin-button admin-ghost" href="#reglages-connexions"><?= \App\Core\AdminIcons::render('history') ?> Voir les connexions</a>
                 </div>
             </section>
         </div>
@@ -95,7 +95,7 @@ $integrations = array_replace(array_flip(['telegram', 'stripe', 'ultramsg', 'b2'
             <div class="admin-card-header settings-maintenance-heading">
                 <h2><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i> Maintenance de la boutique</h2>
                 <button class="admin-button admin-ghost" type="submit" formtarget="_blank" formnovalidate
-                    formaction="/admin/reglages/maintenance/apercu"><i class="fa-solid fa-eye" aria-hidden="true"></i> Aperçu</button>
+                    formaction="/admin/reglages/maintenance/apercu"><?= \App\Core\AdminIcons::render('eye') ?> Aperçu</button>
             </div>
             <div class="settings-security-body">
                 <label class="admin-field">Mode maintenance
@@ -124,7 +124,7 @@ $integrations = array_replace(array_flip(['telegram', 'stripe', 'ultramsg', 'b2'
             </div>
         </section>
         <div class="admin-settings-actions">
-            <button type="submit" class="admin-button admin-primary"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i><span>Enregistrer les réglages</span></button>
+            <button type="submit" class="admin-button admin-primary"><?= \App\Core\AdminIcons::render('floppy') ?><span>Enregistrer les réglages</span></button>
         </div>
     </form>
     <?php require __DIR__ . '/partials/admin-login-history.php'; ?>
@@ -178,7 +178,7 @@ $integrations = array_replace(array_flip(['telegram', 'stripe', 'ultramsg', 'b2'
                     <?php endif; ?>
                     <div class="admin-settings-actions<?= $group === 'b2' ? ' settings-b2-actions' : '' ?>">
                         <button class="admin-button admin-primary" type="submit" <?= $canEditIntegrations ? '' : 'disabled' ?>>
-                            <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                            <?= \App\Core\AdminIcons::render('floppy') ?>
                             <span><?= $group === 'b2' ? 'Enregistrer' : 'Enregistrer ' . $e($heading) ?></span>
                         </button>
                         <?php if ($group === 'b2'): ?>
@@ -192,7 +192,7 @@ $integrations = array_replace(array_flip(['telegram', 'stripe', 'ultramsg', 'b2'
                     <?php if ($b2TestError !== null): ?>
                         <p role="alert" class="admin-notice admin-error settings-b2-feedback"><?= $e($b2TestError) ?></p>
                     <?php elseif (($_GET['b2'] ?? null) === 'ok'): ?>
-                        <p role="status" class="admin-notice settings-b2-feedback"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Accès en écriture au bucket Backblaze vérifié.</p>
+                        <p role="status" class="admin-notice settings-b2-feedback"><?= \App\Core\AdminIcons::render('check-circle') ?> Accès en écriture au bucket Backblaze vérifié.</p>
                     <?php endif; ?>
                     <form id="settings-b2-test" method="post" action="/admin/reglages#integration-b2">
                         <input type="hidden" name="csrf_token" value="<?= $csrf ?>">

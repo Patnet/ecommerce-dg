@@ -5,7 +5,7 @@ ob_start();
 ?>
 <div class="admin-crumbs"><a href="/admin/produits">Produits</a><span aria-hidden="true">›</span><span><?= $e($pageTitle) ?></span></div>
 <section class="admin-heading">
-    <i class="fa-solid fa-box" aria-hidden="true"></i>
+    <?= \App\Core\AdminIcons::render('cube') ?>
     <div><h1><?= $e($pageTitle) ?></h1><?php if (!$isNew): ?><p><?= $e($product['name']) ?> · <?= \App\Models\Product::reference((int) $product['id']) ?></p><?php endif; ?></div>
     <?php if (!$isNew): ?>
         <a class="admin-button admin-ghost admin-heading-action" href="/en/produit/<?= rawurlencode($product['slug']) ?>">Voir en boutique</a>
@@ -66,7 +66,7 @@ ob_start();
                     </div>
                 <?php endif; ?>
                 <label class="admin-upload">
-                    <i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i>
+                    <?= \App\Core\AdminIcons::render('upload') ?>
                     <span><strong>Ajouter une photo</strong><small>JPEG, PNG ou WebP · 5 Mo maximum</small></span>
                     <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" data-admin-photo>
                 </label>
@@ -164,7 +164,7 @@ ob_start();
     <section class="admin-panel admin-catalogue admin-product-reviews" aria-labelledby="admin-product-reviews-title">
         <div class="admin-card-header">
             <h2 id="admin-product-reviews-title">Vues et avis</h2>
-            <span><i class="fa-solid fa-eye" aria-hidden="true"></i> <?= number_format($views, 0, ',', ' ') ?> vue<?= $views > 1 ? 's' : '' ?></span>
+            <span><?= \App\Core\AdminIcons::render('eye') ?> <?= number_format($views, 0, ',', ' ') ?> vue<?= $views > 1 ? 's' : '' ?></span>
         </div>
         <div class="admin-fields">
             <?php if ($reviews === []): ?>

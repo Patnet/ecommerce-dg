@@ -4,15 +4,15 @@ $statusLabels = ['paid' => 'Payée', 'pending' => 'En attente', 'failed' => 'Éc
 ob_start();
 ?>
 <header class="admin-order-header">
-    <a class="admin-order-back" href="/admin/commandes"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Toutes les commandes</a>
+    <a class="admin-order-back" href="/admin/commandes"><?= \App\Core\AdminIcons::render('arrow-left') ?> Toutes les commandes</a>
     <div class="admin-order-summary">
         <div class="admin-order-title">
-            <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+            <?= \App\Core\AdminIcons::render('basket') ?>
             <h1><?= htmlspecialchars($pageTitle) ?></h1>
             <span class="admin-status<?= $order['status'] === 'paid' ? ' admin-status-paid' : '' ?>"><?= htmlspecialchars($statusLabels[$order['status']] ?? $order['status']) ?></span>
         </div>
         <div class="admin-order-date">
-            <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
+            <?= \App\Core\AdminIcons::render('calendar') ?>
             <?php $createdAt = new DateTimeImmutable($order['created_at']); ?>
             <time datetime="<?= $createdAt->format('Y-m-d') ?>"><?= $createdAt->format('d/m/Y') ?></time>
         </div>
@@ -76,7 +76,7 @@ ob_start();
             <?php endif; ?>
         <?php elseif (!empty($order['delivered_at'])): ?>
             <div class="admin-delivery-confirmed">
-                <span class="admin-delivery-confirmed-icon" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></span>
+                <span class="admin-delivery-confirmed-icon" aria-hidden="true"><?= \App\Core\AdminIcons::render('check-circle') ?></span>
                 <div>
                     <p class="admin-delivery-confirmed-title">Livraison confirmée</p>
                     <p class="admin-delivery-confirmed-meta"><?= htmlspecialchars($order['shipping_carrier'] . ' · ' . $order['tracking_number']) ?></p>
@@ -93,7 +93,7 @@ ob_start();
         <?php $canRefundTestOrder = $order['status'] === 'paid' && str_starts_with((string) $order['stripe_session_id'], 'cs_test_') && \App\Services\StripeService::testCheckoutAvailable(); ?>
         <section class="admin-panel admin-refund-panel" aria-labelledby="admin-refund-title">
             <div class="admin-refund-heading">
-                <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                <?= \App\Core\AdminIcons::render('history') ?>
                 <h2 id="admin-refund-title">Remboursement Stripe</h2>
             </div>
             <?php if (!empty($order['stripe_refund_status'])): ?>

@@ -13,9 +13,9 @@ ob_start();
 ?>
 <div class="admin-ebay-layout">
     <section class="admin-heading">
-        <i class="fa-solid fa-file-csv" aria-hidden="true"></i>
+        <?= \App\Core\AdminIcons::render('document') ?>
         <div><h1>Importer un fichier eBay</h1><p>Vérifiez les lignes de l’export avant de créer des fiches dans le catalogue D&amp;G.</p></div>
-        <a class="admin-button admin-ghost admin-heading-action" href="/admin/catalogue/ebay"><i class="fa-solid fa-link" aria-hidden="true"></i> Importer par URL</a>
+        <a class="admin-button admin-ghost admin-heading-action" href="/admin/catalogue/ebay"><?= \App\Core\AdminIcons::render('arrow-right') ?> Importer par URL</a>
     </section>
     <?php if ($error !== null): ?><p role="alert" class="admin-notice admin-error"><?= $e($error) ?></p><?php endif; ?>
     <div class="admin-ebay-grid">
@@ -27,7 +27,7 @@ ob_start();
                     <input type="file" name="export" class="admin-stock-file" accept=".csv,text/csv" required aria-describedby="ebay-csv-format">
                 </label>
                 <p class="admin-hint" id="ebay-csv-format">Fichier CSV de 2 Mo maximum.</p>
-                <button type="submit" class="admin-button admin-primary"><i class="fa-solid fa-eye" aria-hidden="true"></i><span>Analyser le fichier</span></button>
+                <button type="submit" class="admin-button admin-primary"><?= \App\Core\AdminIcons::render('eye') ?><span>Analyser le fichier</span></button>
             </form>
         </section>
         <section class="admin-panel admin-catalogue">

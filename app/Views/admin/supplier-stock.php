@@ -5,9 +5,9 @@ ob_start();
 ?>
 <div class="supplier-stock">
     <section class="admin-heading">
-        <i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i>
+        <?= \App\Core\AdminIcons::render('warehouse') ?>
         <div><h1>Stock fournisseur</h1><p>Vérifiez un relevé de stock avant de mettre à jour les quantités disponibles en boutique.</p></div>
-        <a class="admin-button admin-ghost admin-heading-action" href="/admin/arrivages">Enregistrer un arrivage <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        <a class="admin-button admin-ghost admin-heading-action" href="/admin/arrivages">Enregistrer un arrivage <?= \App\Core\AdminIcons::render('arrow-right') ?></a>
     </section>
     <?php if ($error !== null): ?><p role="alert" class="admin-notice admin-error"><?= $e($error) ?></p><?php endif; ?>
     <?php if ($notice !== null): ?><p role="status" class="admin-notice"><?= $e($notice) ?></p><?php endif; ?>
@@ -21,7 +21,7 @@ ob_start();
                     <input name="stock_csv" type="file" accept=".csv,text/csv" class="admin-stock-file" required aria-describedby="supplier-upload-limit">
                 </label>
                 <p class="admin-hint" id="supplier-upload-limit">256 Ko et 200 variantes maximum par fichier.</p>
-                <button type="submit" class="admin-button admin-primary"><i class="fa-solid fa-eye" aria-hidden="true"></i> Prévisualiser le relevé</button>
+                <button type="submit" class="admin-button admin-primary"><?= \App\Core\AdminIcons::render('eye') ?> Prévisualiser le relevé</button>
             </form>
         </section>
         <section class="admin-panel admin-catalogue">

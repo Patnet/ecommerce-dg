@@ -8,18 +8,18 @@ $csrf = $e(Csrf::token());
 ob_start();
 ?>
 <?php [$sectionIcon, $summary] = match ($section) {
-    'arrivages' => ['fa-truck', 'Enregistrez une livraison ou corrigez le stock après un inventaire.'],
-    'soldes' => ['fa-tags', 'Ajustez les prix soldés et planifiez les campagnes de l’accueil.'],
-    default => ['fa-gear', 'Gérez les coordonnées publiques, les retours et les intégrations de la boutique.'],
+    'arrivages' => ['truck', 'Enregistrez une livraison ou corrigez le stock après un inventaire.'],
+    'soldes' => ['tag', 'Ajustez les prix soldés et planifiez les campagnes de l’accueil.'],
+    default => ['gear', 'Gérez les coordonnées publiques, les retours et les intégrations de la boutique.'],
 }; ?>
-<section class="admin-heading"><i class="fa-solid <?= $sectionIcon ?>" aria-hidden="true"></i><div><h1><?= $e($pageTitle) ?></h1><p><?= $e($summary) ?></p></div></section>
+<section class="admin-heading"><?= \App\Core\AdminIcons::render($sectionIcon) ?><div><h1><?= $e($pageTitle) ?></h1><p><?= $e($summary) ?></p></div></section>
 <?php if ($saved): ?><p role="status" class="admin-notice">Modifications enregistrées.</p><?php endif; ?>
 <?php if ($error !== null && $b2TestError === null): ?><p role="alert" class="admin-notice admin-error"><?= $e($error) ?></p><?php endif; ?>
 
 <?php if ($section === 'arrivages'): ?>
     <div class="admin-stock-grid" data-admin-stock-layout>
         <section class="admin-panel admin-stock-panel">
-            <div class="admin-card-header"><h2>Mouvement de stock</h2><a href="/admin/produits" class="dashboard-text-link">Voir les produits <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
+            <div class="admin-card-header"><h2>Mouvement de stock</h2><a href="/admin/produits" class="dashboard-text-link">Voir les produits <?= \App\Core\AdminIcons::render('arrow-right') ?></a></div>
             <?php if ($variants === []): ?>
                 <p>Aucune variante disponible. <a href="/admin/produits">Ajouter un produit</a></p>
             <?php else: ?>
@@ -36,12 +36,12 @@ ob_start();
                         <details class="admin-stock-picker" data-stock-picker hidden>
                             <summary aria-labelledby="stock-variant-label stock-variant-choice">
                                 <span id="stock-variant-choice" data-stock-choice>Choisir une variante</span>
-                                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                                <?= \App\Core\AdminIcons::render('chevron-down') ?>
                             </summary>
                             <div class="admin-stock-picker-menu">
                                 <label for="stock-variant-search">Rechercher une variante</label>
                                 <span class="admin-stock-search">
-                                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                    <?= \App\Core\AdminIcons::render('search') ?>
                                     <input id="stock-variant-search" type="search" placeholder="Nom, référence ou variante" autocomplete="off">
                                 </span>
                                 <p data-stock-no-results hidden>Aucune variante trouvée.</p>
@@ -70,7 +70,7 @@ ob_start();
                 <div class="admin-card-header"><h2 id="stock-preview-title">Aperçu du stock</h2></div>
                 <div class="admin-stock-preview" aria-live="polite">
                     <div><span>Stock actuel</span><strong data-stock-current>—</strong></div>
-                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    <?= \App\Core\AdminIcons::render('arrow-right') ?>
                     <div><span>Stock après enregistrement</span><strong data-stock-next>—</strong></div>
                 </div>
             </section>

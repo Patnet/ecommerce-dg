@@ -26,12 +26,12 @@ ob_start();
     <?php endif; ?>
     <div class="profile-cards">
         <section>
-            <h2><i class="fa-solid fa-user" aria-hidden="true"></i>Informations personnelles</h2>
+            <h2><?= \App\Core\AdminIcons::render('people') ?>Informations personnelles</h2>
             <dl>
                 <div><dt>Nom complet</dt><dd><?= htmlspecialchars($name) ?></dd></div>
                 <div><dt>Adresse e-mail</dt><dd><?= htmlspecialchars($_SESSION['admin_email']) ?></dd></div>
             </dl>
-            <button type="button" data-admin-dialog="edit-profile">Modifier mes informations <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" data-admin-dialog="edit-profile">Modifier mes informations <?= \App\Core\AdminIcons::render('chevron-right') ?></button>
         </section>
         <section>
             <h2><i class="fa-solid fa-shield-halved" aria-hidden="true"></i>Sécurité</h2>
@@ -39,10 +39,10 @@ ob_start();
                 <div><dt>Mot de passe</dt><dd>••••••••••••</dd></div>
                 <div><dt>Double authentification</dt><dd><span class="admin-status<?= $mfa ? ' admin-status-paid' : '' ?>"><?= $mfa ? 'Activée' : 'Désactivée' ?></span></dd></div>
             </dl>
-            <button type="button" data-admin-dialog="edit-password">Changer mon mot de passe <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" data-admin-dialog="edit-password">Changer mon mot de passe <?= \App\Core\AdminIcons::render('chevron-right') ?></button>
         </section>
         <section class="profile-history">
-            <h2><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>Dernières connexions</h2>
+            <h2><?= \App\Core\AdminIcons::render('history') ?>Dernières connexions</h2>
             <?php if (!$history): ?><p>Aucune connexion enregistrée pour le moment.</p><?php endif; ?>
             <?php foreach ($history as $login):
                 $date = new DateTimeImmutable($login['logged_in_at'], new DateTimeZone('UTC'));
@@ -62,7 +62,7 @@ ob_start();
         <dialog class="admin-dialog profile-modal" id="edit-<?= $action ?>" aria-labelledby="title-<?= $action ?>">
             <div class="admin-card-header">
                 <h2 id="title-<?= $action ?>"><?= $title ?></h2>
-                <button type="button" aria-label="Fermer" data-admin-dismiss><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                <button type="button" aria-label="Fermer" data-admin-dismiss><?= \App\Core\AdminIcons::render('x') ?></button>
             </div>
             <form method="post" class="admin-form" <?= $action === 'photo' ? 'enctype="multipart/form-data"' : '' ?>>
                 <input type="hidden" name="csrf_token" value="<?= $token ?>">

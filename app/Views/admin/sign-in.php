@@ -56,7 +56,7 @@ $csrf = htmlspecialchars(\App\Core\Csrf::token());
                         <input type="hidden" name="setup" value="1">
                         <label class="admin-login-field">Nom
                             <span class="admin-login-input">
-                                <i class="fa-solid fa-user" aria-hidden="true"></i>
+                                <?= \App\Core\AdminIcons::render('people') ?>
                                 <input name="name" autocomplete="name" placeholder="Votre nom" maxlength="100" required>
                             </span>
                         </label>
@@ -74,7 +74,7 @@ $csrf = htmlspecialchars(\App\Core\Csrf::token());
                             <input id="admin-password" type="password" name="password" autocomplete="<?= $setup ? 'new-password' : 'current-password' ?>" placeholder="••••••••" <?= $setup ? 'minlength="12"' : '' ?> required>
                             <button type="button" class="customer-auth-password-toggle" hidden aria-controls="admin-password"
                                     data-control-tooltip aria-label="Afficher le mot de passe" data-hide-label="Masquer le mot de passe">
-                                <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                                <?= \App\Core\AdminIcons::render('eye') ?>
                             </button>
                         </div>
                     </div>

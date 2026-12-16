@@ -7,7 +7,7 @@ $dialogOpen = $editId > 0 || ($error !== null && $categoryForm['name'] !== '');
 ob_start();
 ?>
 <section class="admin-heading">
-    <i class="fa-solid fa-sitemap" aria-hidden="true"></i>
+    <?= \App\Core\AdminIcons::render('list') ?>
     <div><h1>Catégories</h1><p>Gérez les catégories du catalogue et leur hiérarchie.</p></div>
 </section>
 <?php if ($saved): ?><p role="status" class="admin-notice">Catégories mises à jour.</p><?php endif; ?>
@@ -15,13 +15,13 @@ ob_start();
 <section class="admin-panel admin-management">
     <div class="admin-users-header">
         <div><h2>Catégories du catalogue</h2><p>Une catégorie ne peut être supprimée que si aucun produit ne l’utilise.</p></div>
-        <button type="button" class="admin-button admin-primary" data-admin-dialog="admin-category-dialog"><i class="fa-solid fa-sitemap" aria-hidden="true"></i> Créer une catégorie</button>
+        <button type="button" class="admin-button admin-primary" data-admin-dialog="admin-category-dialog"><?= \App\Core\AdminIcons::render('plus') ?> Créer une catégorie</button>
     </div>
     <dialog class="admin-dialog admin-category-dialog" id="admin-category-dialog" aria-labelledby="admin-category-dialog-title"<?= $dialogOpen ? ' data-reopen' : '' ?>>
         <div class="admin-user-dialog-header">
-            <i class="fa-solid fa-sitemap" aria-hidden="true"></i>
+            <?= \App\Core\AdminIcons::render('list') ?>
             <div><h2 id="admin-category-dialog-title"><?= $editId > 0 ? 'Modifier la catégorie' : 'Créer une catégorie' ?></h2><p>Le nom affiché sur une catégorie d’origine du site peut nécessiter une mise à jour des traductions.</p></div>
-            <button type="button" class="admin-button admin-ghost" data-admin-dismiss data-control-tooltip aria-label="Fermer"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            <button type="button" class="admin-button admin-ghost" data-admin-dismiss data-control-tooltip aria-label="Fermer"><?= \App\Core\AdminIcons::render('x') ?></button>
         </div>
         <form class="admin-fields" method="post">
             <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
@@ -45,7 +45,7 @@ ob_start();
             </label>
             <div class="admin-user-dialog-actions">
                 <button type="button" class="admin-button admin-ghost" data-admin-dismiss>Annuler</button>
-                <button type="submit" class="admin-button admin-primary"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i><span><?= $editId > 0 ? 'Enregistrer' : 'Créer la catégorie' ?></span></button>
+                <button type="submit" class="admin-button admin-primary"><?= \App\Core\AdminIcons::render('floppy') ?><span><?= $editId > 0 ? 'Enregistrer' : 'Créer la catégorie' ?></span></button>
             </div>
         </form>
     </dialog>
@@ -59,13 +59,13 @@ ob_start();
                     <td><?= $parentName !== null ? $e($parentName) : '—' ?></td>
                     <td><?= (int) $category['product_count'] ?></td>
                     <td>
-                        <a class="admin-button admin-button-small" href="/admin/categories?edit=<?= (int) $category['id'] ?>"><i class="fa-solid fa-pen" aria-hidden="true"></i> Modifier</a>
+                        <a class="admin-button admin-button-small" href="/admin/categories?edit=<?= (int) $category['id'] ?>"><?= \App\Core\AdminIcons::render('pencil') ?> Modifier</a>
                         <?php if ((int) $category['product_count'] === 0): ?>
                             <form method="post" style="display:inline">
                                 <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
                                 <input type="hidden" name="action" value="delete">
                                 <input type="hidden" name="id" value="<?= (int) $category['id'] ?>">
-                                <button class="admin-button admin-button-small admin-ghost" type="submit" data-confirm-removal="category"><i class="fa-solid fa-trash" aria-hidden="true"></i> Supprimer</button>
+                                <button class="admin-button admin-button-small admin-ghost" type="submit" data-confirm-removal="category"><?= \App\Core\AdminIcons::render('trash') ?> Supprimer</button>
                             </form>
                         <?php endif; ?>
                     </td>

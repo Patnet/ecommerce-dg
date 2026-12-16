@@ -9,9 +9,9 @@
     <p>La restauration dans une copie crée une base MySQL séparée pour contrôler l’archive.</p>
     <form method="post" class="admin-backup-actions">
         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token()) ?>">
-        <button type="submit" class="admin-button admin-ghost" name="action" value="local"><i class="fa-solid fa-database" aria-hidden="true"></i> Sauvegarde locale</button>
+        <button type="submit" class="admin-button admin-ghost" name="action" value="local"><?= \App\Core\AdminIcons::render('floppy') ?> Sauvegarde locale</button>
         <?php if ($remoteConfigured): ?>
-            <button type="submit" class="admin-button admin-primary" name="action" value="remote"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> Sauvegarder sur Backblaze</button>
+            <button type="submit" class="admin-button admin-primary" name="action" value="remote"><?= \App\Core\AdminIcons::render('upload') ?> Sauvegarder sur Backblaze</button>
         <?php endif; ?>
     </form>
     <?php if ($files === []): ?><p>Aucune sauvegarde disponible.</p><?php endif; ?>

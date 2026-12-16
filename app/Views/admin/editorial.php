@@ -14,11 +14,11 @@ ob_start();
 ?>
 <div class="admin-editorial">
     <section class="admin-heading">
-        <i class="fa-solid fa-file-lines" aria-hidden="true"></i>
+        <?= \App\Core\AdminIcons::render('document') ?>
         <div><h1>Contenus du site</h1><p>Modifiez les textes de la boutique en français et en anglais.</p></div>
         <?php if (array_key_exists($group, $previewPaths)): ?>
             <a class="admin-button admin-ghost admin-heading-action" href="/<?= $locale . $previewPaths[$group] ?>">
-                Voir la page <?= strtoupper($locale) ?> <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                Voir la page <?= strtoupper($locale) ?> <?= \App\Core\AdminIcons::render('arrow-right') ?>
             </a>
         <?php endif; ?>
     </section>
@@ -73,7 +73,7 @@ ob_start();
         <section class="admin-panel admin-catalogue">
             <div class="admin-card-header">
                 <div><h2>Modifier le texte</h2><span class="admin-hint"><?= $e(EditorialContent::GROUPS[$group][0]) ?> · <?= $e($language) ?></span></div>
-                <a class="dashboard-text-link" href="<?= $e($listUrl) ?>"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Tous les textes</a>
+                <a class="dashboard-text-link" href="<?= $e($listUrl) ?>"><?= \App\Core\AdminIcons::render('arrow-left') ?> Tous les textes</a>
             </div>
             <form method="post" class="admin-fields editorial-edit-form" action="<?= $e($listUrl . '&texte=' . rawurlencode($entry)) ?>">
                 <input type="hidden" name="csrf_token" value="<?= $csrf ?>">

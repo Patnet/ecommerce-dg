@@ -7,7 +7,7 @@ $e = static fn ($value): string => htmlspecialchars((string) $value);
 ob_start();
 ?>
 <section class="admin-heading">
-    <i class="fa-solid fa-house" aria-hidden="true"></i>
+    <?= \App\Core\AdminIcons::render('house') ?>
     <div><h1>Accueil</h1><p>Configurez le contenu de l’accueil FR et EN.</p></div>
     <div class="admin-sale-actions admin-heading-action">
         <a class="admin-button admin-ghost" href="/admin/contenus?page=accueil">Modifier les textes</a>
