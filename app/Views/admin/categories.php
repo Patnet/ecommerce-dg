@@ -35,7 +35,7 @@ ob_start();
                 <input name="slug" value="<?= $e($categoryForm['slug']) ?>" placeholder="Laisser vide pour la générer depuis le nom" maxlength="190">
             </label>
             <label class="admin-field">Catégorie parente
-                <select name="parent_id">
+                <select name="parent_id" class="admin-ivory-select">
                     <option value="">Aucune (catégorie principale)</option>
                     <?php foreach ($categories as $parentOption): ?>
                         <?php if ((int) $parentOption['id'] === $editId) continue; ?>

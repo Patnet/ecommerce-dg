@@ -526,7 +526,7 @@ select.admin-ivory-select:focus-visible { outline: 2px solid #9c7951; outline-of
 @supports (appearance: base-select) {
     select.admin-ivory-select, select.admin-ivory-select::picker(select) { appearance: base-select; }
     select.admin-ivory-select { padding-right: 12px; background-image: none; }
-    select.admin-ivory-select::picker-icon { color: #725338; }
+    select.admin-ivory-select::picker-icon { color: #725338; margin-inline-start: 10px; }
     select.admin-ivory-select::picker(select) {
         margin-top: 5px;
         padding: 4px;
