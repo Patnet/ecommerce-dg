@@ -47,6 +47,7 @@ function saveAdminChange(PDO $db, string $section, Request $request, array $sett
                     'storefront_maintenance' => in_array($value, ['0', '1', '2'], true),
                     'admin_totp_enabled' => in_array($value, ['0', '1'], true),
                     'return_policy_days' => filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 14, 'max_range' => 365]]),
+                    'shipping_flat_rate_cents' => filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 100000]]),
                 };
                 if (!$valid) {
                     throw new InvalidArgumentException('Valeur invalide pour « ' . $label . ' ».');

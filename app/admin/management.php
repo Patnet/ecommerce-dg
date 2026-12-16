@@ -19,6 +19,7 @@ $settings = [
     'storefront_maintenance_message_en' => ['Message en anglais', '', 'text'],
     'admin_totp_enabled' => ['Double authentification', '1', 'select'],
     'return_policy_days' => ['Délai de retour (jours)', '14', 'number'],
+    'shipping_flat_rate_cents' => ['Tarif livraison standard (en pence, ex. 399 = £3.99)', '399', 'number'],
     'home_banner_image' => ['Visuel d’accueil (chemin dans /assets/images/)', '/assets/images/home-banner-dg.webp', 'text'],
     'contact_editorial_image' => ['Visuel Contact (chemin dans /assets/images/)', '/assets/images/contact-dg-gi.webp', 'text'],
 ];

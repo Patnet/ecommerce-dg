@@ -3,6 +3,7 @@ $valuesByKey = array_combine(array_keys($settings), $values);
 $groups = [
     ['Coordonnées publiques', 'fa-address-card', ['contact_email', 'contact_phone_tel', 'contact_phone_display']],
     ['Retours', 'fa-rotate-left', ['return_policy_days']],
+    ['Livraison', 'fa-truck', ['shipping_flat_rate_cents']],
     ['Visuels de la boutique', 'fa-image', ['home_banner_image', 'contact_editorial_image']],
     ['Réseaux sociaux du footer', 'fa-share-nodes', array_values(array_filter(array_keys($settings), static fn ($key) => str_starts_with($key, 'social_')))],
 ];
@@ -10,6 +11,7 @@ $groupNotes = [
     'Sécurité de l’administration' => 'En mode activé, chaque administrateur associe son application en scannant un QR code à sa première connexion. En mode désactivé, le mot de passe suffit. Les applications déjà associées restent enregistrées pour une réactivation.',
     'Coordonnées publiques' => 'Le téléphone affiché est celui que le client voit. Le format international sert au lien Appeler, y compris depuis un téléphone à l’étranger.',
     'Retours' => 'Indiquez le nombre de jours annoncé aux clients. Si vous modifiez ce délai, vérifiez aussi le texte de la page Retours dans Contenus du site.',
+    'Livraison' => 'Tarif de la livraison standard, en pence (399 = £3.99). Le retrait en magasin reste toujours gratuit.',
     'Visuels de la boutique' => 'Le premier visuel habille la bannière d’accueil. Le second apparaît à côté du formulaire de contact. Ouvrez les deux pages après modification pour vérifier le cadrage.',
 ];
 $integrationNotes = [
@@ -56,11 +58,15 @@ $integrations = array_replace(array_flip(['telegram', 'stripe', 'ultramsg', 'b2'
                             [$label, $default, $type] = $settings[$key];
                             $social = str_starts_with($key, 'social_');
                             $placeholder = $social ? ($type === 'tel' ? '+44…' : 'https://…') : $default;
+                            $numberRange = [
+                                'return_policy_days' => 'min="14" max="365"',
+                                'shipping_flat_rate_cents' => 'min="0" max="100000"',
+                            ][$key] ?? '';
                             ?>
                             <label class="admin-field"><?= $e($label) ?>
                                 <input name="<?= $e($key) ?>" type="<?= $e($type) ?>" value="<?= $e($valuesByKey[$key]) ?>"
                                     placeholder="<?= $e($placeholder) ?>" <?= $social ? '' : 'required' ?>
-                                    <?= $type === 'number' ? 'min="14" max="365"' : 'maxlength="' . ($social ? 500 : 190) . '"' ?>>
+                                    <?= $type === 'number' ? $numberRange : 'maxlength="' . ($social ? 500 : 190) . '"' ?>>
                             </label>
                         <?php endforeach; ?>
                     </div>
