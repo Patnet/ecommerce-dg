@@ -30,6 +30,7 @@ use App\Services\CartService;
 use App\Services\MailService;
 use App\Services\InsufficientStockException;
 use App\Services\OrderService;
+use App\Services\ShippingService;
 use App\Services\StripeService;
 use App\Services\WhatsAppService;
 
@@ -689,6 +690,7 @@ $registerPage('/commande', 'pages/checkout', [
         'paymentAvailable' => StripeService::checkoutAvailable(),
         'testPayment' => StripeService::testCheckoutAvailable(),
         'checkoutAddresses' => $checkoutAddresses,
+        'shippingStandardCents' => ShippingService::costCentsFor('standard'),
     ];
 });
 
@@ -745,6 +747,13 @@ $registerCheckoutPost = static function (string $path, string $lang) use ($route
             Address::saveManyForUser($userId, $addresses);
         }
 
+        $shippingMethod = (string) $request->input('shipping_method', 'standard');
+        if (!in_array($shippingMethod, ShippingService::METHODS, true)) {
+            Flash::error(Lang::t('checkout.invalid_shipping_method'));
+            return Response::redirect($checkoutUrl, 303);
+        }
+        $shippingCostCents = ShippingService::costCentsFor($shippingMethod);
+
         $baseUrl = config('app.url');
         $host = $request->header('HOST');
         if (config('app.env') === 'local' && StripeService::testCheckoutAvailable() && in_array($host, ['localhost:8892', '127.0.0.1:8892'], true)) {
@@ -772,7 +781,7 @@ $registerCheckoutPost = static function (string $path, string $lang) use ($route
                 $item['product']['id'], $item['variant']['id'] ?? null, $item['quantity'], $item['unitPriceCents'],
             ], $summary['cartItems']);
             sort($lines);
-            $fingerprint = hash('sha256', serialize([$lines, $addresses, $lang, $baseUrl]));
+            $fingerprint = hash('sha256', serialize([$lines, $addresses, $lang, $baseUrl, $shippingMethod]));
 
             if ($order !== null && $order['stripe_session_id'] !== null) {
                 $existing = StripeService::retrieveCheckoutSession($order['stripe_session_id']);
@@ -809,7 +818,7 @@ $registerCheckoutPost = static function (string $path, string $lang) use ($route
             }
 
             $orderId = $order === null
-                ? OrderService::createPendingOrder($cart, $fingerprint)
+                ? OrderService::createPendingOrder($cart, $fingerprint, $shippingMethod)
                 : (int) $order['id'];
 
             $lineItems = array_map(static function (array $item): array {
@@ -821,6 +830,16 @@ $registerCheckoutPost = static function (string $path, string $lang) use ($route
                     'quantity' => (int) $item['quantity'],
                 ];
             }, OrderItem::forOrder($orderId));
+
+            $persistedOrder = Order::find($orderId);
+            $orderShippingCostCents = (int) ($persistedOrder['shipping_cost_cents'] ?? 0);
+            if ($orderShippingCostCents > 0) {
+                $lineItems[] = [
+                    'name' => Lang::t('checkout.shipping_' . ($persistedOrder['shipping_method'] ?? $shippingMethod)),
+                    'unit_amount' => $orderShippingCostCents,
+                    'quantity' => 1,
+                ];
+            }
 
             $session = StripeService::createCheckoutSession(
                 $orderId,

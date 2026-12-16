@@ -10651,6 +10651,27 @@ ul.view-order-product-info-list li span{
 	margin: 0;
 }
 
+.checkout-shipping-methods {
+	display: grid;
+	gap: 12px;
+	margin-block: 16px;
+}
+
+.checkout-shipping-method {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 12px 16px;
+	border: 1px solid var(--divider-color);
+	border-radius: 9px;
+	cursor: pointer;
+	font-size: 15px;
+}
+
+.checkout-shipping-method input {
+	accent-color: var(--accent-color);
+}
+
 .header-action-details > ul {
 	align-items: center;
 	gap: 4px;
