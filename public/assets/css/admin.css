@@ -147,7 +147,8 @@ a:focus-visible, [tabindex]:focus-visible { outline: 2px solid #aa7731; outline-
 .admin-main { max-width: 1500px; margin-inline: auto; padding: clamp(14px, 3vw, 36px); }
 .admin-heading, .admin-stat, .admin-panel { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 2px 6px #30241e09; }
 .admin-heading { display: flex; align-items: center; gap: 14px; padding: 18px; }
-.admin-heading i, .admin-stat i, .admin-heading svg.admin-nav-svg, .admin-stat svg.admin-nav-svg { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 10px; background: #f2e3cd; color: #694725; }
+.admin-heading i, .admin-stat i { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 10px; background: #f2e3cd; color: #694725; }
+.admin-heading svg.admin-nav-svg, .admin-stat svg.admin-nav-svg { display: block; box-sizing: content-box; width: 20px; height: 20px; padding: 10px; flex: none; border-radius: 10px; background: #f2e3cd; color: #694725; }
 .admin-heading h1, .admin-banner h2, .admin-panel h2 { margin: 0; line-height: 1.2; }
 .admin-heading h1 { font-size: 1.3rem; }
 .admin-heading p, .admin-banner p { margin: 4px 0 0; }

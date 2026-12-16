@@ -28,7 +28,7 @@ $notifications = \App\Models\AdminNotifications::forRole($adminRole);
         <script src="/assets/js/admin-product-description.js" defer></script>
     <?php endif; ?>
     <link rel="stylesheet" href="/assets/css/shipment.css">
-    <link rel="stylesheet" href="/assets/css/admin.css?v=soldes-badge">
+    <link rel="stylesheet" href="/assets/css/admin.css?v=heading-icons">
 <link rel="stylesheet" href="/assets/css/notifications.css?v=3">
 <script src="/assets/js/notifications.js?v=1" defer></script>
 </head>
