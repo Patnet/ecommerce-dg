@@ -77,4 +77,28 @@ final class AdminWorkflowTest extends TestCase
             $_SERVER = $server;
         }
     }
+
+    public function test_help_guide_requires_login_and_returns_pdf(): void
+    {
+        if (config('app.env') !== 'local') self::markTestSkipped('Local administration only');
+        $server = $_SERVER;
+        try {
+            $_SERVER['HTTP_HOST'] = 'localhost';
+            $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
+            $_SERVER['REQUEST_URI'] = '/admin/aide';
+            $router = new Router();
+            require __DIR__ . '/../app/admin/routes.php';
+            self::assertSame(302, $router->dispatch(Request::fromArray('GET', '/admin/aide'))->status());
+            $db = Database::connection();
+            $db->prepare("INSERT INTO admin_users (name,email,password_hash,role) VALUES ('Test','guide@example.test',?,'owner')")
+                ->execute([password_hash('password', PASSWORD_DEFAULT)]);
+            $_SESSION += ['admin_id' => $db->lastInsertId(), 'admin_version' => 1, 'admin_mfa' => true];
+            $response = $router->dispatch(Request::fromArray('GET', '/admin/aide'));
+            self::assertSame(200, $response->status());
+            self::assertSame('application/pdf', $response->header('Content-Type'));
+            self::assertStringStartsWith('%PDF-', $response->body());
+        } finally {
+            $_SERVER = $server;
+        }
+    }
 }

@@ -10,6 +10,7 @@ use App\Core\Response;
 use App\Core\Session;
 use App\Core\View;
 use App\Models\AdminLoginHistory;
+use App\Services\AdminHelpGuide;
 
 $adminAccount = static function (): ?array {
     Session::start();
@@ -198,6 +199,13 @@ $router->get('/admin/profil', static function () use ($requireAdmin): Response {
     return Response::html(View::render('admin/profile', [
         'history' => AdminLoginHistory::forAdmin((int) $_SESSION['admin_id']),
     ]))->withHeader('Cache-Control', 'no-store');
+});
+$router->get('/admin/aide', static function () use ($requireAdmin): Response {
+    if ($denied = $requireAdmin()) return $denied;
+    return Response::html(AdminHelpGuide::pdf())
+        ->withHeader('Content-Type', 'application/pdf')
+        ->withHeader('Content-Disposition', 'inline; filename="guide-administration-dg.pdf"')
+        ->withHeader('Cache-Control', 'private, no-store');
 });
 $router->get('/admin/profil/photo', static function () use ($requireAdmin): Response {
     if ($denied = $requireAdmin()) return $denied;

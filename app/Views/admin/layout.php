@@ -189,6 +189,7 @@ $notifications = \App\Models\AdminNotifications::forRole($adminRole);
                         </div>
                     </div>
                     <a class="admin-profile-action" href="/admin/profil"><i class="fa-solid fa-circle-user" aria-hidden="true"></i> Mon profil</a>
+                    <a class="admin-profile-action" href="/admin/aide" target="_blank" rel="noopener"><i class="fa-solid fa-circle-question" aria-hidden="true"></i> Aide</a>
                     <form method="post" action="/admin/deconnexion">
                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token()) ?>">
                         <button type="submit" class="admin-profile-action admin-profile-logout"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Se déconnecter</button>
