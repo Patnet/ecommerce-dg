@@ -781,8 +781,12 @@ select.admin-ivory-select:focus-visible { outline: 2px solid #9c7951; outline-of
     display: flex; align-items: flex-start; gap: 12px; margin: 14px 18px 18px;
     padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--ivory);
 }
-.sales-campaign-empty i, .sales-campaign-empty svg.admin-nav-svg {
+.sales-campaign-empty i {
     width: 36px; height: 36px; flex: none; display: grid; place-items: center;
+    border-radius: 8px; background: #eaddc9; color: #705337;
+}
+.sales-campaign-empty svg.admin-nav-svg {
+    width: 20px; height: 20px; padding: 8px; box-sizing: content-box; flex: none; display: block;
     border-radius: 8px; background: #eaddc9; color: #705337;
 }
 .sales-campaign-empty p { margin: 4px 0 0; color: var(--muted); }
