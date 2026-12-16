@@ -17,6 +17,34 @@
             localStorage.setItem('admin-sidebar-collapsed', shell.classList.contains('is-sidebar-collapsed') ? '0' : '1');
             updateSidebar();
         });
+
+        const tooltip = document.createElement('div');
+        tooltip.className = 'admin-sidebar-tooltip';
+        tooltip.setAttribute('role', 'tooltip');
+        document.body.append(tooltip);
+        let tooltipTarget = null;
+        const hideTooltip = () => {
+            tooltip.classList.remove('is-visible');
+            tooltipTarget = null;
+        };
+        for (const link of document.querySelectorAll('.admin-sidebar nav a')) {
+            const show = () => {
+                if (!shell.classList.contains('is-sidebar-collapsed')) return;
+                const label = link.getAttribute('aria-label') || link.dataset.tooltip;
+                if (!label) return;
+                tooltipTarget = link;
+                tooltip.textContent = label;
+                const rect = link.getBoundingClientRect();
+                tooltip.style.left = rect.right + 14 + 'px';
+                tooltip.style.top = rect.top + rect.height / 2 + 'px';
+                tooltip.classList.add('is-visible');
+            };
+            link.addEventListener('mouseenter', show);
+            link.addEventListener('focus', show);
+            link.addEventListener('mouseleave', hideTooltip);
+            link.addEventListener('blur', hideTooltip);
+        }
+        document.addEventListener('scroll', () => { if (tooltipTarget) hideTooltip(); }, true);
     }
 
     const searchInput = document.querySelector('[data-admin-search-input]');

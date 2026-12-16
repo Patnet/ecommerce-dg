@@ -85,7 +85,7 @@ $notifications = \App\Models\AdminNotifications::forRole($adminRole);
                 <section class="admin-nav-group" aria-label="<?= $sectionName ?>">
                     <span class="admin-nav-label"><?= $sectionName ?></span>
                     <?php foreach ($links as $href => [$icon, $label]): ?>
-                        <a href="<?= $href ?>"<?= ($adminPath ?? '/admin') === $href ? ' aria-current="page"' : '' ?> title="<?= htmlspecialchars($label) ?>"><i class="fa-solid <?= $icon ?>" aria-hidden="true"></i> <span class="admin-nav-link-text"><?= $label ?></span></a>
+                        <a href="<?= $href ?>"<?= ($adminPath ?? '/admin') === $href ? ' aria-current="page"' : '' ?> aria-label="<?= htmlspecialchars($label) ?>"><i class="fa-solid <?= $icon ?>" aria-hidden="true"></i> <span class="admin-nav-link-text"><?= $label ?></span></a>
                     <?php endforeach; ?>
                 </section>
             <?php endforeach; ?>
