@@ -129,11 +129,18 @@ ob_start();
             <?php else: ?>
                 <div class="admin-table-scroll" tabindex="0" role="region" aria-label="Dernières commandes">
                     <table class="dashboard-orders">
-                        <thead><tr><th scope="col">Commande</th><th scope="col">Date</th><th scope="col">Statut</th><th scope="col">Total</th></tr></thead>
+                        <thead><tr><th scope="col">Articles commandés</th><th scope="col">Date</th><th scope="col">Statut</th><th scope="col">Total</th></tr></thead>
                         <tbody>
                             <?php foreach ($orders as $order): ?>
                                 <tr>
-                                    <th scope="row"><a href="/admin/commandes/<?= (int) $order['id'] ?>">#<?= (int) $order['id'] ?></a></th>
+                                    <th scope="row" class="order-products">
+                                        <a href="/admin/commandes/<?= (int) $order['id'] ?>">
+                                            <?php foreach ($orderLabels[$order['id']] ?? [] as $label): ?>
+                                                <span><?= $e($label) ?></span>
+                                            <?php endforeach; ?>
+                                            <small>Commande n° <?= (int) $order['id'] ?></small>
+                                        </a>
+                                    </th>
                                     <td><?= (new DateTimeImmutable($order['created_at']))->format('d/m/Y') ?></td>
                                     <td><span class="admin-status<?= $order['status'] === 'paid' ? ' admin-status-paid' : '' ?>"><?= $e($statusLabels[$order['status']] ?? $order['status']) ?></span></td>
                                     <td><?= $money($order['total_cents']) ?></td>

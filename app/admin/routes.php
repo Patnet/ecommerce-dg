@@ -74,6 +74,7 @@ $router->get('/admin', static function (Request $request) use ($requireAdmin): R
         $dailySales[$day->format('d/m')] = (int) ($dailyTotals[$day->format('Y-m-d')] ?? 0);
     }
     $orders = $db->query('SELECT id, created_at, status, total_cents FROM orders ORDER BY id DESC LIMIT 6')->fetchAll();
+    $orderLabels = \App\Models\OrderItem::labelsByOrder(array_column($orders, 'id'));
     $actions = [];
     foreach (\App\Models\Order::ADMIN_QUEUES as $key => [$label, $condition]) {
         $actions[$key] = [$label, (int) $db->query("SELECT COUNT(*) FROM orders WHERE $condition")->fetchColumn()];
@@ -83,7 +84,7 @@ $router->get('/admin', static function (Request $request) use ($requireAdmin): R
     $maintenance = \App\Services\StorefrontMaintenance::status();
 
     return Response::html(View::render('admin/dashboard', compact(
-        'stats', 'orders', 'campaign', 'periods', 'period', 'sales', 'topProducts', 'margin', 'dailySales', 'actions', 'countries', 'maintenance'
+        'stats', 'orders', 'orderLabels', 'campaign', 'periods', 'period', 'sales', 'topProducts', 'margin', 'dailySales', 'actions', 'countries', 'maintenance'
     )));
 });
 
