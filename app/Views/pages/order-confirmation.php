@@ -25,6 +25,9 @@ $orderId = (int) $order['id'];
                             <?php foreach ($items as $item): ?>
                                 <div class="cart-item">
                                     <div class="cart-item-image-content">
+                                        <div class="cart-item-image">
+                                            <figure><img src="<?= htmlspecialchars($item['image']) ?>" alt=""></figure>
+                                        </div>
                                         <div class="cart-item-info-content">
                                             <div class="cart-item-title">
                                                 <p><?= htmlspecialchars($item['product_name']) ?></p>

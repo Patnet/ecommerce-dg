@@ -1595,7 +1595,11 @@ $registerConfirmation = function (string $fullPath, string $lang) use ($router) 
             return Response::notFound();
         }
 
-        $items = OrderItem::detailsForOrder((int) $order['id']);
+        $items = array_map(static function (array $item): array {
+            $images = ProductImage::forProduct((int) $item['product_id']);
+            $item['image'] = $images[0]['url'] ?? '/assets/images/banner.avif';
+            return $item;
+        }, OrderItem::detailsForOrder((int) $order['id']));
 
         $content = View::render('pages/order-confirmation', [
             'order' => $order,

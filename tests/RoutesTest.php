@@ -245,6 +245,9 @@ class RoutesTest extends TestCase
     {
         $productId = $this->seedProduct(priceCents: 1500);
         $variantId = $this->seedVariant($productId);
+        \App\Core\Database::connection()
+            ->prepare('INSERT INTO product_images (product_id, url, sort_order) VALUES (?, ?, 0)')
+            ->execute([$productId, '/assets/images/traditional-tray-1.jpg']);
         $cartId = \App\Models\Cart::createForSession('sess-' . uniqid());
         CartItem::create($cartId, $productId, $variantId, 2);
         $orderId = \App\Services\OrderService::createPendingOrder(\App\Models\Cart::findById($cartId));
@@ -257,6 +260,7 @@ class RoutesTest extends TestCase
         $this->assertSame(200, $response->status());
         $this->assertStringContainsString('COMMANDE #' . $orderId, $response->body());
         $this->assertStringContainsString('Traditional Handmade Trays', $response->body());
+        $this->assertStringContainsString('/assets/images/traditional-tray-1.jpg', $response->body());
     }
 
     public function test_post_register_logs_in_and_redirects_to_return_to(): void
