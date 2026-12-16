@@ -75,22 +75,22 @@ $integrations = array_replace(array_flip(['telegram', 'stripe', 'ultramsg', 'b2'
                     <?php endif; ?>
                 </section>
             <?php endforeach; ?>
+            <section class="admin-panel admin-catalogue settings-security">
+                <div class="admin-card-header"><h2><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Sécurité de l’administration</h2></div>
+                <div class="settings-security-body">
+                    <label class="admin-field">Double authentification
+                        <select name="admin_totp_enabled" class="admin-user-role-select settings-payment-select">
+                            <option value="1" <?= $valuesByKey['admin_totp_enabled'] !== '0' ? 'selected' : '' ?>>Activée</option>
+                            <option value="0" <?= $valuesByKey['admin_totp_enabled'] === '0' ? 'selected' : '' ?>>Désactivée</option>
+                        </select>
+                    </label>
+                    <p class="settings-card-note"><?= $e($groupNotes['Sécurité de l’administration']) ?></p>
+                </div>
+                <div class="settings-security-actions">
+                    <a class="admin-button admin-ghost" href="#reglages-connexions"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Voir les connexions</a>
+                </div>
+            </section>
         </div>
-        <section class="admin-panel admin-catalogue settings-security">
-            <div class="admin-card-header"><h2><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Sécurité de l’administration</h2></div>
-            <div class="settings-security-body">
-                <label class="admin-field">Double authentification
-                    <select name="admin_totp_enabled" class="admin-user-role-select settings-payment-select">
-                        <option value="1" <?= $valuesByKey['admin_totp_enabled'] !== '0' ? 'selected' : '' ?>>Activée</option>
-                        <option value="0" <?= $valuesByKey['admin_totp_enabled'] === '0' ? 'selected' : '' ?>>Désactivée</option>
-                    </select>
-                </label>
-                <p class="settings-card-note"><?= $e($groupNotes['Sécurité de l’administration']) ?></p>
-            </div>
-            <div class="settings-security-actions">
-                <a class="admin-button admin-ghost" href="#reglages-connexions"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Voir les connexions</a>
-            </div>
-        </section>
         <section class="admin-panel admin-catalogue settings-maintenance" id="reglages-maintenance">
             <div class="admin-card-header settings-maintenance-heading">
                 <h2><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i> Maintenance de la boutique</h2>
