@@ -1104,6 +1104,7 @@ select.admin-ivory-select:focus-visible { outline: 2px solid #9c7951; outline-of
 .settings-security-actions .admin-button { min-height: 44px; }
 .settings-login-history { scroll-margin-top: 85px; }
 .settings-login-history > .settings-card-note { margin-top: 14px; }
+.settings-login-history > .admin-hint { padding: 0 18px; margin-bottom: 10px; }
 @media (max-width: 700px) {
     .settings-security-body { grid-template-columns: minmax(0, 1fr); }
 }
