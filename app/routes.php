@@ -740,6 +740,11 @@ $registerCheckoutPost = static function (string $path, string $lang) use ($route
             $addresses[$kind] = $address;
         }
 
+        $userId = (int) $user['id'];
+        if ($addresses !== []) {
+            Address::saveManyForUser($userId, $addresses);
+        }
+
         $baseUrl = config('app.url');
         $host = $request->header('HOST');
         if (config('app.env') === 'local' && StripeService::testCheckoutAvailable() && in_array($host, ['localhost:8892', '127.0.0.1:8892'], true)) {
@@ -747,7 +752,6 @@ $registerCheckoutPost = static function (string $path, string $lang) use ($route
         }
 
         $db = Database::connection();
-        $userId = (int) $user['id'];
         $lockName = 'dg-checkout:' . substr(hash('sha256', config('database.name') . ':' . $userId), 0, 40);
         $lock = $db->prepare('SELECT GET_LOCK(?, 5)');
         $lock->execute([$lockName]);

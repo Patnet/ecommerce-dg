@@ -27,6 +27,17 @@ class Address
         return array_column($stmt->fetchAll(), null, 'kind');
     }
 
+    public static function saveManyForUser(int $userId, array $addressesByKind): void
+    {
+        foreach (self::KINDS as $kind) {
+            $fields = $addressesByKind[$kind] ?? [];
+            if ($fields === [] || array_filter($fields) === []) {
+                continue;
+            }
+            self::saveForUser($userId, $kind, $fields);
+        }
+    }
+
     public static function saveForUser(int $userId, string $kind, array $fields): void
     {
         $stmt = Database::connection()->prepare(
