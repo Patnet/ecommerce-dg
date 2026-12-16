@@ -160,6 +160,7 @@ require __DIR__ . '/operations.php';
 require __DIR__ . '/management.php';
 
 require __DIR__ . '/catalogue.php';
+require __DIR__ . '/categories.php';
 
 require __DIR__ . '/editorial.php';
 require __DIR__ . '/homepage.php';

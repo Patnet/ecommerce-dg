@@ -11,6 +11,7 @@
         question: ['Retirer cette réponse de la fiche produit ? Elle restera disponible dans l’administration.', 'Hide this answer from the product page? It will still be available in the admin.'],
         comparison: ['Retirer cet article du comparatif ?', 'Remove this item from the comparison?'],
         clearComparison: ['Vider la sélection du comparatif ?', 'Clear the comparison selection?'],
+        category: ['Supprimer cette catégorie ? Elle doit déjà être vide de tout produit.', 'Delete this category? It must already have no products in it.'],
     };
 
     let pendingAction;

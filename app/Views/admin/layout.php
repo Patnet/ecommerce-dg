@@ -56,6 +56,7 @@ $notifications = \App\Models\AdminNotifications::forRole($adminRole);
                 ],
                 'Catalogue' => [
                     '/admin/produits' => ['fa-box', 'Produits'],
+                    '/admin/categories' => ['fa-sitemap', 'Catégories'],
                     '/admin/arrivages' => ['fa-truck', 'Arrivages'],
                     '/admin/catalogue/fournisseur' => ['fa-boxes-stacked', 'Stock fournisseur'],
                     '/admin/catalogue/ebay' => ['fa-box-open', 'Importer une annonce eBay'],

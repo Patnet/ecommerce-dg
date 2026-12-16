@@ -31,7 +31,7 @@ final class AdminRoles
             'profil', 'deconnexion' => true,
             '' => $role === 'staff',
             'commandes' => in_array($role, ['staff', 'orders'], true),
-            'produits', 'arrivages', 'catalogue', 'soldes' => in_array($role, ['staff', 'catalogue'], true),
+            'produits', 'arrivages', 'catalogue', 'soldes', 'categories' => in_array($role, ['staff', 'catalogue'], true),
             default => false,
         };
     }
