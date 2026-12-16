@@ -2,16 +2,20 @@
     const shell = document.querySelector('.admin-shell');
     const collapseButton = document.querySelector('[data-admin-sidebar-collapse]');
     if (shell && collapseButton) {
-        if (localStorage.getItem('admin-sidebar-collapsed') === '1') {
-            shell.classList.add('is-sidebar-collapsed');
-            collapseButton.setAttribute('aria-expanded', 'false');
-        }
-        collapseButton.addEventListener('click', () => {
-            const collapsed = shell.classList.toggle('is-sidebar-collapsed');
-            localStorage.setItem('admin-sidebar-collapsed', collapsed ? '1' : '0');
+        const desktop = matchMedia('(min-width: 681px)');
+        function updateSidebar() {
+            const collapsed = desktop.matches && localStorage.getItem('admin-sidebar-collapsed') === '1';
+            shell.classList.toggle('is-sidebar-collapsed', collapsed);
             collapseButton.setAttribute('aria-expanded', String(!collapsed));
-            collapseButton.setAttribute('aria-label', collapsed ? 'Déployer le menu' : 'Réduire le menu');
-            collapseButton.title = collapseButton.getAttribute('aria-label');
+            collapseButton.title = collapsed ? 'Déployer le menu' : 'Réduire le menu';
+            collapseButton.setAttribute('aria-label', collapseButton.title);
+        }
+        desktop.addEventListener('change', updateSidebar);
+        updateSidebar();
+        collapseButton.addEventListener('click', () => {
+            shell.classList.add('sidebar-motion');
+            localStorage.setItem('admin-sidebar-collapsed', shell.classList.contains('is-sidebar-collapsed') ? '0' : '1');
+            updateSidebar();
         });
     }
 

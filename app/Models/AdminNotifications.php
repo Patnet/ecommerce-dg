@@ -35,18 +35,7 @@ final class AdminNotifications
 
         $orders = array_filter($items, static fn ($item) => $item['kind'] === 'order');
         if ($orders) {
-            $ids = array_column($orders, 'id');
-            $slots = implode(',', array_fill(0, count($ids), '?'));
-            $statement = Database::connection()->prepare(
-                "SELECT i.order_id, i.quantity, p.name FROM order_items i
-                 JOIN products p ON p.id = i.product_id
-                 WHERE i.order_id IN ($slots) ORDER BY i.order_id, i.product_id"
-            );
-            $statement->execute($ids);
-            $products = [];
-            foreach ($statement as $row) {
-                $products[$row['order_id']][] = $row['quantity'] . ' × ' . $row['name'];
-            }
+            $products = OrderItem::labelsByOrder(array_column($orders, 'id'));
             foreach ($orders as $index => $order) {
                 $items[$index]['name'] = implode(' · ', $products[$order['id']] ?? []);
             }

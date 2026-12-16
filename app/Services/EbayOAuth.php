@@ -26,25 +26,36 @@ class EbayOAuth
         self::$factory = $factory;
     }
 
-    public static function authorizeUrl(): string
+    public static function authorizeUrl(?string $state = null): string
     {
         return 'https://auth.ebay.com/oauth2/authorize?' . http_build_query([
             'client_id' => config('ebay.app_id'),
             'redirect_uri' => config('ebay.ru_name'),
             'response_type' => 'code',
+            'state' => $state,
             'scope' => 'https://api.ebay.com/oauth/api_scope',
         ]);
     }
 
     public function exchangeCode(string $code): array
     {
+        return $this->requestToken([
+            'grant_type' => 'authorization_code',
+            'code' => $code,
+            'redirect_uri' => config('ebay.ru_name'),
+        ]);
+    }
+
+    public function refresh(string $refreshToken): array
+    {
+        return $this->requestToken(['grant_type' => 'refresh_token', 'refresh_token' => $refreshToken]);
+    }
+
+    private function requestToken(array $fields): array
+    {
         $response = $this->http->postForm(
             'https://api.ebay.com/identity/v1/oauth2/token',
-            [
-                'grant_type' => 'authorization_code',
-                'code' => $code,
-                'redirect_uri' => config('ebay.ru_name'),
-            ],
+            $fields,
             ['Authorization: Basic ' . base64_encode(config('ebay.app_id') . ':' . config('ebay.cert_id'))]
         );
 
@@ -52,7 +63,10 @@ class EbayOAuth
         $data = is_array($data) ? $data : [];
 
         if ($response->status() !== 200 || !isset($data['access_token'])) {
-            throw new RuntimeException($data['error_description'] ?? 'eBay a refusé l’échange du code d’autorisation.');
+            if (($data['error'] ?? '') === 'invalid_grant') {
+                throw new EbayTokenRejected('Autorisation refusée. Reconnectez le compte eBay.');
+            }
+            throw new RuntimeException('Échange OAuth eBay indisponible. Réessayez plus tard.');
         }
 
         return $data;

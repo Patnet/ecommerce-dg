@@ -87,4 +87,40 @@ class EbayOAuthTest extends TestCase
             $this->tearDownEbayRuName();
         }
     }
+
+    public function test_automatic_refresh_reuses_refresh_token_and_skips_duplicate_requests(): void
+    {
+        putenv('EBAY_APP_ID=demo-'.bin2hex(random_bytes(12)));
+        $http = $this->createMock(HttpClientInterface::class);
+        $http->expects($this->exactly(2))->method('postForm')
+            ->with('https://api.ebay.com/identity/v1/oauth2/token', ['grant_type'=>'refresh_token','refresh_token'=>'mock-refresh'], $this->anything())
+            ->willReturn(new HttpResponse(200, '{"access_token":"fresh","expires_in":7200}'),
+                new HttpResponse(200, '{"access_token":"second","expires_in":7200}'));
+        EbayOAuth::setFactoryForTests(fn () => new EbayOAuth($http));
+        try {
+            \App\Services\EbayTokens::connect(['access_token'=>'old', 'refresh_token'=>'mock-refresh', 'expires_in'=>60]);
+            self::assertSame('fresh', \App\Services\EbayTokens::access());
+            self::assertSame('fresh', \App\Services\EbayTokens::access());
+            self::assertSame('second', \App\Services\EbayTokens::access('fresh'));
+            self::assertSame('second', \App\Services\EbayTokens::access('fresh'));
+        } finally {
+            EbayOAuth::setFactoryForTests(null);
+        }
+    }
+
+    public function test_revoked_authorization_requires_reconnection(): void
+    {
+        putenv('EBAY_APP_ID=demo-'.bin2hex(random_bytes(12)));
+        $http = $this->createMock(HttpClientInterface::class);
+        $http->expects($this->once())->method('postForm')->willReturn(new HttpResponse(400, '{"error":"invalid_grant"}'));
+        EbayOAuth::setFactoryForTests(fn () => new EbayOAuth($http));
+        try {
+            \App\Services\EbayTokens::connect(['access_token'=>'old', 'refresh_token'=>'mock-refresh', 'expires_in'=>60]);
+            $this->expectException(\App\Services\EbayTokenRejected::class);
+            \App\Services\EbayTokens::access();
+        } finally {
+            EbayOAuth::setFactoryForTests(null);
+            self::assertFalse(\App\Services\EbayTokens::renewable());
+        }
+    }
 }

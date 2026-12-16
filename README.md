@@ -43,10 +43,20 @@ E-commerce complet en **PHP MVC natif** (sans framework), construit pour remplac
 ## Prévisualisation du catalogue eBay dans MAMP
 
 Ouvrir http://dg.local:8892/admin/catalogue/ebay depuis le Mac. La page est
-accessible en local avec `APP_ENV=local`. Configurer `EBAY_SELLER` et un jeton
-d’accès utilisateur OAuth eBay valide dans `EBAY_USER_ACCESS_TOKEN` dans le
-fichier `.env`. Le formulaire accepte les liens directs aux annonces eBay UK
-contenant `/itm/`. Si le jeton expire, il faut en fournir un nouveau.
+accessible en local avec `APP_ENV=local`. Configurer `EBAY_SELLER`,
+`EBAY_APP_ID`, `EBAY_CERT_ID` et `EBAY_RU_NAME` dans le fichier `.env`.
+Le propriétaire sélectionne **Connecter eBay** et autorise le compte vendeur.
+L’URL de retour HTTPS associée au RuName doit pointer vers
+`/_ebay-oauth/callback` sur la même installation. Le paramètre state est
+à usage unique et valable 15 minutes. Ne pas publier de secrets dans l’URL.
+
+Les jetons sont conservés dans `storage/ebay-oauth/`, hors de la racine
+publique. PHP et le script CLI doivent pouvoir lire et écrire ce dossier privé.
+Avant une lecture, le jeton est renouvelé s’il reste moins de cinq minutes.
+Une autorisation révoquée ou expirée nécessite une nouvelle connexion.
+L’ancien `EBAY_USER_ACCESS_TOKEN` reste utilisable entre guillemets simples
+sans renouvellement tant que la première connexion OAuth n’a pas été faite.
+Le formulaire accepte les liens directs aux annonces eBay UK contenant `/itm/`.
 
 La page affiche les données de l’annonce et propose des fiches locales à
 vérifier par titre. Le catalogue est consulté en lecture seule. La simulation
@@ -118,7 +128,7 @@ Le moteur (routage, sécurité, panier invité/connecté, commande, paiement Str
 - Les paiements utilisent une tentative enregistrée côté serveur. Si Stripe ne confirme pas la création de la session, une relance réutilise la même tentative et les mêmes paramètres pendant la fenêtre d’idempotence. Une tentative ambiguë plus ancienne nécessite une vérification dans Stripe.
 - Pour sauvegarder la base et les images, programmez `php scripts/backup-store.php /dossier/prive` sur l’hébergement. Le dossier doit exister, être en mode `0700` et rester hors du dossier public. Sur un serveur sans MAMP, indiquez les chemins des binaires avec `DG_MYSQLDUMP_BIN` et `DG_MYSQL_BIN`. Exécutez périodiquement la version `--verify` avec un compte habilité à créer une base isolée. Conservez une copie chiffrée hors du serveur, ainsi que la configuration et les secrets de déploiement via leur gestionnaire habituel.
 
-Pour compléter un rapport d’annonces eBay dépourvu de photos ou de descriptions, utilisez `php scripts/enrich-ebay-preview.php --limit=10 export.csv`. Le script regroupe les lignes par annonce et affiche les rapprochements avec D&G. Après avoir renseigné `EBAY_USER_ACCESS_TOKEN`, ajoutez `--fetch` pour prévisualiser les détails retournés par eBay. Augmentez `--offset` avec la valeur `next_offset` pour passer au lot suivant. Placez les options avant le chemin du fichier. La commande ne publie aucune fiche.
+Pour compléter un rapport d’annonces eBay dépourvu de photos ou de descriptions, utilisez `php scripts/enrich-ebay-preview.php --limit=10 export.csv`. Le script regroupe les lignes par annonce et affiche les rapprochements avec D&G. Après avoir connecté eBay, ajoutez `--fetch` pour prévisualiser les détails retournés par eBay. Augmentez `--offset` avec la valeur `next_offset` pour passer au lot suivant. Placez les options avant le chemin du fichier. La commande ne publie aucune fiche.
 
 Les statistiques par pays utilisent le pays de livraison enregistré pour les commandes. Pour les pages vues, avis et questions, le serveur frontal peut renseigner `DG_VISITOR_COUNTRY` avec un code ISO à deux lettres via une variable serveur de confiance. En l’absence de cette donnée, les événements sont comptés sous « Pays inconnu ». Cette agrégation conserve le jour, le pays et le compteur, sans adresse IP dans sa table.
 

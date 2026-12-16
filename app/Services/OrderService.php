@@ -13,7 +13,7 @@ use App\Models\User;
 
 class OrderService
 {
-    public static function createPendingOrder(array $cart, ?string $fingerprint = null): int
+    public static function createPendingOrder(array $cart, ?string $fingerprint = null, ?string $shippingMethod = null): int
     {
         $items = CartItem::forCart((int) $cart['id']);
 
@@ -43,13 +43,16 @@ class OrderService
             $total += $unitPrice * (int) $item['quantity'];
         }
 
+        $shippingCostCents = $shippingMethod !== null ? ShippingService::costCentsFor($shippingMethod) : 0;
+        $total += $shippingCostCents;
+
         $userId = $cart['user_id'] !== null ? (int) $cart['user_id'] : null;
         $email = $userId !== null ? (User::find($userId)['email'] ?? null) : null;
         $pdo = Database::connection();
         $pdo->beginTransaction();
 
         try {
-            $orderId = Order::create($userId, (int) $cart['id'], $total, $email, $fingerprint);
+            $orderId = Order::create($userId, (int) $cart['id'], $total, $email, $fingerprint, $shippingMethod, $shippingCostCents);
             foreach ($lines as $line) {
                 OrderItem::create(
                     $orderId,

@@ -7,6 +7,8 @@ use PDO;
 
 class Order
 {
+    public const SALES_PERIODS = ['all' => 'Depuis le début', '30' => '30 derniers jours', '90' => '90 derniers jours'];
+
     public const ADMIN_QUEUES = [
         'expedition' => ['À expédier', "status = 'paid' AND shipped_at IS NULL AND stripe_refund_id IS NULL"],
         'remboursement' => ['Remboursements à vérifier', "stripe_refund_status IN ('pending', 'requires_action', 'failed')"],
@@ -77,12 +79,19 @@ class Order
         return $query->fetch() ?: null;
     }
 
-    public static function create(?int $userId, int $cartId, int $totalCents, ?string $email = null, ?string $fingerprint = null): int
-    {
+    public static function create(
+        ?int $userId,
+        int $cartId,
+        int $totalCents,
+        ?string $email = null,
+        ?string $fingerprint = null,
+        ?string $shippingMethod = null,
+        int $shippingCostCents = 0
+    ): int {
         $pdo = Database::connection();
         $pdo->prepare(
-            "INSERT INTO orders (user_id, cart_id, email, status, total_cents, checkout_fingerprint) VALUES (?, ?, ?, 'pending', ?, ?)"
-        )->execute([$userId, $cartId, $email, $totalCents, $fingerprint]);
+            "INSERT INTO orders (user_id, cart_id, email, status, total_cents, checkout_fingerprint, shipping_method, shipping_cost_cents) VALUES (?, ?, ?, 'pending', ?, ?, ?, ?)"
+        )->execute([$userId, $cartId, $email, $totalCents, $fingerprint, $shippingMethod, $shippingCostCents]);
 
         return (int) $pdo->lastInsertId();
     }

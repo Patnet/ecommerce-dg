@@ -29,14 +29,16 @@ final class EbayListingPreview
     public static function fetch(string $url): array
     {
         $itemId = self::itemId($url);
-        $token = trim((string) config('ebay.user_access_token'));
-        if ($token === '') {
-            throw new RuntimeException('Le jeton vendeur eBay doit être configuré dans MAMP avant de charger une annonce.');
+        $token = EbayTokens::access();
+        try {
+            return self::requestItem($itemId, $token);
+        } catch (EbayTokenRejected $error) {
+            return self::requestItem($itemId, EbayTokens::access($token));
         }
-        if (strpbrk($token, "\r\n") !== false) {
-            throw new RuntimeException('Le jeton vendeur eBay est mal configuré.');
-        }
+    }
 
+    private static function requestItem(string $itemId, string $token): array
+    {
         $request = new SimpleXMLElement('<GetItemRequest xmlns="urn:ebay:apis:eBLBaseComponents"/>');
         $request->addChild('ItemID', $itemId);
         $request->addChild('DetailLevel', 'ReturnAll');
@@ -61,7 +63,7 @@ final class EbayListingPreview
         curl_close($curl);
 
         if ($status === 401 || $status === 403) {
-            throw new RuntimeException('eBay a refusé le jeton vendeur. Vérifiez son accès et sa date d’expiration.');
+            throw new EbayTokenRejected('eBay a refusé le jeton vendeur. Vérifiez son accès et sa date d’expiration.');
         }
         if (!is_string($body) || $status !== 200) {
             throw new RuntimeException('eBay est momentanément inaccessible. Réessayez dans quelques instants.');
@@ -79,8 +81,8 @@ final class EbayListingPreview
         $reply = $xml->children('urn:ebay:apis:eBLBaseComponents');
         if (!in_array((string) $reply->Ack, ['Success', 'Warning'], true) || !isset($reply->Item)) {
             foreach ($reply->Errors as $error) {
-                if (in_array((string) $error->ErrorCode, ['21917053', '931', '932', '16110'], true)) {
-                    throw new RuntimeException('eBay a refusé le jeton vendeur. Vérifiez son accès et sa date d’expiration.');
+                if (in_array((string) $error->ErrorCode, ['21916984', '21917053', '931', '932', '16110'], true)) {
+                    throw new EbayTokenRejected('eBay a refusé le jeton vendeur. Vérifiez son accès et sa date d’expiration.');
                 }
             }
             throw new RuntimeException('Annonce indisponible ou inaccessible avec le jeton eBay configuré.');

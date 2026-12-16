@@ -69,7 +69,8 @@ $router->get('/admin/commandes', static function (Request $request) use ($requir
     $paginationFilters = $queue === null ? [] : ['suivi' => $filter];
     [$page, $pages, $offset, $limit] = $adminPage($request, (int) $db->query('SELECT COUNT(*) FROM orders' . $where)->fetchColumn());
     $orders = $db->query("SELECT id, created_at, status, total_cents FROM orders $where ORDER BY id DESC LIMIT $limit OFFSET $offset")->fetchAll();
-    return Response::html(View::render('admin/orders', compact('orders', 'adminPath', 'pageTitle', 'page', 'pages', 'queue', 'paginationFilters')));
+    $orderLabels = \App\Models\OrderItem::labelsByOrder(array_column($orders, 'id'));
+    return Response::html(View::render('admin/orders', compact('orders', 'orderLabels', 'adminPath', 'pageTitle', 'page', 'pages', 'queue', 'paginationFilters')));
 });
 
 $router->get('/admin/commandes/{id}', static function (Request $request, array $params) use ($requireAdmin): Response {

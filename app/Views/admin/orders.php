@@ -9,10 +9,17 @@ ob_start();
 </section>
 <section class="admin-panel admin-management">
     <div class="admin-table-scroll" tabindex="0" role="region" aria-label="Commandes">
-        <table><thead><tr><th>Commande</th><th>Date</th><th>Statut</th><th>Total</th></tr></thead><tbody>
+        <table><thead><tr><th>Articles commandés</th><th>Date</th><th>Statut</th><th>Total</th></tr></thead><tbody>
             <?php foreach ($orders as $order): ?>
                 <tr>
-                    <th scope="row"><a href="/admin/commandes/<?= (int) $order['id'] ?>">#<?= (int) $order['id'] ?></a></th>
+                    <th scope="row" class="order-products">
+                        <a href="/admin/commandes/<?= (int) $order['id'] ?>">
+                            <?php foreach ($orderLabels[$order['id']] ?? [] as $label): ?>
+                                <span><?= htmlspecialchars($label) ?></span>
+                            <?php endforeach; ?>
+                            <small>Commande n° <?= (int) $order['id'] ?></small>
+                        </a>
+                    </th>
                     <td><?= (new DateTimeImmutable($order['created_at']))->format('d/m/Y') ?></td>
                     <td><?= htmlspecialchars($statusLabels[$order['status']] ?? $order['status']) ?></td>
                     <td><?= $money($order['total_cents']) ?></td>

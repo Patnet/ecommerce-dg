@@ -32,7 +32,7 @@ $router->get('/admin', static function (Request $request) use ($requireAdmin): R
             (SELECT COUNT(*) FROM users) AS customers,
             (SELECT COUNT(*) FROM products WHERE sale_price_cents < price_cents) AS discounts"
     )->fetch();
-    $periods = ['all' => 'Depuis le début', '30' => '30 derniers jours', '90' => '90 derniers jours'];
+    $periods = \App\Models\Order::SALES_PERIODS;
     $period = $request->query('period');
     $period = is_string($period) && isset($periods[$period]) ? $period : 'all';
     $filter = "o.status = 'paid'";
@@ -83,6 +83,13 @@ $router->get('/admin', static function (Request $request) use ($requireAdmin): R
     )));
 });
 
+$router->post('/admin/catalogue/ebay/connexion', static function (Request $request) use ($requireAdmin): Response {
+    if ($denied = $requireAdmin(true)) return $denied;
+    $token = $request->input('csrf_token');
+    if (!is_string($token) || !Csrf::verify($token)) return Response::html('Session expirée.', 419);
+    return Response::redirect(\App\Services\EbayTokens::begin(), 303)->withHeader('Referrer-Policy', 'no-referrer');
+});
+
 $ebayPreview = static function (Request $request) use ($requireAdmin): Response {
     if ($denied = $requireAdmin()) {
         return $denied;
@@ -90,7 +97,6 @@ $ebayPreview = static function (Request $request) use ($requireAdmin): Response 
 
     $categories = \App\Models\Category::tree();
     $existingId = null;
-    $ebayConnected = trim((string) config('ebay.user_access_token')) !== '';
     $url = '';
     $listing = null;
     $matches = [];
@@ -137,6 +143,7 @@ $ebayPreview = static function (Request $request) use ($requireAdmin): Response 
         }
     }
 
+    $ebayConnected = \App\Services\EbayTokens::renewable();
     return Response::html(View::render('admin/ebay-preview', compact('url', 'listing', 'matches', 'error', 'categories', 'existingId', 'ebayConnected')), $status);
 };
 $router->get('/admin/catalogue/ebay', $ebayPreview);

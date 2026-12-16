@@ -22,6 +22,8 @@ class CurlHttpClient implements HttpClientInterface
     {
         $ch = curl_init($url);
         curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 20);
         curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($body));
         curl_setopt($ch, CURLOPT_HTTPHEADER, array_merge(['Content-Type: application/x-www-form-urlencoded'], $headers));
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);

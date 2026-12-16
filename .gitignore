@@ -7,3 +7,7 @@ token_ebay.md
 .phpunit.result.cache
 
 storage/admin-backups/
+
+storage/ebay-oauth/
+
+storage/imports-ebay/

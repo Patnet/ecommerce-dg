@@ -70,17 +70,7 @@ ob_start();
     <section class="dashboard-overview" id="ventes" aria-labelledby="admin-sales-title">
         <div class="dashboard-section-title">
             <h2 id="admin-sales-title">Analyse des ventes</h2>
-            <form class="dashboard-period" action="/admin#ventes" method="get">
-                <label for="sales-period">Période</label>
-                <div class="dashboard-period-controls">
-                    <select class="admin-ivory-select" id="sales-period" name="period">
-                        <?php foreach ($periods as $value => $label): ?>
-                            <option value="<?= $e($value) ?>"<?= $period === (string) $value ? ' selected' : '' ?>><?= $e($label) ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                    <button type="submit" class="admin-button admin-primary">Afficher</button>
-                </div>
-            </form>
+            <span><?= $e($periods[$period]) ?></span>
         </div>
         <div class="dashboard-metrics">
             <?php foreach ($metrics as [$icon, $label, $value]): ?>

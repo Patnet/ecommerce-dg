@@ -25,18 +25,22 @@ $notifications = \App\Models\AdminNotifications::forRole($adminRole);
         <script src="/assets/js/admin-product-description.js" defer></script>
     <?php endif; ?>
     <link rel="stylesheet" href="/assets/css/shipment.css">
-    <link rel="stylesheet" href="/assets/css/admin.css?v=profile-cards-1">
+    <link rel="stylesheet" href="/assets/css/admin.css?v=sidebar-slide">
 <link rel="stylesheet" href="/assets/css/notifications.css?v=3">
 <script src="/assets/js/notifications.js?v=1" defer></script>
 </head>
 <body class="admin-shell">
     <aside class="admin-sidebar">
         <div class="admin-sidebar-header">
-            <a class="admin-brand" href="/admin"><img src="/assets/images/logo-dg.png" width="145" height="60" alt="The Grace Collections by D&amp;G"></a>
+            <a class="admin-brand" href="/admin" aria-label="The Grace Collections by D&amp;G">
+                <img class="admin-wordmark" src="/assets/images/logo-dg.png" width="145" height="60" alt="">
+                <img class="admin-monogram" src="/assets/images/favicon.png" width="40" height="40" alt="">
+                <span>Administration D&amp;G</span>
+            </a>
             <button type="button" class="admin-menu-toggle" data-admin-menu-toggle aria-controls="admin-navigation" aria-expanded="false" hidden>
                 <i class="fa-solid fa-bars" aria-hidden="true"></i> Menu
             </button>
-            <button type="button" class="admin-sidebar-collapse" data-admin-sidebar-collapse aria-label="Réduire le menu" title="Réduire le menu">
+            <button type="button" class="admin-sidebar-collapse" data-admin-sidebar-collapse aria-controls="admin-navigation" aria-label="Réduire le menu" title="Réduire le menu">
                 <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
             </button>
         </div>
@@ -88,13 +92,46 @@ $notifications = \App\Models\AdminNotifications::forRole($adminRole);
     </aside>
     <div class="admin-workspace">
         <header class="admin-topbar">
-            <span class="admin-topbar-title">Administration D&amp;G</span>
+            <div class="admin-tools">
+            <?php if (\App\Core\AdminRoles::allows($adminRole, '/admin/produits')): ?>
             <form class="admin-topbar-search" action="/admin/produits" method="get" role="search">
                 <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                 <input type="search" name="q" placeholder="Rechercher un produit…" aria-label="Rechercher un produit" data-admin-search-input>
                 <kbd aria-hidden="true">⌘K</kbd>
             </form>
+            <?php else: ?>
+                <a class="admin-shortcut" href="/admin/commandes"><i class="fa-solid fa-bag-shopping"></i>Commandes</a>
+            <?php endif; ?>
+            <?php if (isset($actions['expedition'], $stats['products'], $stats['discounts'])): ?>
+                <?php foreach ([
+                    ['/admin/commandes?suivi=expedition', 'bag-shopping', 'À expédier', $actions['expedition'][1]],
+                    ['/admin/produits', 'box', 'Produits', $stats['products']],
+                    ['/admin/soldes', 'tags', 'En solde', $stats['discounts']],
+                ] as [$destination, $symbol, $caption, $number]): ?>
+                    <a class="admin-shortcut" href="<?= $destination ?>">
+                        <i class="fa-solid fa-<?= $symbol ?>" aria-hidden="true"></i>
+                        <span><?= $caption ?><strong><?= (int) $number ?></strong></span>
+                    </a>
+                <?php endforeach; ?>
+            <?php endif; ?>
+            </div>
             <div class="admin-topbar-actions">
+            <?php if (\App\Core\AdminRoles::allows($adminRole, '/admin')): ?>
+                <?php $salesPeriods = \App\Models\Order::SALES_PERIODS; $activePeriod = $period ?? 'all'; ?>
+                <details class="admin-calendar" data-admin-popover>
+                    <summary aria-label="Période des ventes · <?= htmlspecialchars($salesPeriods[$activePeriod] ?? $salesPeriods['all']) ?>">
+                        <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
+                        <span><?= htmlspecialchars($salesPeriods[$activePeriod] ?? $salesPeriods['all']) ?></span>
+                        <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                    </summary>
+                    <div class="admin-period-menu">
+                        <strong>Analyse des ventes</strong>
+                        <?php foreach ($salesPeriods as $value => $label): ?>
+                            <a href="/admin?period=<?= $value ?>"<?= (string) $value === $activePeriod ? ' aria-current="true"' : '' ?>><?= htmlspecialchars($label) ?></a>
+                        <?php endforeach; ?>
+                    </div>
+                </details>
+            <?php endif; ?>
             <button type="button" class="admin-alert-menu" data-admin-dialog="admin-alerts" aria-haspopup="dialog" aria-label="Notifications (<?= $notifications['count'] ?> à traiter)">
                     <i class="fa-solid fa-bell" aria-hidden="true"></i>
                     <?php if ($notifications['count'] > 0): ?>
@@ -139,6 +176,7 @@ $notifications = \App\Models\AdminNotifications::forRole($adminRole);
             <details class="admin-profile-menu" data-admin-popover>
                 <summary data-control-tooltip aria-label="Menu de profil de <?= htmlspecialchars($adminName) ?>">
                     <span class="admin-profile-avatar" aria-hidden="true"><?php if (!empty($_SESSION['admin_has_avatar'])): ?><img src="/admin/profil/photo" alt=""><?php else: ?><?= $adminInitials ?><?php endif; ?></span>
+                    <span class="admin-profile-caption"><strong><?= htmlspecialchars($adminName) ?></strong><?= htmlspecialchars($adminRoleLabel) ?></span>
                     <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                 </summary>
                 <div class="admin-profile-dropdown">
@@ -162,7 +200,7 @@ $notifications = \App\Models\AdminNotifications::forRole($adminRole);
         <main class="admin-main"><?= $content ?></main>
     </div>
     <?php $removalLocale = 'fr'; require __DIR__ . '/../partials/removal-confirmation.php'; ?>
-    <script src="/assets/js/admin-ui.js?v=notification-bell" defer></script>
+    <script src="/assets/js/admin-ui.js?v=sidebar-slide" defer></script>
     <script src="/assets/js/campaign-countdown.js" defer></script>
     <script src="/assets/js/cta-pending.js?v=preview" defer></script>
 </body>

@@ -15,7 +15,7 @@ final class StorefrontMaintenance
     {
         $path = $request->path();
         if ($path === '/admin' || str_starts_with($path, '/admin/') ||
-            in_array($path, ['/webhooks/stripe', '/robots.txt'], true)) {
+            in_array($path, ['/webhooks/stripe', '/robots.txt', '/_ebay-oauth/callback'], true)) {
             return null;
         }
         $maintenance = self::status();

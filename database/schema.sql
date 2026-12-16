@@ -169,6 +169,8 @@ CREATE TABLE orders (
     stripe_refund_id VARCHAR(190) NULL,
     stripe_refund_status VARCHAR(30) NULL,
     shipping_address JSON NULL,
+    shipping_method VARCHAR(20) NULL,
+    shipping_cost_cents INT UNSIGNED NOT NULL DEFAULT 0,
     total_cents INT UNSIGNED NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,

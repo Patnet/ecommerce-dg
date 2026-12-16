@@ -26,7 +26,7 @@ try {
     if ($offset === false || $limit === false) {
         throw new InvalidArgumentException('Indiquez un début de lot positif ou nul et une taille comprise entre 1 et 30.');
     }
-    if ($fetch && trim((string) config('ebay.user_access_token')) === '') {
+    if ($fetch && !\App\Services\EbayTokens::renewable() && trim((string) config('ebay.user_access_token')) === '') {
         throw new RuntimeException('EBAY_USER_ACCESS_TOKEN est absent. Lancez la simulation locale ou configurez le jeton vendeur.');
     }
 

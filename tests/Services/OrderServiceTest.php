@@ -137,6 +137,40 @@ class OrderServiceTest extends TestCase
         OrderService::createPendingOrder(Cart::findById($cartId));
     }
 
+    public function test_create_pending_order_adds_shipping_cost_to_total(): void
+    {
+        $productId = $this->seedProduct();
+        $db = \App\Core\Database::connection();
+        $db->prepare('UPDATE products SET price_cents = ? WHERE id = ?')->execute([1000, $productId]);
+
+        $cartId = Cart::createForSession('sess-shipping');
+        CartItem::create($cartId, $productId, null, 1);
+
+        $orderId = OrderService::createPendingOrder(Cart::findById($cartId), null, 'standard');
+
+        $order = Order::find($orderId);
+        $this->assertSame('standard', $order['shipping_method']);
+        $this->assertSame(399, $order['shipping_cost_cents']);
+        $this->assertSame(1399, $order['total_cents']);
+    }
+
+    public function test_create_pending_order_defaults_to_no_shipping_cost(): void
+    {
+        $productId = $this->seedProduct();
+        $db = \App\Core\Database::connection();
+        $db->prepare('UPDATE products SET price_cents = ? WHERE id = ?')->execute([1000, $productId]);
+
+        $cartId = Cart::createForSession('sess-no-shipping');
+        CartItem::create($cartId, $productId, null, 1);
+
+        $orderId = OrderService::createPendingOrder(Cart::findById($cartId));
+
+        $order = Order::find($orderId);
+        $this->assertNull($order['shipping_method']);
+        $this->assertSame(0, $order['shipping_cost_cents']);
+        $this->assertSame(1000, $order['total_cents']);
+    }
+
     public function test_mark_paid_clears_the_cart(): void
     {
         $productId = $this->seedProduct();

@@ -32,9 +32,15 @@ ob_start();
             <div class="admin-card-header"><h2>Connexion eBay</h2></div>
             <div class="admin-fields admin-ebay-connection">
                 <div>
-                    <span class="admin-status<?= $ebayConnected ? ' admin-status-paid' : '' ?>"><?= $ebayConnected ? 'Jeton renseigné' : 'Jeton vendeur requis' ?></span>
+                    <span class="admin-status<?= $ebayConnected ? ' admin-status-paid' : '' ?>"><?= $ebayConnected ? 'Renouvellement automatique activé' : 'Autorisation vendeur requise' ?></span>
                 </div>
-                <p><?= $ebayConnected ? 'Utilisez le lien d’une annonce du compte vendeur configuré.' : 'La lecture des annonces par URL nécessite le jeton du compte vendeur. Vous pouvez prévisualiser un export CSV en attendant.' ?></p>
+                <p><?= $ebayConnected ? 'Le jeton est renouvelé automatiquement lors de la lecture des annonces.' : 'Le propriétaire doit autoriser D&amp;G à accéder au compte vendeur eBay pour activer le renouvellement automatique.' ?></p>
+                <?php if (($_SESSION['admin_role'] ?? '') === 'owner'): ?>
+                    <form action="/admin/catalogue/ebay/connexion" method="post">
+                        <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+                        <button class="admin-button admin-primary"><?= $ebayConnected ? 'Reconnecter eBay' : 'Connecter eBay' ?></button>
+                    </form>
+                <?php endif; ?>
             </div>
         </section>
     </div>

@@ -6,6 +6,24 @@ use App\Core\Database;
 
 class OrderItem
 {
+    /** @return array<int, list<string>> */
+    public static function labelsByOrder(array $ids): array
+    {
+        if (!$ids) return [];
+        $slots = implode(',', array_fill(0, count($ids), '?'));
+        $statement = Database::connection()->prepare(
+            "SELECT i.order_id, i.quantity, p.name FROM order_items i
+             JOIN products p ON p.id = i.product_id
+             WHERE i.order_id IN ($slots) ORDER BY i.order_id, i.id"
+        );
+        $statement->execute($ids);
+        $products = [];
+        foreach ($statement as $row) {
+            $products[$row['order_id']][] = $row['quantity'] . ' × ' . $row['name'];
+        }
+        return $products;
+    }
+
     public static function forOrder(int $orderId): array
     {
         $pdo = Database::connection();
