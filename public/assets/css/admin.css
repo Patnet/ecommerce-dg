@@ -11,6 +11,21 @@
 * { box-sizing: border-box; }
 body { margin: 0; color: var(--ink); background: var(--ivory); font: 15px/1.5 "Manrope", system-ui, sans-serif; }
 a { color: inherit; }
+/* Lighter Manrope weight for secondary/descriptive text (captions, hints, muted paragraphs) */
+.admin-heading p, .admin-login-form p, .admin-login-copyright, .admin-hint, .admin-empty,
+.admin-crumbs, .admin-gallery figcaption, .admin-upload small, .admin-campaign-timer,
+.dashboard-intro p, .dashboard-metric p, .dashboard-chart-values li, .dashboard-ranking small, .dashboard-campaign p,
+.admin-refund-summary span, .admin-profile-identity div > span:last-child,
+.sales-price-header p, .sales-campaign-empty p, .admin-stock-preview span, .admin-stock-picker-menu p,
+.supplier-table small, .admin-ebay-connection p, .ebay-csv-guidance, .ebay-csv-table small,
+.admin-users-header p, .admin-user-dialog-header p, .admin-user-role-summary dd,
+.dashboard-store-status-content small, #admin-alerts p, #admin-alerts small,
+.profile-intro span, .profile-editor dt, .profile-login span, .profile-login time, .profile-editor p,
+.admin-delivery-confirmed-meta, .admin-delivery-confirmed-date,
+.admin-stat span, .admin-panel dt, .admin-panel thead, .admin-card-header span, .admin-photo-placeholder,
+.sales-price-table .sales-price-original.is-discounted {
+    font-weight: 300;
+}
 a:focus-visible, [tabindex]:focus-visible { outline: 2px solid #aa7731; outline-offset: 3px; }
 .admin-shell { display: grid; grid-template-columns: 235px minmax(0, 1fr); min-height: 100vh; }
 .admin-sidebar {
