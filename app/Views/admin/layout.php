@@ -62,8 +62,8 @@ $notifications = \App\Models\AdminNotifications::forRole($adminRole);
                     '/admin/categories' => ['list', 'Catégories'],
                     '/admin/arrivages' => ['truck', 'Arrivages'],
                     '/admin/catalogue/fournisseur' => ['warehouse', 'Stock fournisseur'],
-                    '/admin/catalogue/ebay' => ['upload', 'Importer une annonce eBay'],
-                    '/admin/catalogue/ebay/csv' => ['download', 'Importer un CSV eBay'],
+                    '/admin/catalogue/ebay' => ['download', 'Importer une annonce eBay'],
+                    '/admin/catalogue/ebay/csv' => ['upload', 'Importer un CSV eBay'],
                 ],
             ];
             if (\App\Core\AdminRoles::isOwner($adminRole)) {
