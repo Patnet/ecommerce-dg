@@ -681,7 +681,7 @@ select.admin-ivory-select:focus-visible { outline: 2px solid #9c7951; outline-of
 .admin-profile-dropdown {
     position: absolute; inset: calc(100% + 10px) 0 auto auto;
     width: min(290px, calc(100vw - 32px)); padding: 0; overflow: hidden;
-    border: 1px solid #e4dace; border-radius: 16px; background: var(--paper);
+    border: 1px solid #e4dace; border-radius: 16px; background: #fff;
     box-shadow: 0 1px 0 #fff inset, 0 18px 40px -14px #4837294a;
     animation: admin-profile-dropdown-in .15s ease;
 }
@@ -691,17 +691,17 @@ select.admin-ivory-select:focus-visible { outline: 2px solid #9c7951; outline-of
 }
 .admin-profile-identity {
     display: flex; align-items: center; gap: 12px; padding: 18px 16px;
-    background: linear-gradient(135deg, var(--sidebar) 0%, #4a382d 100%);
+    background: #fff;
+    border-bottom: 1px solid var(--line);
     overflow-wrap: anywhere;
 }
 .admin-profile-identity .admin-profile-avatar {
-    width: 44px; height: 44px; background: #e9c78e; color: #4a382d;
-    box-shadow: 0 0 0 2px #ffffff30;
+    width: 44px; height: 44px; background: var(--gold); color: #5a4324;
 }
 .admin-profile-identity strong, .admin-profile-identity div > span { display: block; }
-.admin-profile-identity strong { color: #fff; font-size: 14px; }
-.admin-profile-identity div > span { color: #e9c78e; font-size: 12px; font-weight: 450; }
-.admin-profile-identity div > span:last-child { color: #d8c8b8; }
+.admin-profile-identity strong { color: var(--ink); font-size: 14px; }
+.admin-profile-identity div > span { color: #856744; font-size: 12px; font-weight: 450; }
+.admin-profile-identity div > span:last-child { color: var(--muted); }
 .admin-profile-dropdown form, .admin-profile-dropdown > a { padding: 8px; }
 .admin-profile-dropdown form:first-of-type, .admin-profile-dropdown > a:first-of-type { padding-top: 10px; }
 .admin-profile-action {
