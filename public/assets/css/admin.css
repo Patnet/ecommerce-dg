@@ -163,16 +163,6 @@ a:focus-visible, [tabindex]:focus-visible { outline: 2px solid #aa7731; outline-
 
 }
 
-:root {
-    --ink: #383029;
-    --muted: #685c51;
-    --ivory: #f4f0e8;
-    --paper: #fffcf6;
-    --line: #e2d9ce;
-    --gold: #eadcc5;
-    --sidebar: #f8f3ea;
-}
-body { font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
 .admin-shell { grid-template-columns: 248px minmax(0, 1fr); }
 .admin-sidebar { color: var(--ink); border-right: 1px solid var(--line); }
 .admin-topbar { height: 56px; align-items: center; padding: 0 22px; }
