@@ -80,7 +80,7 @@ $registerPage = function (string $path, string $view, array $titles, ?callable $
 
             $pageTitle = $data['_pageTitle'] ?? $title;
             $metaDescription = $data['_metaDescription'] ?? Lang::t('meta.default_description');
-            $metaImage = $data['_metaImage'] ?? '/assets/images/banner.avif';
+            $metaImage = $data['_metaImage'] ?? '/assets/images/og-image.jpg';
             unset($data['_pageTitle'], $data['_metaDescription'], $data['_metaImage']);
             $content = View::render($view, $data);
             $canonicalPath = ($data['_canonicalPath'] ?? Lang::canonicalPath($request->path())) . ($data['_canonicalQuery'] ?? '');
@@ -287,7 +287,7 @@ $productPageData = function (Request $request, array $params) use ($shopPerPage,
         '_pageTitle' => $product['name'],
         '_canonicalPath' => Lang::url('/produit/' . rawurlencode($product['slug'])),
         '_metaDescription' => mb_strimwidth($description, 0, 155, '…'),
-        '_metaImage' => $images[0]['url'] ?? '/assets/images/banner.avif',
+        '_metaImage' => $images[0]['url'] ?? '/assets/images/og-image.jpg',
         'product' => $product,
         'category' => $category,
         'categoryUrl' => $categoryUrl,
@@ -456,7 +456,7 @@ $cartSummaryData = static function (): array {
             'id' => (int) $item['id'],
             'product' => $product,
             'variant' => $variant,
-            'image' => $images[0]['url'] ?? '/assets/images/banner.avif',
+            'image' => $images[0]['url'] ?? '/assets/images/og-image.jpg',
             'quantity' => (int) $item['quantity'],
             'unitPriceCents' => $unitPriceCents,
             'lineTotalCents' => $unitPriceCents * (int) $item['quantity'],
@@ -1405,7 +1405,7 @@ $blogSinglePageData = function (Request $request, array $params) {
     return [
         '_pageTitle' => $post['title'],
         '_metaDescription' => mb_strimwidth((string) $post['excerpt'], 0, 155, '...'),
-        '_metaImage' => $post['featured_image'] ?? '/assets/images/banner.avif',
+        '_metaImage' => $post['featured_image'] ?? '/assets/images/og-image.jpg',
         'post' => $post,
         'relatedPosts' => BlogPost::related((int) $post['id']),
     ];
@@ -1597,7 +1597,7 @@ $registerConfirmation = function (string $fullPath, string $lang) use ($router) 
 
         $items = array_map(static function (array $item): array {
             $images = ProductImage::forProduct((int) $item['product_id']);
-            $item['image'] = $images[0]['url'] ?? '/assets/images/banner.avif';
+            $item['image'] = $images[0]['url'] ?? '/assets/images/og-image.jpg';
             return $item;
         }, OrderItem::detailsForOrder((int) $order['id']));
 

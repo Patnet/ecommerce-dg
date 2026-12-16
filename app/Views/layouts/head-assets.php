@@ -21,11 +21,16 @@
 	<?php if (isset($canonicalPath)): ?>
 	<meta property="og:url" content="<?= htmlspecialchars(config('app.url') . $canonicalPath) ?>">
 	<?php endif; ?>
-	<meta property="og:image" content="<?= htmlspecialchars(config('app.url') . ($metaImage ?? '/assets/images/banner.avif')) ?>">
+	<meta property="og:image" content="<?= htmlspecialchars(config('app.url') . ($metaImage ?? '/assets/images/og-image.jpg')) ?>">
+	<meta property="og:image:type" content="image/jpeg">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<meta property="og:image:alt" content="The Grace Collections by D&amp;G">
 	<meta name="twitter:card" content="summary_large_image">
 	<meta name="twitter:title" content="<?= htmlspecialchars($title ?? config('app.name')) ?>">
 	<meta name="twitter:description" content="<?= htmlspecialchars($metaDescription ?? \App\Core\Lang::t('meta.default_description')) ?>">
-	<meta name="twitter:image" content="<?= htmlspecialchars(config('app.url') . ($metaImage ?? '/assets/images/banner.avif')) ?>">
+	<meta name="twitter:image" content="<?= htmlspecialchars(config('app.url') . ($metaImage ?? '/assets/images/og-image.jpg')) ?>">
+	<meta name="twitter:image:alt" content="The Grace Collections by D&amp;G">
 	<!-- Favicon Icon -->
 	<link rel="icon" type="image/png" sizes="192x192" href="/assets/images/favicon.png?v=2">
     <!-- Google Fonts Css-->
