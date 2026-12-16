@@ -33,6 +33,7 @@ if (!function_exists('config')) {
                     'env' => $env('APP_ENV', 'local'),
                     'url' => rtrim((string) $env('APP_URL', 'https://thegracecollectionsbydg.co.uk'), '/'),
                     'public_url' => $env('APP_PUBLIC_URL', 'https://thegracecollectionsbydg.co.uk'),
+                    'admin_public_access' => filter_var($env('ADMIN_PUBLIC_ACCESS', 'false'), FILTER_VALIDATE_BOOLEAN),
                 ],
                 'database' => [
                     'host' => $env('DB_HOST', '127.0.0.1'),

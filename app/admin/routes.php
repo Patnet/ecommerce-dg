@@ -10,6 +10,10 @@ use App\Services\CatalogImportPreview;
 use App\Services\EbayListingPreview;
 
 $isLocalAdmin = static function (): bool {
+    if (config('app.admin_public_access') === true) {
+        return true;
+    }
+
     $host = strtolower(explode(':', $_SERVER['HTTP_HOST'] ?? '', 2)[0]);
 
     return config('app.env') === 'local'
