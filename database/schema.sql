@@ -305,7 +305,7 @@ CREATE TABLE IF NOT EXISTS admin_users (
     name VARCHAR(100) NOT NULL,
     email VARCHAR(190) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
-    role ENUM('owner','staff','catalogue','orders') NOT NULL,
+    role ENUM('owner','co_owner','staff','catalogue','orders') NOT NULL,
     active TINYINT(1) NOT NULL DEFAULT 1,
     session_version INT UNSIGNED NOT NULL DEFAULT 1,
     totp_secret CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NULL,

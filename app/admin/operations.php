@@ -36,7 +36,7 @@ $users = static function (Request $request) use ($requireAdmin, $adminPage): Res
                 createDgAdmin($db, $request, $role);
             } elseif (in_array($action, ['revoke', 'enable'], true)) {
                 $active = $action === 'enable' ? 1 : 0;
-                $query = $db->prepare("UPDATE admin_users SET active=?, session_version=session_version+1 WHERE id=? AND role IN ('staff','catalogue','orders') AND active<>?");
+                $query = $db->prepare("UPDATE admin_users SET active=?, session_version=session_version+1 WHERE id=? AND role IN ('co_owner','staff','catalogue','orders') AND active<>?");
                 $query->execute([$active, (int) $request->input('id'), $active]);
                 if ($query->rowCount() !== 1) throw new InvalidArgumentException('Cet accès ne peut pas être modifié.');
             } else {

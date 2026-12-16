@@ -35,7 +35,7 @@ ob_start();
                     <span class="admin-status<?= $ebayConnected ? ' admin-status-paid' : '' ?>"><?= $ebayConnected ? 'Renouvellement automatique activé' : 'Autorisation vendeur requise' ?></span>
                 </div>
                 <p><?= $ebayConnected ? 'Le jeton est renouvelé automatiquement lors de la lecture des annonces.' : 'Le propriétaire doit autoriser D&amp;G à accéder au compte vendeur eBay pour activer le renouvellement automatique.' ?></p>
-                <?php if (($_SESSION['admin_role'] ?? '') === 'owner'): ?>
+                <?php if (\App\Core\AdminRoles::isOwner($_SESSION['admin_role'] ?? '')): ?>
                     <form action="/admin/catalogue/ebay/connexion" method="post">
                         <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
                         <button class="admin-button admin-primary"><?= $ebayConnected ? 'Reconnecter eBay' : 'Connecter eBay' ?></button>

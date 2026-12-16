@@ -89,7 +89,7 @@ ob_start();
             <p>Aucun suivi enregistré.</p>
         <?php endif; ?>
     </section>
-    <?php if (($_SESSION['admin_role'] ?? '') === 'owner'): ?>
+    <?php if (\App\Core\AdminRoles::isOwner($_SESSION['admin_role'] ?? '')): ?>
         <?php $canRefundTestOrder = $order['status'] === 'paid' && str_starts_with((string) $order['stripe_session_id'], 'cs_test_') && \App\Services\StripeService::testCheckoutAvailable(); ?>
         <section class="admin-panel admin-refund-panel" aria-labelledby="admin-refund-title">
             <div class="admin-refund-heading">

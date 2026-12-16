@@ -62,7 +62,7 @@ $notifications = \App\Models\AdminNotifications::forRole($adminRole);
                     '/admin/catalogue/ebay/csv' => ['fa-file-csv', 'Importer un CSV eBay'],
                 ],
             ];
-            if ($adminRole === 'owner') {
+            if (\App\Core\AdminRoles::isOwner($adminRole)) {
                 $groups['Site boutique'] = [
                     '/admin/accueil' => ['fa-house', 'Accueil'],
                     '/admin/a-propos' => ['fa-circle-info', 'À propos'],

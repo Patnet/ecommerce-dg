@@ -54,7 +54,7 @@ ob_start();
                 <p>Réouverture manuelle depuis les Réglages.</p>
             <?php endif; ?>
         </div>
-        <?php if (($_SESSION['admin_role'] ?? '') === 'owner'): ?>
+        <?php if (\App\Core\AdminRoles::isOwner($_SESSION['admin_role'] ?? '')): ?>
             <a class="admin-button admin-ghost" href="/admin/reglages#reglages-maintenance"><i class="fa-solid fa-gear" aria-hidden="true"></i> Réglages de maintenance</a>
         <?php endif; ?>
     </section>
