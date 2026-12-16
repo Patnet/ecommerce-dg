@@ -105,7 +105,10 @@ class MailService
                 . htmlspecialchars($subject) . '</h1>'
                 . '<p style="margin:0 0 16px;line-height:1.6;">' . htmlspecialchars(Lang::t('email.order_thanks')) . '</p>'
                 . '<table role="presentation" width="100%" style="border-collapse:collapse;">' . $rows . '</table>'
-                . '<p style="margin:16px 0 24px;font-weight:bold;text-align:right;">'
+                . (empty($order['shipping_method']) ? '' : '<p style="margin:16px 0 0;text-align:right;">'
+                    . htmlspecialchars(Lang::t('checkout.shipping_method')) . ' &middot; '
+                    . htmlspecialchars(Lang::t('checkout.shipping_' . $order['shipping_method'])) . '</p>')
+                . '<p style="margin:4px 0 24px;font-weight:bold;text-align:right;">'
                 . htmlspecialchars(Lang::t('account.total')) . ' &pound;' . number_format($order['total_cents'] / 100, 2) . '</p>'
                 . $shippingHtml
                 . $this->button(Lang::t('account.orders_title'), $publicUrl . Lang::url('/compte/commandes')),

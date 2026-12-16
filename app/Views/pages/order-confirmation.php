@@ -60,6 +60,12 @@ $orderId = (int) $order['id'];
                                 <h2><?= htmlspecialchars(sprintf(Lang::t('confirmation.number'), $orderId)) ?></h2>
                             </div>
                             <p><?= htmlspecialchars(Lang::formatDate($order['created_at'])) ?> · <?= htmlspecialchars(Lang::t('account.order_status_' . $order['status'])) ?></p>
+                            <?php if (!empty($order['shipping_method'])): ?>
+                                <div class="order-summary-total">
+                                    <h3><?= htmlspecialchars(Lang::t('checkout.shipping_method')) ?></h3>
+                                    <h3><?= htmlspecialchars(Lang::t('checkout.shipping_' . $order['shipping_method'])) ?></h3>
+                                </div>
+                            <?php endif; ?>
                             <div class="order-summary-total">
                                 <h3><?= htmlspecialchars(Lang::t('account.total')) ?></h3>
                                 <h3>£<?= number_format($order['total_cents'] / 100, 2) ?></h3>
