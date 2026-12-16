@@ -13,7 +13,7 @@ ob_start();
 ?>
 <div class="admin-ebay-layout">
     <section class="admin-heading">
-        <?= \App\Core\AdminIcons::render('document') ?>
+        <?= \App\Core\AdminIcons::render('upload') ?>
         <div><h1>Importer un fichier eBay</h1><p>Vérifiez les lignes de l’export avant de créer des fiches dans le catalogue D&amp;G.</p></div>
         <a class="admin-button admin-ghost admin-heading-action" href="/admin/catalogue/ebay"><?= \App\Core\AdminIcons::render('arrow-right') ?> Importer par URL</a>
     </section>

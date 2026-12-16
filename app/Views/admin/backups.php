@@ -1,5 +1,5 @@
 <?php ob_start(); ?>
-<section class="admin-heading"><div><h1>Sauvegardes</h1><p>Archives SQL locales de la base D&amp;G.</p></div></section>
+<section class="admin-heading"><?= \App\Core\AdminIcons::render('floppy') ?><div><h1>Sauvegardes</h1><p>Archives SQL locales de la base D&amp;G.</p></div></section>
 <?php if ($saved): ?><p role="status" class="admin-notice">Sauvegarde locale créée.</p><?php endif; ?>
 <?php if ($remoteSaved): ?><p role="status" class="admin-notice">Sauvegarde créée et copiée sur Backblaze.</p><?php endif; ?>
 <?php if ($restored !== null): ?><p role="status" class="admin-notice">Archive restaurée dans la base de contrôle <code><?= htmlspecialchars($restored) ?></code>.</p><?php endif; ?>

@@ -4,7 +4,7 @@ $money = static fn ($cents): string => '£' . number_format((int) $cents / 100, 
 ob_start();
 ?>
 <section class="admin-heading">
-    <?= \App\Core\AdminIcons::render('cube') ?>
+    <?= \App\Core\AdminIcons::render('bag') ?>
     <div><h1>Produits</h1><p>Consultez le catalogue, les prix et les stocks de la boutique.</p></div>
     <a class="admin-button admin-primary admin-heading-action" href="/admin/produits/nouveau"><?= \App\Core\AdminIcons::render('plus') ?> Ajouter un produit</a>
 </section>

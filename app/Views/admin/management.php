@@ -9,7 +9,7 @@ ob_start();
 ?>
 <?php [$sectionIcon, $summary] = match ($section) {
     'arrivages' => ['truck', 'Enregistrez une livraison ou corrigez le stock après un inventaire.'],
-    'soldes' => ['tag', 'Ajustez les prix soldés et planifiez les campagnes de l’accueil.'],
+    'soldes' => ['percent', 'Ajustez les prix soldés et planifiez les campagnes de l’accueil.'],
     default => ['gear', 'Gérez les coordonnées publiques, les retours et les intégrations de la boutique.'],
 }; ?>
 <section class="admin-heading"><?= \App\Core\AdminIcons::render($sectionIcon) ?><div><h1><?= $e($pageTitle) ?></h1><p><?= $e($summary) ?></p></div></section>

@@ -4,6 +4,7 @@ $statusLabels = ['paid' => 'Payée', 'pending' => 'En attente', 'failed' => 'Éc
 ob_start();
 ?>
 <section class="admin-heading">
+    <?= \App\Core\AdminIcons::render('basket') ?>
     <div><h1>Commandes</h1><?php if ($queue !== null): ?><p><?= htmlspecialchars($queue[0]) ?></p><?php endif; ?></div>
     <?php if ($queue !== null): ?><a class="admin-button admin-ghost admin-heading-action" href="/admin/commandes">Toutes les commandes</a><?php endif; ?>
 </section>

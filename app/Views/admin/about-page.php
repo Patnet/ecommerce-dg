@@ -7,7 +7,7 @@ $e = static fn ($value): string => htmlspecialchars((string) $value);
 ob_start();
 ?>
 <section class="admin-heading">
-    <?= \App\Core\AdminIcons::render('document') ?>
+    <?= \App\Core\AdminIcons::render('info') ?>
     <div><h1>À propos</h1><p>Configurez les visuels, les catégories et l’ordre des blocs en FR et EN.</p></div>
     <div class="admin-sale-actions admin-heading-action">
         <a class="admin-button admin-ghost" href="/admin/contenus?page=a-propos">Modifier les textes</a>

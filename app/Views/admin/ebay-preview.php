@@ -7,7 +7,7 @@ ob_start();
 ?>
 <div class="admin-ebay-layout">
     <section class="admin-heading">
-        <?= \App\Core\AdminIcons::render('cube') ?>
+        <?= \App\Core\AdminIcons::render('download') ?>
         <div><h1>Importer une annonce eBay</h1><p>Vérifiez les données de l’annonce et les doublons avant de créer une fiche D&amp;G.</p></div>
         <a class="admin-button admin-ghost admin-heading-action" href="/admin/catalogue/ebay/csv"><?= \App\Core\AdminIcons::render('document') ?> Importer un fichier CSV</a>
     </section>
