@@ -29,6 +29,21 @@ class RoutesTest extends TestCase
         return $router;
     }
 
+    public function test_checkout_prefills_full_name_from_account_when_no_address_saved_yet(): void
+    {
+        $user = User::create('prefill-checkout@example.test', 'correct-password', 'Amara', 'Okafor');
+        $cart = Cart::createForUser($user);
+        CartItem::create($cart, $this->seedProduct(), null, 1);
+        $_SESSION['cart_id'] = $cart;
+        Auth::loginAs($user);
+
+        $router = $this->router();
+        $response = $router->dispatch(Request::fromArray('GET', '/en/commande'));
+
+        $this->assertSame(200, $response->status());
+        $this->assertStringContainsString('value="Amara Okafor"', $response->body());
+    }
+
     public function test_customer_cannot_read_another_customers_cart_or_address(): void
     {
         $owner = User::create('isolation-owner@example.test', 'correct-password', 'Grace', 'D');
@@ -1176,14 +1191,16 @@ class RoutesTest extends TestCase
         }
     }
 
-    public function test_ebay_oauth_callback_shows_the_access_token_on_success(): void
+    public function test_ebay_oauth_callback_saves_credentials_without_disclosing_them(): void
     {
-        putenv('EBAY_OAUTH_SETUP_KEY=correct-key');
+        putenv('EBAY_APP_ID=demo-'.bin2hex(random_bytes(12)));
+        parse_str(parse_url(\App\Services\EbayTokens::begin(), PHP_URL_QUERY), $params);
         \App\Services\EbayOAuth::setFactoryForTests(function () {
             $fake = $this->createMock(HttpClientInterface::class);
             $fake->method('postForm')->willReturn(new HttpResponse(200, json_encode([
                 'access_token' => 'v^1.1#the-token',
                 'expires_in' => 7200,
+                'refresh_token' => 'fake-refresh',
             ])));
 
             return new \App\Services\EbayOAuth($fake);
@@ -1191,14 +1208,17 @@ class RoutesTest extends TestCase
 
         try {
             $response = $this->router()->dispatch(Request::fromArray('GET', '/_ebay-oauth/callback', [
-                'key' => 'correct-key',
+                'state' => $params['state'],
                 'code' => 'some-code',
             ]));
 
             $this->assertSame(200, $response->status());
-            $this->assertStringContainsString('v^1.1#the-token', $response->body());
+            $this->assertStringNotContainsString('v^1.1#the-token', $response->body());
+            $this->assertStringNotContainsString('fake-refresh', $response->body());
+            $this->assertSame('v^1.1#the-token', \App\Services\EbayTokens::access());
+            $this->assertFalse(\App\Services\EbayTokens::consumeState($params['state']));
         } finally {
-            putenv('EBAY_OAUTH_SETUP_KEY');
+            putenv('EBAY_APP_ID');
             \App\Services\EbayOAuth::setFactoryForTests(null);
         }
     }

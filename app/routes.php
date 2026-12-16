@@ -676,10 +676,19 @@ $registerPage('/commande', 'pages/checkout', [
     'fr' => 'Commande',
 ], static function () use ($cartSummaryData): array {
     $user = Auth::user();
+    $checkoutAddresses = $user === null ? [] : Address::forUser((int) $user['id']);
+    if ($user !== null) {
+        $accountFullName = trim($user['first_name'] . ' ' . $user['last_name']);
+        foreach (Address::KINDS as $kind) {
+            if (($checkoutAddresses[$kind]['full_name'] ?? '') === '') {
+                $checkoutAddresses[$kind]['full_name'] = $accountFullName;
+            }
+        }
+    }
     return $cartSummaryData() + [
         'paymentAvailable' => StripeService::checkoutAvailable(),
         'testPayment' => StripeService::testCheckoutAvailable(),
-        'checkoutAddresses' => $user === null ? [] : Address::forUser((int) $user['id']),
+        'checkoutAddresses' => $checkoutAddresses,
     ];
 });
 
@@ -1632,49 +1641,30 @@ $router->get('/merchant-feed.xml', static fn (): Response =>
     Response::xml(\App\Services\MerchantFeed::xml((string) config('app.url')))
 );
 
-// One-time setup routes to obtain an eBay Trading API user access token for
-// the seller account configured in EBAY_SELLER. Not linked from any page;
-// guarded by EBAY_OAUTH_SETUP_KEY. Safe to leave registered — useless to
-// anyone without that key, and the token must still be copied into .env
-// by hand before EbayListingPreview can use it.
 $router->get('/_ebay-oauth/start', function (Request $request): Response {
     $setupKey = (string) config('ebay.oauth_setup_key');
     if ($setupKey === '' || !hash_equals($setupKey, (string) $request->query('key', ''))) {
         return Response::html('Forbidden', 403);
     }
 
-    return Response::redirect(\App\Services\EbayOAuth::authorizeUrl());
+    return Response::redirect(\App\Services\EbayTokens::begin())->withHeader('Referrer-Policy', 'no-referrer');
 });
 
 $router->get('/_ebay-oauth/callback', function (Request $request): Response {
-    $setupKey = (string) config('ebay.oauth_setup_key');
-    if ($setupKey === '' || !hash_equals($setupKey, (string) $request->query('key', ''))) {
-        return Response::html('Forbidden', 403);
+    $state = $request->query('state');
+    if (!is_string($state) || !\App\Services\EbayTokens::consumeState($state)) {
+        return Response::html('Autorisation expirée ou inconnue. Relancez la connexion depuis D&amp;G.', 403);
     }
-
-    $error = (string) $request->query('error', '');
-    if ($error !== '') {
-        return Response::html('<p>eBay a refusé l’autorisation : ' . htmlspecialchars($error) . '</p>', 400);
+    $code = $request->query('code');
+    if (!is_string($code) || $code === '' || $request->query('error')) {
+        return Response::html('Autorisation eBay annulée ou refusée.', 400);
     }
-
-    $code = (string) $request->query('code', '');
-    if ($code === '') {
-        return Response::html('<p>Aucun code d’autorisation reçu.</p>', 400);
-    }
-
     try {
-        $token = \App\Services\EbayOAuth::make()->exchangeCode($code);
+        $tokens = \App\Services\EbayOAuth::make()->exchangeCode($code);
+        \App\Services\EbayTokens::connect($tokens);
     } catch (\RuntimeException $e) {
         return Response::html('<p>' . htmlspecialchars($e->getMessage()) . '</p>', 502);
     }
-
-    $expiresInHours = round(($token['expires_in'] ?? 0) / 3600, 1);
-
-    return Response::html(
-        '<pre style="white-space:pre-wrap;word-break:break-all;font-family:monospace;padding:20px;">'
-        . "Jeton obtenu (valable environ {$expiresInHours} h).\n\n"
-        . "Copiez cette ligne dans .env puis supprimez cette page de l’historique du navigateur :\n\n"
-        . 'EBAY_USER_ACCESS_TOKEN=' . htmlspecialchars((string) $token['access_token'])
-        . '</pre>'
-    );
+    return Response::html('Compte eBay connecté. Renouvellement automatique activé. Retournez dans l’administration D&amp;G.')
+        ->withHeader('Cache-Control', 'no-store')->withHeader('Referrer-Policy', 'no-referrer');
 });

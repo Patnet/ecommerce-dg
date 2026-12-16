@@ -4,38 +4,73 @@ use App\Core\Lang;
 
 $orderId = (int) $order['id'];
 ?>
-<main>
-    <header class="compact-page-heading">
-        <div class="container">
-            <h1><?= htmlspecialchars(Lang::t('confirmation.title')) ?></h1>
-            <p><?= htmlspecialchars(Lang::t('confirmation.thanks')) ?></p>
-        </div>
-    </header>
+<?= \App\Core\View::render('partials/compact-breadcrumb-heading', [
+    'headingTitle' => Lang::t('confirmation.title'),
+    'headingMeta' => Lang::t('confirmation.thanks'),
+]) ?>
 
-    <div class="container checkout-content">
-        <section class="checkout-summary" aria-labelledby="confirmation-order-title">
-            <h2 id="confirmation-order-title"><?= htmlspecialchars(sprintf(Lang::t('confirmation.number'), $orderId)) ?></h2>
-            <p><?= htmlspecialchars(Lang::formatDate($order['created_at'])) ?> · <?= htmlspecialchars(Lang::t('account.order_status_' . $order['status'])) ?></p>
-            <ul class="checkout-lines">
-                <?php foreach ($items as $item): ?>
-                    <li class="checkout-line checkout-line--confirmation">
-                        <div>
-                            <h3><?= htmlspecialchars($item['product_name']) ?></h3>
-                            <?php if ($item['variant_value'] !== null): ?>
-                                <p><?= htmlspecialchars(Lang::t('compare.variant')) ?> · <?= htmlspecialchars($item['variant_value']) ?></p>
-                            <?php endif; ?>
-                            <p><?= htmlspecialchars(Lang::t('account.quantity')) ?> <?= (int) $item['quantity'] ?> × £<?= number_format($item['unit_price_cents'] / 100, 2) ?></p>
+<div class="page-cart">
+    <div class="container">
+        <div class="row">
+            <div class="col-xl-8">
+                <div class="cart-content-box">
+                    <div class="cart-item-table-box">
+                        <div class="cart-item-table">
+                            <div class="cart-item-header">
+                                <span><?= htmlspecialchars(Lang::t('cart.column_product')) ?></span>
+                                <span><?= htmlspecialchars(Lang::t('cart.column_price')) ?></span>
+                                <span><?= htmlspecialchars(Lang::t('account.quantity')) ?></span>
+                                <span><?= htmlspecialchars(Lang::t('cart.subtotal')) ?></span>
+                            </div>
+                            <?php foreach ($items as $item): ?>
+                                <div class="cart-item">
+                                    <div class="cart-item-image-content">
+                                        <div class="cart-item-info-content">
+                                            <div class="cart-item-title">
+                                                <p><?= htmlspecialchars($item['product_name']) ?></p>
+                                                <?php if ($item['variant_value'] !== null): ?>
+                                                    <span class="cart-variant-label"><?= htmlspecialchars(Lang::t('compare.variant')) ?> · <?= htmlspecialchars($item['variant_value']) ?></span>
+                                                <?php endif; ?>
+                                            </div>
+                                            <div class="cart-item-price">
+                                                <p><small class="cart-mobile-price-label"><?= htmlspecialchars(Lang::t('cart.unit_price')) ?></small> £<?= number_format($item['unit_price_cents'] / 100, 2) ?></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="cart-item-quantity-total">
+                                        <span><?= htmlspecialchars(Lang::t('account.quantity')) ?> <?= (int) $item['quantity'] ?></span>
+                                        <div class="cart-item-subtotal">
+                                            <small class="cart-mobile-price-label"><?= htmlspecialchars(Lang::t('cart.subtotal')) ?></small>
+                                            <p>£<?= number_format($item['unit_price_cents'] * $item['quantity'] / 100, 2) ?></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
                         </div>
-                        <strong>£<?= number_format($item['unit_price_cents'] * $item['quantity'] / 100, 2) ?></strong>
-                    </li>
-                <?php endforeach; ?>
-            </ul>
-            <div class="checkout-total">
-                <h3><?= htmlspecialchars(Lang::t('account.total')) ?></h3>
-                <strong>£<?= number_format($order['total_cents'] / 100, 2) ?></strong>
+                    </div>
+                    <?php require __DIR__ . '/../partials/order-shipping-address.php'; ?>
+                </div>
             </div>
-            <?php require __DIR__ . '/../partials/order-shipping-address.php'; ?>
-            <a class="btn-default btn-accent" href="<?= Lang::url('/compte/commandes/' . $orderId) ?>"><?= htmlspecialchars(Lang::t('confirmation.view_order')) ?></a>
-        </section>
+
+            <div class="col-xl-4">
+                <div class="page-single-sidebar right-side-sidebar">
+                    <div class="order-summary-box">
+                        <div class="order-summary-content-box">
+                            <div class="order-summary-box-title">
+                                <h2><?= htmlspecialchars(sprintf(Lang::t('confirmation.number'), $orderId)) ?></h2>
+                            </div>
+                            <p><?= htmlspecialchars(Lang::formatDate($order['created_at'])) ?> · <?= htmlspecialchars(Lang::t('account.order_status_' . $order['status'])) ?></p>
+                            <div class="order-summary-total">
+                                <h3><?= htmlspecialchars(Lang::t('account.total')) ?></h3>
+                                <h3>£<?= number_format($order['total_cents'] / 100, 2) ?></h3>
+                            </div>
+                        </div>
+                        <div class="order-checkout-button">
+                            <a class="btn-default btn-accent" href="<?= Lang::url('/compte/commandes/' . $orderId) ?>"><?= htmlspecialchars(Lang::t('confirmation.view_order')) ?></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-</main>
+</div>

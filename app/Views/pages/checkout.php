@@ -103,6 +103,7 @@ use App\Models\Address;
                             <div class="order-summary-content-box">
                                 <div class="order-summary-box-title">
                                     <h2><?= htmlspecialchars(Lang::t('cart.summary')) ?></h2>
+                                    <p class="mt-2 mb-0"><a class="checkout-edit" href="<?= Lang::url('/panier') ?>"><?= htmlspecialchars(Lang::t('checkout.edit_cart')) ?></a></p>
                                 </div>
                                 <div class="order-summary-total">
                                     <h3><?= htmlspecialchars(Lang::t('cart.subtotal')) ?></h3>
@@ -124,7 +125,6 @@ use App\Models\Address;
                                     <p><?= htmlspecialchars(Lang::t('checkout.payment_unavailable')) ?></p>
                                 <?php endif; ?>
                             </div>
-                            <p class="mt-3"><a class="checkout-edit" href="<?= Lang::url('/panier') ?>"><?= htmlspecialchars(Lang::t('checkout.edit_cart')) ?></a></p>
                         </div>
                     </div>
                 </div>
