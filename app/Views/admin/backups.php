@@ -16,8 +16,15 @@
     </form>
     <?php if ($files === []): ?><p>Aucune sauvegarde disponible.</p><?php endif; ?>
     <?php foreach ($files as $file): ?>
+        <?php
+            $name = basename($file);
+            $backupDate = null;
+            if (preg_match('/(\d{8})-(\d{6})/', $name, $m)) {
+                $backupDate = DateTimeImmutable::createFromFormat('Ymd-His', $m[1] . '-' . $m[2]);
+            }
+        ?>
         <div class="admin-inline-form">
-            <span><?= htmlspecialchars(basename($file)) ?> · <?= number_format(filesize($file) / 1024, 1, ',', ' ') ?> Ko</span>
+            <span><?php if ($backupDate !== false && $backupDate !== null): ?><strong><?= $backupDate->format('d/m/Y') ?></strong> - <?php endif; ?><?= htmlspecialchars($name) ?> · <?= number_format(filesize($file) / 1024, 1, ',', ' ') ?> Ko</span>
             <div class="admin-sale-actions">
                 <a class="admin-button" href="/admin/sauvegardes/<?= rawurlencode(basename($file)) ?>">Télécharger</a>
                 <button type="button" class="admin-button" data-admin-dialog="backup-restore-dialog"

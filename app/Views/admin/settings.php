@@ -203,14 +203,17 @@ $integrations = array_replace(array_flip(['telegram', 'stripe', 'ultramsg', 'b2'
         <?php endforeach; ?>
     </div>
         <section class="settings-telegram-guide" id="integration-telegram-guide">
-            <h4>Configurer le bot Telegram</h4>
+            <div class="settings-telegram-guide-header">
+                <span class="settings-telegram-guide-icon" aria-hidden="true"><i class="fa-brands fa-telegram"></i></span>
+                <h4>Configurer le bot Telegram</h4>
+            </div>
             <ol>
-                <li>Créez le bot avec <a class="dashboard-text-link" href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer">@BotFather</a> et <code>/newbot</code>.</li>
-                <li>Collez le jeton ci-dessus et enregistrez. Dans Telegram, démarrez le bot et envoyez <code>/dg_chat</code>. Dans un groupe, utilisez <code>/dg_chat@NomDuBot</code>.</li>
-                <li>Recherchez le Chat ID, copiez-le dans le formulaire et enregistrez avant d’envoyer un test.</li>
+                <li><span class="settings-telegram-guide-step" aria-hidden="true">1</span><p>Créez le bot avec <a class="dashboard-text-link" href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer">@BotFather</a> et <code>/newbot</code>.</p></li>
+                <li><span class="settings-telegram-guide-step" aria-hidden="true">2</span><p>Collez le jeton ci-dessus et enregistrez. Dans Telegram, démarrez le bot et envoyez <code>/dg_chat</code>. Dans un groupe, utilisez <code>/dg_chat@NomDuBot</code>.</p></li>
+                <li><span class="settings-telegram-guide-step" aria-hidden="true">3</span><p>Recherchez le Chat ID, copiez-le dans le formulaire et enregistrez avant d’envoyer un test.</p></li>
             </ol>
             <?php if ($telegramChatIds !== null): ?>
-                <p role="status"><?= $telegramChatIds === [] ? 'Aucune conversation trouvée. Envoyez /dg_chat au bot et relancez la recherche.' : 'Chat ID trouvé : ' . $e(implode(', ', $telegramChatIds)) ?></p>
+                <p role="status" class="settings-telegram-guide-status"><?= $telegramChatIds === [] ? 'Aucune conversation trouvée. Envoyez /dg_chat au bot et relancez la recherche.' : 'Chat ID trouvé : ' . $e(implode(', ', $telegramChatIds)) ?></p>
             <?php endif; ?>
             <form method="post" action="/admin/reglages#integration-telegram-guide" class="settings-telegram-actions">
                 <input type="hidden" name="csrf_token" value="<?= $csrf ?>">

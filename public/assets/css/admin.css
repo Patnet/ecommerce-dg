@@ -916,14 +916,56 @@ select.admin-ivory-select:focus-visible { outline: 2px solid #9c7951; outline-of
 }
 .settings-telegram-guide {
     scroll-margin-top: 85px;
-    padding: 14px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: var(--ivory);
+    padding: 18px 20px 20px;
+    border: 1px solid #e4dace;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #fffcf6 0%, var(--ivory) 100%);
+    box-shadow: 0 1px 0 #fff inset, 0 10px 24px -18px rgba(48, 36, 30, 0.35);
 }
-.settings-telegram-guide h4 { margin: 0; font-size: 14px; }
-.settings-telegram-guide ol { padding-inline-start: 20px; margin: 8px 0 14px; }
-.settings-telegram-guide li + li { margin-top: 6px; }
+.settings-telegram-guide-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.settings-telegram-guide-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--sidebar);
+    color: #e9c78e;
+    font-size: 16px;
+    flex: none;
+}
+.settings-telegram-guide h4 { margin: 0; font-size: 15px; color: var(--ink); }
+.settings-telegram-guide ol { list-style: none; padding: 0; margin: 0 0 14px; display: flex; flex-direction: column; gap: 10px; }
+.settings-telegram-guide ol li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 12px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+.settings-telegram-guide ol li p { margin: 0; line-height: 1.5; }
+.settings-telegram-guide-step {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: #5a4324;
+    font-weight: 700;
+    font-size: 12px;
+    margin-top: 1px;
+}
+.settings-telegram-guide code {
+    background: var(--ivory);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 1px 5px;
+}
+.settings-telegram-guide-status { font-weight: 650; }
 .settings-telegram-guide [role="status"] { font-weight: 650; }
 
 .settings-shortcuts {
