@@ -3,9 +3,9 @@ $money = static fn ($cents): string => '£' . number_format((int) $cents / 100, 
 $e = static fn ($value): string => htmlspecialchars((string) $value);
 $statusLabels = ['paid' => 'Payée', 'pending' => 'En attente', 'failed' => 'Échouée', 'refunded' => 'Remboursée'];
 $metrics = [
-    ['fa-sterling-sign', 'Total payé', $money($sales['total_cents'])],
-    ['fa-bag-shopping', 'Commandes payées', (int) $sales['order_count']],
-    ['fa-basket-shopping', 'Panier moyen', $money($sales['average_cents'])],
+    ['currency-gbp', 'Total payé', $money($sales['total_cents'])],
+    ['bag', 'Commandes payées', (int) $sales['order_count']],
+    ['basket', 'Panier moyen', $money($sales['average_cents'])],
 ];
 $catalogueMetrics = [
     ['cube', 'Produits', $stats['products']],
@@ -75,7 +75,7 @@ ob_start();
         <div class="dashboard-metrics">
             <?php foreach ($metrics as [$icon, $label, $value]): ?>
                 <div class="admin-panel dashboard-metric">
-                    <i class="fa-solid <?= $icon ?>" aria-hidden="true"></i>
+                    <?= \App\Core\AdminIcons::render($icon) ?>
                     <div><p><?= $e($label) ?></p><strong><?= $e($value) ?></strong></div>
                 </div>
             <?php endforeach; ?>

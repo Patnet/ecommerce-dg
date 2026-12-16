@@ -582,6 +582,10 @@ select.admin-ivory-select:focus-visible { outline: 2px solid #9c7951; outline-of
     width: 38px; height: 38px; display: grid; place-items: center; flex: none;
     border-radius: 9px; color: #705337; background: #f0e5d4;
 }
+.dashboard-metric > svg.admin-nav-svg {
+    width: 20px; height: 20px; box-sizing: content-box; padding: 9px; display: block; flex: none;
+    border-radius: 9px; color: #705337; background: #f0e5d4;
+}
 .dashboard-metric p { margin: 0 0 4px; color: var(--muted); font-size: 13px; }
 .dashboard-metric strong { display: block; overflow-wrap: anywhere; font-size: clamp(22px, 2.5vw, 31px); line-height: 1.15; font-variant-numeric: tabular-nums; }
 .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); align-items: stretch; gap: 16px; }
@@ -692,6 +696,7 @@ select.admin-ivory-select:focus-visible { outline: 2px solid #9c7951; outline-of
     .dashboard-metrics { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
     .dashboard-metric { padding: 12px; gap: 9px; }
     .dashboard-metric > i { width: 30px; height: 30px; }
+    .dashboard-metric > svg.admin-nav-svg { width: 16px; height: 16px; padding: 7px; }
 }
 @media (max-width: 520px) {
     .dashboard-period { width: 100%; }
@@ -1403,7 +1408,8 @@ select.admin-ivory-select:focus-visible { outline: 2px solid #9c7951; outline-of
 .admin-topbar-search:focus-within { outline:2px solid #a87c48; }
 .admin-shortcut, .admin-profile-caption { font-size:13px; line-height:1.15; color:var(--muted); }
 .admin-shortcut strong, .admin-profile-caption strong { display:block; font-size:14px; margin-block:2px; color:var(--ink); }
-.admin-shortcut i, .admin-calendar summary i:first-child, .admin-shortcut svg.admin-nav-svg, .admin-calendar summary svg.admin-nav-svg:first-child { display:grid; place-items:center; width:32px; height:32px; border-radius:10px; background:#f3e5cf; color:#835c33; font-size:15px; }
+.admin-shortcut i, .admin-calendar summary i:first-child { display:grid; place-items:center; width:32px; height:32px; border-radius:10px; background:#f3e5cf; color:#835c33; font-size:15px; }
+.admin-shortcut svg.admin-nav-svg, .admin-calendar summary svg.admin-nav-svg:first-child { display:block; box-sizing:content-box; width:18px; height:18px; padding:7px; border-radius:10px; background:#f3e5cf; color:#835c33; flex:none; }
 .admin-shortcut:first-of-type i, .admin-shortcut:first-of-type svg.admin-nav-svg { background:#e4eee5; color:#315940; }
 .admin-shortcut:nth-of-type(3) i, .admin-shortcut:nth-of-type(3) svg.admin-nav-svg { background:#f5e4d8; color:#99593b; }
 .admin-calendar { position:relative; }
