@@ -20,37 +20,39 @@ final class TelegramOrderAlert
             }
             $id = (int) $order['id'];
             $total = number_format((int) $order['total_cents'] / 100, 2, '.', ',');
-            $marker = config('app.env') === 'production' ? '' : '[TEST] ';
-            $heading = "{$marker}D&G · Commande n° {$id} payée";
+            $marker = config('app.env') === 'production' ? '' : '🧪 <b>[TEST]</b> ';
+            $heading = "🛍 {$marker}<b>D&amp;G · Commande n° {$id} payée</b>";
             $url = config('app.url') . "/admin/commandes/{$id}";
             $host = strtolower(trim((string) parse_url($url, PHP_URL_HOST), '[]'));
             $local = in_array($host, ['localhost', '127.0.0.1', '::1'], true);
             $linkButton = $local
-                ? ['text' => 'Copier le lien MAMP', 'copy_text' => ['text' => $url]]
-                : ['text' => "Voir la commande n° {$id}", 'url' => $url];
-            $summary = "Total : £{$total}\n" . ($local ? "Lien MAMP à ouvrir dans Chrome sur ce Mac :\n" : '') . $url;
+                ? ['text' => '🔗 Copier le lien MAMP', 'copy_text' => ['text' => $url]]
+                : ['text' => "🔗 Voir la commande n° {$id}", 'url' => $url];
+            $summary = "💰 <b>Total : £{$total}</b>"
+                . ($local ? "\n<i>Lien MAMP à ouvrir dans Chrome sur ce Mac :</i>\n" . self::escape($url) : '');
+            $divider = '────────────';
             $lines = [];
-            $length = strlen($heading) + strlen($summary) + 4;
+            $length = strlen($heading) + strlen($divider) + strlen($summary) + 8;
             foreach (OrderItem::detailsForOrder($id) as $item) {
                 $variant = trim((string) $item['variant_value']);
-                $line = '• ' . (int) $item['quantity'] . ' × ' . $item['product_name'];
+                $line = '▪️ <b>' . (int) $item['quantity'] . '×</b> ' . self::escape($item['product_name']);
                 if ($variant !== '') {
-                    $line .= ' — Variante : ' . $variant;
+                    $line .= ' <i>· ' . self::escape($variant) . '</i>';
                 }
 
                 if ($lines !== [] && $length + strlen($line) + 1 > 4000) {
-                    if (!self::send($heading . "\n\n" . implode("\n", $lines) . "\n\n" . $summary, $linkButton)) {
+                    if (!self::send($heading . "\n{$divider}\n" . implode("\n", $lines) . "\n{$divider}\n" . $summary, $linkButton)) {
                         throw new \RuntimeException('Envoi Telegram incomplet.');
                     }
                     $lines = [];
-                    $length = strlen($heading) + strlen($summary) + 4;
+                    $length = strlen($heading) + strlen($divider) + strlen($summary) + 8;
                 }
                 $lines[] = $line;
                 $length += strlen($line) + 1;
             }
 
-            $items = $lines === [] ? '' : implode("\n", $lines) . "\n\n";
-            if (self::send($heading . "\n\n" . $items . $summary, $linkButton)) return;
+            $items = $lines === [] ? '' : implode("\n", $lines) . "\n{$divider}\n";
+            if (self::send($heading . "\n{$divider}\n" . $items . $summary, $linkButton)) return;
         } catch (\Throwable) {
             // A notification failure must not undo the payment or expose credentials.
         }
@@ -62,7 +64,7 @@ final class TelegramOrderAlert
         if (!self::configured()) {
             return false;
         }
-        $fields = ['chat_id' => config('telegram.chat_id'), 'text' => $text];
+        $fields = ['chat_id' => config('telegram.chat_id'), 'text' => $text, 'parse_mode' => 'HTML'];
         if ($linkButton !== null) {
             $fields['reply_markup'] = json_encode(['inline_keyboard' => [[$linkButton]]], JSON_THROW_ON_ERROR);
         }
@@ -87,6 +89,11 @@ final class TelegramOrderAlert
             }
         }
         return array_values(array_unique($ids));
+    }
+
+    private static function escape(string $text): string
+    {
+        return str_replace(['&', '<', '>'], ['&amp;', '&lt;', '&gt;'], $text);
     }
 
     private static function call(string $method, array $fields): ?array
