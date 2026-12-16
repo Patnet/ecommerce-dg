@@ -67,7 +67,7 @@ ob_start();
                 <button class="admin-button admin-primary"><?= empty($order['shipped_at']) ? 'Marquer comme expédiée' : 'Mettre à jour le suivi' ?></button>
             </form>
             <?php if (!empty($order['shipped_at'])): ?>
-                <form method="post" class="admin-form">
+                <form method="post" class="admin-form admin-form-deliver">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token()) ?>">
                     <input type="hidden" name="action" value="deliver">
                     <label class="admin-check"><input type="checkbox" name="received" value="1" required> Le colis a été reçu</label>
