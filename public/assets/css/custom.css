@@ -969,6 +969,7 @@ header.main-header .header-sticky.active{
 
 .shop-login-modal .shop-auth-body{
 	padding: 16px 0 0;
+	overflow-x: hidden;
 }
 
 .shop-auth-divider{

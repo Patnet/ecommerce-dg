@@ -49,7 +49,6 @@
                             <label class="form-label" for="shopRegisterPassword"><?= htmlspecialchars(\App\Core\Lang::t('shop.login_password')) ?></label>
                             <span class="customer-auth-password"><input placeholder="••••••••" class="form-control" type="password" id="shopRegisterPassword" name="password" autocomplete="new-password" required><button type="button" class="customer-auth-password-toggle" hidden aria-controls="shopRegisterPassword" aria-label="<?= htmlspecialchars(\App\Core\Lang::t('auth.show_password')) ?>" data-hide-label="<?= htmlspecialchars(\App\Core\Lang::t('auth.hide_password')) ?>"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></span>
                         </div>
-                        <p class="small"><a class="text-decoration-underline" href="<?= \App\Core\Lang::url('/confidentialite') ?>"><?= htmlspecialchars(\App\Core\Lang::t('nav.privacy')) ?></a></p>
                         <button class="btn-default w-100" type="submit"><?= htmlspecialchars(\App\Core\Lang::t('shop.login_register')) ?></button>
                         <hr class="shop-auth-divider">
                         <button class="shop-auth-switch" type="button" data-auth-switch="login"><?= htmlspecialchars(\App\Core\Lang::t('shop.login_title')) ?></button>
