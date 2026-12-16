@@ -18,6 +18,9 @@ $notifications = \App\Models\AdminNotifications::forRole($adminRole);
     <meta name="robots" content="noindex, nofollow">
     <title><?= htmlspecialchars($pageTitle ?? 'Tableau de bord') ?> | Administration D&amp;G</title>
     <link rel="icon" href="/assets/images/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/all.min.css">
     <?php if ($productDescriptionEditor ?? false): ?>
         <link rel="stylesheet" href="/assets/vendor/quill/quill.css">

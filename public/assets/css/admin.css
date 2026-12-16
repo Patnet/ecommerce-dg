@@ -9,7 +9,7 @@
     --sidebar: #30241e;
 }
 * { box-sizing: border-box; }
-body { margin: 0; color: var(--ink); background: var(--ivory); font: 15px/1.5 system-ui, sans-serif; }
+body { margin: 0; color: var(--ink); background: var(--ivory); font: 15px/1.5 "Manrope", system-ui, sans-serif; }
 a { color: inherit; }
 a:focus-visible, [tabindex]:focus-visible { outline: 2px solid #aa7731; outline-offset: 3px; }
 .admin-shell { display: grid; grid-template-columns: 235px minmax(0, 1fr); min-height: 100vh; }
