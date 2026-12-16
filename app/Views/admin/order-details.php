@@ -71,7 +71,7 @@ ob_start();
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\App\Core\Csrf::token()) ?>">
                     <input type="hidden" name="action" value="deliver">
                     <label class="admin-check"><input type="checkbox" name="received" value="1" required> Le colis a été reçu</label>
-                    <button class="admin-button">Confirmer la livraison</button>
+                    <button class="admin-button admin-primary">Confirmer la livraison</button>
                 </form>
             <?php endif; ?>
         <?php elseif (!empty($order['tracking_number'])): ?>
