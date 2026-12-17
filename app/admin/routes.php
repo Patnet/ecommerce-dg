@@ -81,10 +81,20 @@ $router->get('/admin', static function (Request $request) use ($requireAdmin): R
     }
     $campaign = StorefrontCampaign::active();
     $countries = \App\Models\CountryActivity::breakdown($period, $filter, $params);
+    $countryPerPage = 5;
+    $pages = max(1, (int) ceil(count($countries) / $countryPerPage));
+    $rawCountryPage = $request->query('pays', 1);
+    $page = is_scalar($rawCountryPage) ? min($pages, max(1, (int) $rawCountryPage)) : 1;
+    $countries = array_slice($countries, ($page - 1) * $countryPerPage, $countryPerPage, true);
+    $adminPath = '/admin';
+    $paginationPageParam = 'pays';
+    $paginationFilters = $period === 'all' ? [] : ['period' => $period];
+    $paginationAnchor = '#dashboard-country-title';
     $maintenance = \App\Services\StorefrontMaintenance::status();
 
     return Response::html(View::render('admin/dashboard', compact(
-        'stats', 'orders', 'orderLabels', 'campaign', 'periods', 'period', 'sales', 'topProducts', 'margin', 'dailySales', 'actions', 'countries', 'maintenance'
+        'stats', 'orders', 'orderLabels', 'campaign', 'periods', 'period', 'sales', 'topProducts', 'margin', 'dailySales', 'actions', 'countries', 'maintenance',
+        'page', 'pages', 'adminPath', 'paginationPageParam', 'paginationFilters', 'paginationAnchor'
     )));
 });
 

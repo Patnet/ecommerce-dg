@@ -205,6 +205,7 @@ ob_start();
                     </tbody>
                 </table>
             </div>
+            <?php require __DIR__ . '/pagination.php'; ?>
         <?php endif; ?>
     </section>
     <section class="admin-panel dashboard-margin" aria-labelledby="dashboard-margin-title">
