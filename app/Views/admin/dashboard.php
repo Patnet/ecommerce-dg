@@ -136,7 +136,7 @@ ob_start();
                                     <th scope="row" class="order-products">
                                         <a href="/admin/commandes/<?= (int) $order['id'] ?>">
                                             <?php foreach ($orderLabels[$order['id']] ?? [] as $label): ?>
-                                                <span><?= $e($label) ?></span>
+                                                <span title="<?= $e($label) ?>"><?= $e($label) ?></span>
                                             <?php endforeach; ?>
                                             <small>Commande n° <?= (int) $order['id'] ?></small>
                                         </a>
@@ -193,7 +193,10 @@ ob_start();
                     <tbody>
                         <?php foreach ($countries as $code => $counts): ?>
                             <tr>
-                                <th scope="row"><?= $e($code === 'ZZ' ? 'Pays inconnu' : (Locale::getDisplayRegion('und_' . $code, 'fr') ?: $code)) ?></th>
+                                <th scope="row" class="dashboard-country-cell">
+                                    <?php if ($code !== 'ZZ'): ?><span class="dashboard-country-flag" aria-hidden="true"><?= \App\Models\CountryActivity::flagEmoji($code) ?></span><?php endif; ?>
+                                    <?= $e($code === 'ZZ' ? 'Pays inconnu' : (Locale::getDisplayRegion('und_' . $code, 'fr') ?: $code)) ?>
+                                </th>
                                 <?php foreach (['orders', 'visit', 'review', 'question'] as $metric): ?>
                                     <td><?= number_format($counts[$metric] ?? 0, 0, ',', ' ') ?></td>
                                 <?php endforeach; ?>

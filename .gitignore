@@ -11,3 +11,5 @@ storage/admin-backups/
 storage/ebay-oauth/
 
 storage/imports-ebay/
+
+storage/geoip/

@@ -6,19 +6,49 @@ use App\Core\Database;
 
 final class CountryActivity
 {
+    private static ?\GeoIp2\Database\Reader $geoReader = null;
+
     public static function record(string $event): void
     {
         if (!empty($_SESSION['admin_id'])) {
             return;
         }
 
-        // This is a server parameter supplied by trusted ingress, never an HTTP header from the browser.
-        $country = self::code($_SERVER['DG_VISITOR_COUNTRY'] ?? null);
+        $country = self::detect($_SERVER);
         Database::connection()->prepare(
             'INSERT INTO storefront_country_activity (activity_day, country, event_type, event_count)
              VALUES (CURRENT_DATE, ?, ?, 1)
              ON DUPLICATE KEY UPDATE event_count = event_count + 1'
         )->execute([$country, $event]);
+    }
+
+    /**
+     * Resolves a visitor's country from a trusted ingress header when one is
+     * configured (never a spoofable browser header), falling back to a local
+     * GeoLite2 IP lookup so country data works even without a GeoIP-aware
+     * reverse proxy in front of the app.
+     *
+     * @param array<string, mixed> $server
+     */
+    public static function detect(array $server): string
+    {
+        $header = self::code($server['DG_VISITOR_COUNTRY'] ?? null);
+        if ($header !== 'ZZ') {
+            return $header;
+        }
+
+        $ip = $server['REMOTE_ADDR'] ?? null;
+        if (!is_string($ip) || $ip === '') {
+            return 'ZZ';
+        }
+
+        try {
+            self::$geoReader ??= new \GeoIp2\Database\Reader(__DIR__ . '/../../storage/geoip/GeoLite2-Country.mmdb');
+
+            return self::code(self::$geoReader->country($ip)->country->isoCode);
+        } catch (\Throwable) {
+            return 'ZZ';
+        }
     }
 
     public static function code(?string $value): string
@@ -28,6 +58,15 @@ final class CountryActivity
             return 'GB';
         }
         return $country !== 'XX' && preg_match('/\A[A-Z]{2}\z/', $country) ? $country : 'ZZ';
+    }
+
+    public static function flagEmoji(string $code): string
+    {
+        if (!preg_match('/\A[A-Z]{2}\z/', $code)) {
+            return '🏳️';
+        }
+
+        return mb_chr(0x1F1E6 + (ord($code[0]) - 65)) . mb_chr(0x1F1E6 + (ord($code[1]) - 65));
     }
 
     public static function breakdown(string $period, string $orderFilter, array $params): array

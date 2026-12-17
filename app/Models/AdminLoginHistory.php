@@ -28,7 +28,7 @@ final class AdminLoginHistory
             default => 'Inconnu',
         };
         $ip = filter_var($server['REMOTE_ADDR'] ?? null, FILTER_VALIDATE_IP) ?: null;
-        $country = CountryActivity::code($server['DG_VISITOR_COUNTRY'] ?? null);
+        $country = CountryActivity::detect($server);
         Database::connection()->prepare(
             'INSERT INTO admin_login_history (admin_user_id, ip_address, device, browser, country, logged_in_at)
              VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP())'

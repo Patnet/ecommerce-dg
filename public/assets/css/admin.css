@@ -612,6 +612,13 @@ select.admin-ivory-select:focus-visible { outline: 2px solid #9c7951; outline-of
 .dashboard-orders :is(th, td):last-child { text-align: right; font-variant-numeric: tabular-nums; }
 .dashboard-orders th[scope="row"] a { font-weight: 700; }
 .dashboard-orders tr:last-child td, .dashboard-orders tbody tr:last-child th { border-bottom: 0; }
+.dashboard-orders th.order-products { max-width: 260px; }
+.dashboard-country-cell { display: flex; align-items: center; gap: 8px; }
+.dashboard-country-flag { font-size: 16px; line-height: 1; }
+.dashboard-orders .order-products a { overflow-wrap: normal; }
+.dashboard-orders .order-products span {
+    display: block; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 .dashboard-catalogue {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(88px, 100%), 1fr));
