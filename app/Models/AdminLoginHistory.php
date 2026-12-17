@@ -45,12 +45,21 @@ final class AdminLoginHistory
         return $query->fetchAll();
     }
 
-    public static function recent(): array
+    public static function recent(int $limit = 10, int $offset = 0): array
     {
-        return Database::connection()->query(
+        $query = Database::connection()->prepare(
             'SELECT u.name, h.ip_address, h.device, h.browser, h.country, h.logged_in_at
              FROM admin_login_history h JOIN admin_users u ON u.id = h.admin_user_id
-             ORDER BY h.id DESC LIMIT 10'
-        )->fetchAll();
+             ORDER BY h.id DESC LIMIT ? OFFSET ?'
+        );
+        $query->bindValue(1, $limit, \PDO::PARAM_INT);
+        $query->bindValue(2, $offset, \PDO::PARAM_INT);
+        $query->execute();
+        return $query->fetchAll();
+    }
+
+    public static function count(): int
+    {
+        return (int) Database::connection()->query('SELECT COUNT(*) FROM admin_login_history')->fetchColumn();
     }
 }

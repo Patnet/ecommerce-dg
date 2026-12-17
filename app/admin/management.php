@@ -137,10 +137,18 @@ foreach (['arrivages' => 'Arrivages', 'soldes' => 'Soldes et campagnes', 'reglag
             ? array_map(static fn ($key, $field) => Setting::get($key, $field[1]), array_keys($settings), array_values($settings))
             : [];
 
-        $adminLogins = $section === 'reglages' ? \App\Models\AdminLoginHistory::recent() : [];
+        $adminLogins = [];
+        $loginPage = $loginPages = 1;
+        if ($section === 'reglages') {
+            $loginPerPage = 5;
+            $loginPages = max(1, (int) ceil(\App\Models\AdminLoginHistory::count() / $loginPerPage));
+            $rawLoginPage = $request->query('connexions', 1);
+            $loginPage = is_scalar($rawLoginPage) ? min($loginPages, max(1, (int) $rawLoginPage)) : 1;
+            $adminLogins = \App\Models\AdminLoginHistory::recent($loginPerPage, ($loginPage - 1) * $loginPerPage);
+        }
 
         return Response::html(View::render('admin/management', compact(
-            'section', 'pageTitle', 'adminPath', 'saved', 'error', 'products', 'campaignProducts', 'page', 'pages', 'variants', 'campaigns', 'campaign', 'linkedProducts', 'campaignFormOpen', 'saleFormId', 'submittedSale', 'discountCount', 'paginationFilters', 'settings', 'values', 'stockInput', 'telegramChatIds', 'b2TestError', 'adminLogins'
+            'section', 'pageTitle', 'adminPath', 'saved', 'error', 'products', 'campaignProducts', 'page', 'pages', 'variants', 'campaigns', 'campaign', 'linkedProducts', 'campaignFormOpen', 'saleFormId', 'submittedSale', 'discountCount', 'paginationFilters', 'settings', 'values', 'stockInput', 'telegramChatIds', 'b2TestError', 'adminLogins', 'loginPage', 'loginPages'
         )), $error === null ? 200 : 422);
     };
 

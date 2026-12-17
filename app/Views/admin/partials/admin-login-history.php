@@ -9,7 +9,7 @@ $london = new DateTimeZone('Europe/London');
     <?php if ($adminLogins === []): ?>
         <p class="settings-card-note">Les nouvelles connexions réussies apparaîtront ici. L’historique commence à partir de maintenant.</p>
     <?php else: ?>
-        <p class="admin-hint">Les 10 dernières connexions réussies, à l’heure de Londres.</p>
+        <p class="admin-hint">Connexions réussies, à l’heure de Londres.</p>
         <div class="admin-table-scroll" tabindex="0" role="region" aria-label="Historique des connexions">
             <table>
                 <thead><tr><th scope="col">Compte</th><th scope="col">Date</th><th scope="col">Appareil</th><th scope="col">Navigateur</th><th scope="col">Adresse IP</th><th scope="col">Pays</th></tr></thead>
@@ -28,11 +28,22 @@ $london = new DateTimeZone('Europe/London');
                             <td><?= $e($login['device']) ?></td>
                             <td><?= $e($login['browser']) ?></td>
                             <td><code><?= $e($login['ip_address'] ?? 'Inconnue') ?></code></td>
-                            <td><?= $e($country) ?></td>
+                            <td>
+                                <?php if ($login['country'] !== null): ?><span aria-hidden="true"><?= \App\Models\CountryActivity::flagEmoji($login['country']) ?></span> <?php endif; ?>
+                                <?= $e($country) ?>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
             </table>
         </div>
+        <?php
+        $page = $loginPage;
+        $pages = $loginPages;
+        $paginationPageParam = 'connexions';
+        $paginationFilters = [];
+        $paginationAnchor = '#reglages-connexions';
+        require __DIR__ . '/../pagination.php';
+        ?>
     <?php endif; ?>
 </section>
