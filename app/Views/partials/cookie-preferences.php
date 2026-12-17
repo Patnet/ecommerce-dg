@@ -11,4 +11,4 @@
         <button type="button" class="dg-cookie-button" data-cookie-choice="newsletter"><?= htmlspecialchars(Lang::t('cookies.allow')) ?></button>
     </div>
 </div>
-<script src="/assets/js/cookie-preferences.js" defer></script>
+<script src="/assets/js/cookie-preferences.js?v=analytics-consent" defer></script>

@@ -6,6 +6,7 @@ $groups = [
     ['Livraison', 'fa-truck', ['shipping_flat_rate_cents']],
     ['Visuels de la boutique', 'fa-image', ['home_banner_image', 'contact_editorial_image']],
     ['Réseaux sociaux du footer', 'fa-share-nodes', array_values(array_filter(array_keys($settings), static fn ($key) => str_starts_with($key, 'social_')))],
+    ['Mesure d’audience', 'fa-chart-line', ['analytics_ga_id', 'analytics_meta_pixel_id']],
 ];
 $groupNotes = [
     'Sécurité de l’administration' => 'En mode activé, chaque administrateur associe son application en scannant un QR code à sa première connexion. En mode désactivé, le mot de passe suffit. Les applications déjà associées restent enregistrées pour une réactivation.',
@@ -13,6 +14,7 @@ $groupNotes = [
     'Retours' => 'Indiquez le nombre de jours annoncé aux clients. Si vous modifiez ce délai, vérifiez aussi le texte de la page Retours dans Contenus du site.',
     'Livraison' => 'Tarif de la livraison standard, en pence (399 = £3.99). Le retrait en magasin reste toujours gratuit.',
     'Visuels de la boutique' => 'Le premier visuel habille la bannière d’accueil. Le second apparaît à côté du formulaire de contact. Ouvrez les deux pages après modification pour vérifier le cadrage.',
+    'Mesure d’audience' => 'Laissez vide tant que vous n’avez pas encore de compte Google Analytics / Meta. Une fois rempli, le suivi ne se déclenche que pour les visiteurs ayant autorisé les cookies non essentiels (bandeau de cookies).',
 ];
 $integrationNotes = [
     'telegram' => ['Ce que reçoit la boutique', 'Dès que Stripe confirme le paiement, le bot envoie les articles, leurs variantes et quantités, le total en livres et le lien vers la commande. Les alertes de MAMP portent la mention [TEST].'],

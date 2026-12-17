@@ -22,6 +22,8 @@ $settings = [
     'shipping_flat_rate_cents' => ['Tarif livraison standard (en pence, ex. 399 = £3.99)', '399', 'number'],
     'home_banner_image' => ['Visuel d’accueil (chemin dans /assets/images/)', '/assets/images/home-banner-dg.webp', 'text'],
     'contact_editorial_image' => ['Visuel Contact (chemin dans /assets/images/)', '/assets/images/contact-dg-gi.webp', 'text'],
+    'analytics_ga_id' => ['Identifiant Google Analytics (ex. G-XXXXXXXXXX)', '', 'text'],
+    'analytics_meta_pixel_id' => ['Identifiant Meta Pixel (ex. 123456789012345)', '', 'text'],
 ];
 
 foreach (\App\Models\SocialLinks::NETWORKS as $network => [$label]) {

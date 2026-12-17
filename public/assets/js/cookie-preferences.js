@@ -15,6 +15,9 @@
     };
     document.documentElement.dataset.cookieChoice = choice || '';
     panel.hidden = Boolean(choice);
+    if (choice) {
+        document.dispatchEvent(new CustomEvent('dg:cookie-choice', { detail: { choice } }));
+    }
 
     let opener;
     document.querySelectorAll('[data-cookie-preferences]').forEach((button) => {
@@ -34,6 +37,7 @@
                 // The choice can still be applied to this visit.
             }
             document.documentElement.dataset.cookieChoice = choice;
+            document.dispatchEvent(new CustomEvent('dg:cookie-choice', { detail: { choice } }));
             panel.hidden = true;
             opener?.focus();
         });

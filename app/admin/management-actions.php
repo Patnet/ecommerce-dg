@@ -48,6 +48,8 @@ function saveAdminChange(PDO $db, string $section, Request $request, array $sett
                     'admin_totp_enabled' => in_array($value, ['0', '1'], true),
                     'return_policy_days' => filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 14, 'max_range' => 365]]),
                     'shipping_flat_rate_cents' => filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 100000]]),
+                    'analytics_ga_id' => $value === '' || preg_match('/\AG-[A-Z0-9]{6,12}\z/', $value),
+                    'analytics_meta_pixel_id' => $value === '' || preg_match('/\A[0-9]{10,20}\z/', $value),
                 };
                 if (!$valid) {
                     throw new InvalidArgumentException('Valeur invalide pour « ' . $label . ' ».');

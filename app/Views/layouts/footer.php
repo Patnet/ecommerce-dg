@@ -192,3 +192,4 @@
     <?php endif; ?>
 
 <?php require __DIR__ . '/../partials/cookie-preferences.php'; ?>
+<?php require __DIR__ . '/../partials/consent-analytics.php'; ?>
