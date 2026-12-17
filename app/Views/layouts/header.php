@@ -62,7 +62,8 @@
                             </li>
                             <li class="header-account">
                                 <?php if ($currentUser === null): ?>
-                                    <a class="header-account-trigger header-action-trigger" data-control-tooltip href="<?= \App\Core\Lang::url('/compte/connexion') ?>" aria-label="<?= htmlspecialchars(\App\Core\Lang::t('shop.login_title')) ?>">
+                                    <?php $headerLoginReturnTo = \App\Core\Auth::safeRedirectTarget($_SERVER['REQUEST_URI'] ?? null, \App\Core\Lang::url('/compte')); ?>
+                                    <a class="header-account-trigger header-action-trigger" data-control-tooltip href="<?= \App\Core\Lang::url('/compte/connexion') . '?return_to=' . rawurlencode($headerLoginReturnTo) ?>" aria-label="<?= htmlspecialchars(\App\Core\Lang::t('shop.login_title')) ?>">
                                         <img src="/assets/images/icon-user-primary.svg" alt="">
                                     </a>
                                 <?php else: ?>
