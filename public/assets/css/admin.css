@@ -79,8 +79,9 @@ a:focus-visible, [tabindex]:focus-visible { outline: 2px solid #aa7731; outline-
 }
 .admin-topbar::before {
     content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0;
-    background: var(--paper); border-bottom: 1px solid var(--line);
-    box-shadow: 0 10px 20px -16px #30241e3d; transition: opacity .2s ease;
+    backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+    background: #eee5d6f5; border: 1px solid #fff9; border-radius: 27px;
+    box-shadow: 0 10px 20px -16px #30241e3d; transition: opacity .18s ease;
 }
 .admin-topbar.is-scrolled::before { opacity: 1; }
 .admin-topbar-title { color: var(--muted); font-size: .85rem; flex: none; }
