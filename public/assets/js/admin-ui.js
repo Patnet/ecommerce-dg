@@ -389,3 +389,10 @@ if (settingsTabs.length) {
     updateSettingsTab();
     window.addEventListener('hashchange', updateSettingsTab);
 }
+
+const topbar = document.querySelector('.admin-topbar');
+if (topbar) {
+    const updateScrolled = () => topbar.classList.toggle('is-scrolled', window.scrollY > 4);
+    updateScrolled();
+    window.addEventListener('scroll', updateScrolled, { passive: true });
+}

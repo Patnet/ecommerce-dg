@@ -73,7 +73,16 @@ a:focus-visible, [tabindex]:focus-visible { outline: 2px solid #aa7731; outline-
 .admin-sidebar nav a:hover { background: #f0e7d9; }
 .admin-sidebar nav a[aria-current="page"] { color: #4a3322; background: #f3e9d4; border-color: transparent; border-left-color: #a9743c; font-weight: 700; }
 .is-sidebar-collapsed .admin-sidebar nav a { border-left-width: 3px; }
-.admin-topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px clamp(14px, 3vw, 36px); border-bottom: 1px solid var(--line); background: var(--paper); font-weight: 650; }
+.admin-topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px clamp(14px, 3vw, 36px);
+    font-weight: 650; position: sticky; isolation: isolate;
+}
+.admin-topbar::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0;
+    background: var(--paper); border-bottom: 1px solid var(--line);
+    box-shadow: 0 10px 20px -16px #30241e3d; transition: opacity .2s ease;
+}
+.admin-topbar.is-scrolled::before { opacity: 1; }
 .admin-topbar-title { color: var(--muted); font-size: .85rem; flex: none; }
 .admin-topbar-search {
     display: flex;
